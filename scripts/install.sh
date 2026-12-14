@@ -73,7 +73,7 @@ source "${INSTALL_DIR}/modules/locations.sh"
 source "${INSTALL_DIR}/modules/watchdog.sh"
 source "${INSTALL_DIR}/core/service.sh"
 init_dirs
-init_locations_db
+sync_locations_db
 install_systemd_template
 ensure_watchdog_running
 

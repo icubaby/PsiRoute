@@ -38,14 +38,20 @@ main_menu() {
     while true; do
         print_banner
 
-        local active_nodes
+        local total_countries active_nodes total_usage wd_state wd_color
+        total_countries=$(wc -l < "${PSIROUTE_LOCATIONS_DB}" 2>/dev/null | tr -d ' ' || echo "0")
         active_nodes=$(get_running_node_ids | wc -w)
-        local total_usage
         total_usage=$(get_total_psiroute_usage)
+        wd_state="OFF"
+        wd_color="${BRED}"
+        if systemctl is-active --quiet psiroute-watchdog.timer 2>/dev/null; then
+            wd_state="ON"
+            wd_color="${BGREEN}"
+        fi
 
         echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-        printf "  ${C4}│${NC}  ${C1}Countries:${NC} ${AMBER}%-3s${NC} ${C4}│${NC} ${C1}Nodes:${NC} ${BGREEN}%-2s${NC} ${C4}│${NC} ${C1}Usage:${NC} ${TEAL}%-14s${NC} ${C4}│${NC} ${C1}Watchdog:${NC} ${BGREEN}%-4s${NC} ${C4}│${NC}\n" \
-            "31" "${active_nodes}" "${total_usage}" "ON"
+        printf "  ${C4}│${NC}  ${C1}Countries:${NC} ${AMBER}%-3s${NC} ${C4}│${NC} ${C1}Nodes:${NC} ${BGREEN}%-2s${NC} ${C4}│${NC} ${C1}Usage:${NC} ${TEAL}%-14s${NC} ${C4}│${NC} ${C1}Watchdog:${NC} ${wd_color}%-4s${NC} ${C4}│${NC}\n" \
+            "${total_countries}" "${active_nodes}" "${total_usage}" "${wd_state}"
         echo -e "  ${C4}├──────────────────────────────────────────────────────────────────────┤${NC}"
         printf "  ${C4}│${NC}                                                                      ${C4}│${NC}\n"
         printf "  ${C4}│${NC}   ${C6}[1]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Status Dashboard" "Ports, CPU/RAM, Uptime & Exit IP"

@@ -13,7 +13,7 @@ uninstall_psiroute() {
     fi
 
     log_info "Stopping all PsiRoute services..."
-    systemctl --no-ask-password stop 'psiroute@*' psiroute-watchdog.timer 2>/dev/null || true
+    systemctl --no-ask-password stop 'psiroute@*' psiroute-watchdog.timer psiroute-watchdog.service 2>/dev/null || true
     systemctl --no-ask-password disable 'psiroute@*' psiroute-watchdog.timer 2>/dev/null || true
     panel_sync_remove_all
 

@@ -8,7 +8,7 @@
 <p>
   <a href="LICENSE"><img src=".github/badges/license.svg" alt="All Rights Reserved" height="40" /></a>
   &nbsp;
-  <img src=".github/badges/countries.svg" alt="31 Countries" height="40" />
+  <img src=".github/badges/countries.svg" alt="26 Countries" height="40" />
   &nbsp;
   <img src=".github/badges/socks5.svg" alt="SOCKS5 127.0.0.1" height="40" />
   &nbsp;
@@ -22,7 +22,7 @@
 
 <br/>
 
-**A bold, ultra-lightweight multi-location pure Psiphon SOCKS5 gateway — zero accounts, 31 countries, built for any proxy panel or Linux server.**
+**A bold, ultra-lightweight multi-location pure Psiphon SOCKS5 gateway — zero accounts, 26 live-verified countries, built for any proxy panel or Linux server.**
 
 *No login required. Official pure Psiphon core. Unlimited traffic. Zero host route interference.*
 
@@ -38,7 +38,7 @@
 
 **Zero accounts or login**
 
-No sign-up, no email, no tokens, and no connection limits per account. Install PsiRoute, pick any of the **31 countries**, and go live in seconds.
+No sign-up, no email, no tokens, and no connection limits per account. Install PsiRoute, pick any of the **26 live-verified countries**, and go live in seconds.
 
 </td>
 <td width="50%" valign="top">
@@ -54,7 +54,7 @@ Every country runs as a standalone localhost **SOCKS5** listener (`127.0.0.1:<PO
 
 **Unlimited free traffic**
 
-Powered by the official pure **Psiphon tunnel core** with **unlimited bandwidth**, compact Go memory tuning (`GOGC=50`, `GOMAXPROCS=1`), and low-priority scheduling (`Nice=10`) for ultra-low RAM and CPU usage.
+Powered by the official pure **Psiphon tunnel core** launched directly via `exec` (zero shell wrapper overhead) with **unlimited bandwidth** and low-priority scheduling (`Nice=10`) for ultra-low RAM and CPU usage.
 
 </td>
 <td width="50%" valign="top">
@@ -102,7 +102,7 @@ Automatically detects **3x-ui / x-ui**, **Marzban**, **PasarGuard**, and **Marzn
 </tr>
 <tr>
 <td valign="top"><b>[6] Change Port</b></td>
-<td>Reassign any country's local SOCKS5 port within the safe private range <code>40000–60000</code> with conflict checks.</td>
+<td>Reassign any country's local SOCKS5 port within the safe private range <code>40000–59000</code> with conflict checks.</td>
 </tr>
 <tr>
 <td valign="top"><b>[7] Speed &amp; Ping Test</b></td>
@@ -122,29 +122,26 @@ Automatically detects **3x-ui / x-ui**, **Marzban**, **PasarGuard**, and **Marzn
 
 <img src=".github/sections/locations.svg" width="380" alt="Supported Locations" />
 
-**31 Free Countries (Unlimited Traffic • No Login Required)**
+**26 Live-Verified Free Countries (Unlimited Traffic • No Login Required)**
 
 <table>
 <thead>
 <tr><th>ID</th><th>Flag</th><th>Country</th><th>Port</th><th>ID</th><th>Flag</th><th>Country</th><th>Port</th></tr>
 </thead>
 <tbody>
-<tr><td align="center"><code>1</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1ea.svg" width="20" alt="DE" /></td><td>Germany (<code>DE</code>)</td><td align="center"><code>42101</code></td><td align="center"><code>17</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f5-1f1f1.svg" width="20" alt="PL" /></td><td>Poland (<code>PL</code>)</td><td align="center"><code>42117</code></td></tr>
-<tr><td align="center"><code>2</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f3-1f1f1.svg" width="20" alt="NL" /></td><td>Netherlands (<code>NL</code>)</td><td align="center"><code>42102</code></td><td align="center"><code>18</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1ff.svg" width="20" alt="CZ" /></td><td>Czechia (<code>CZ</code>)</td><td align="center"><code>42118</code></td></tr>
-<tr><td align="center"><code>3</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1fa-1f1f8.svg" width="20" alt="US" /></td><td>United States (<code>US</code>)</td><td align="center"><code>42103</code></td><td align="center"><code>19</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f7-1f1f4.svg" width="20" alt="RO" /></td><td>Romania (<code>RO</code>)</td><td align="center"><code>42119</code></td></tr>
-<tr><td align="center"><code>4</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ec-1f1e7.svg" width="20" alt="GB" /></td><td>United Kingdom (<code>GB</code>)</td><td align="center"><code>42104</code></td><td align="center"><code>20</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e7-1f1ec.svg" width="20" alt="BG" /></td><td>Bulgaria (<code>BG</code>)</td><td align="center"><code>42120</code></td></tr>
-<tr><td align="center"><code>5</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1eb-1f1f7.svg" width="20" alt="FR" /></td><td>France (<code>FR</code>)</td><td align="center"><code>42105</code></td><td align="center"><code>21</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ed-1f1fa.svg" width="20" alt="HU" /></td><td>Hungary (<code>HU</code>)</td><td align="center"><code>42121</code></td></tr>
-<tr><td align="center"><code>6</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1e6.svg" width="20" alt="CA" /></td><td>Canada (<code>CA</code>)</td><td align="center"><code>42106</code></td><td align="center"><code>22</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f8-1f1f0.svg" width="20" alt="SK" /></td><td>Slovakia (<code>SK</code>)</td><td align="center"><code>42122</code></td></tr>
-<tr><td align="center"><code>7</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1ed.svg" width="20" alt="CH" /></td><td>Switzerland (<code>CH</code>)</td><td align="center"><code>42107</code></td><td align="center"><code>23</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ed-1f1f7.svg" width="20" alt="HR" /></td><td>Croatia (<code>HR</code>)</td><td align="center"><code>42123</code></td></tr>
-<tr><td align="center"><code>8</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f8-1f1ea.svg" width="20" alt="SE" /></td><td>Sweden (<code>SE</code>)</td><td align="center"><code>42108</code></td><td align="center"><code>24</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f7-1f1f8.svg" width="20" alt="RS" /></td><td>Serbia (<code>RS</code>)</td><td align="center"><code>42124</code></td></tr>
-<tr><td align="center"><code>9</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1eb-1f1ee.svg" width="20" alt="FI" /></td><td>Finland (<code>FI</code>)</td><td align="center"><code>42109</code></td><td align="center"><code>25</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ee-1f1ea.svg" width="20" alt="IE" /></td><td>Ireland (<code>IE</code>)</td><td align="center"><code>42125</code></td></tr>
-<tr><td align="center"><code>10</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f3-1f1f4.svg" width="20" alt="NO" /></td><td>Norway (<code>NO</code>)</td><td align="center"><code>42110</code></td><td align="center"><code>26</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ea-1f1ea.svg" width="20" alt="EE" /></td><td>Estonia (<code>EE</code>)</td><td align="center"><code>42126</code></td></tr>
-<tr><td align="center"><code>11</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1f0.svg" width="20" alt="DK" /></td><td>Denmark (<code>DK</code>)</td><td align="center"><code>42111</code></td><td align="center"><code>27</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f1-1f1fb.svg" width="20" alt="LV" /></td><td>Latvia (<code>LV</code>)</td><td align="center"><code>42127</code></td></tr>
-<tr><td align="center"><code>12</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e6-1f1f9.svg" width="20" alt="AT" /></td><td>Austria (<code>AT</code>)</td><td align="center"><code>42112</code></td><td align="center"><code>28</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ef-1f1f5.svg" width="20" alt="JP" /></td><td>Japan (<code>JP</code>)</td><td align="center"><code>42128</code></td></tr>
-<tr><td align="center"><code>13</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e7-1f1ea.svg" width="20" alt="BE" /></td><td>Belgium (<code>BE</code>)</td><td align="center"><code>42113</code></td><td align="center"><code>29</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f8-1f1ec.svg" width="20" alt="SG" /></td><td>Singapore (<code>SG</code>)</td><td align="center"><code>42129</code></td></tr>
-<tr><td align="center"><code>14</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ee-1f1f9.svg" width="20" alt="IT" /></td><td>Italy (<code>IT</code>)</td><td align="center"><code>42114</code></td><td align="center"><code>30</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ee-1f1f3.svg" width="20" alt="IN" /></td><td>India (<code>IN</code>)</td><td align="center"><code>42130</code></td></tr>
-<tr><td align="center"><code>15</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ea-1f1f8.svg" width="20" alt="ES" /></td><td>Spain (<code>ES</code>)</td><td align="center"><code>42115</code></td><td align="center"><code>31</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e6-1f1fa.svg" width="20" alt="AU" /></td><td>Australia (<code>AU</code>)</td><td align="center"><code>42131</code></td></tr>
-<tr><td align="center"><code>16</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f5-1f1f9.svg" width="20" alt="PT" /></td><td>Portugal (<code>PT</code>)</td><td align="center"><code>42116</code></td></tr>
+<tr><td align="center"><code>1</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1ea.svg" width="20" alt="DE" /></td><td>Germany (<code>DE</code>)</td><td align="center"><code>42101</code></td><td align="center"><code>14</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ee-1f1f9.svg" width="20" alt="IT" /></td><td>Italy (<code>IT</code>)</td><td align="center"><code>42114</code></td></tr>
+<tr><td align="center"><code>2</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f3-1f1f1.svg" width="20" alt="NL" /></td><td>Netherlands (<code>NL</code>)</td><td align="center"><code>42102</code></td><td align="center"><code>15</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ea-1f1f8.svg" width="20" alt="ES" /></td><td>Spain (<code>ES</code>)</td><td align="center"><code>42115</code></td></tr>
+<tr><td align="center"><code>3</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1fa-1f1f8.svg" width="20" alt="US" /></td><td>United States (<code>US</code>)</td><td align="center"><code>42103</code></td><td align="center"><code>16</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f5-1f1f1.svg" width="20" alt="PL" /></td><td>Poland (<code>PL</code>)</td><td align="center"><code>42116</code></td></tr>
+<tr><td align="center"><code>4</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ec-1f1e7.svg" width="20" alt="GB" /></td><td>United Kingdom (<code>GB</code>)</td><td align="center"><code>42104</code></td><td align="center"><code>17</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1ff.svg" width="20" alt="CZ" /></td><td>Czechia (<code>CZ</code>)</td><td align="center"><code>42117</code></td></tr>
+<tr><td align="center"><code>5</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1eb-1f1f7.svg" width="20" alt="FR" /></td><td>France (<code>FR</code>)</td><td align="center"><code>42105</code></td><td align="center"><code>18</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f7-1f1f4.svg" width="20" alt="RO" /></td><td>Romania (<code>RO</code>)</td><td align="center"><code>42118</code></td></tr>
+<tr><td align="center"><code>6</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1e6.svg" width="20" alt="CA" /></td><td>Canada (<code>CA</code>)</td><td align="center"><code>42106</code></td><td align="center"><code>19</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f7-1f1f8.svg" width="20" alt="RS" /></td><td>Serbia (<code>RS</code>)</td><td align="center"><code>42119</code></td></tr>
+<tr><td align="center"><code>7</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e8-1f1ed.svg" width="20" alt="CH" /></td><td>Switzerland (<code>CH</code>)</td><td align="center"><code>42107</code></td><td align="center"><code>20</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ee-1f1ea.svg" width="20" alt="IE" /></td><td>Ireland (<code>IE</code>)</td><td align="center"><code>42120</code></td></tr>
+<tr><td align="center"><code>8</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f8-1f1ea.svg" width="20" alt="SE" /></td><td>Sweden (<code>SE</code>)</td><td align="center"><code>42108</code></td><td align="center"><code>21</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f1-1f1f9.svg" width="20" alt="LT" /></td><td>Lithuania (<code>LT</code>)</td><td align="center"><code>42121</code></td></tr>
+<tr><td align="center"><code>9</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1eb-1f1ee.svg" width="20" alt="FI" /></td><td>Finland (<code>FI</code>)</td><td align="center"><code>42109</code></td><td align="center"><code>22</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ef-1f1f5.svg" width="20" alt="JP" /></td><td>Japan (<code>JP</code>)</td><td align="center"><code>42122</code></td></tr>
+<tr><td align="center"><code>10</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f3-1f1f4.svg" width="20" alt="NO" /></td><td>Norway (<code>NO</code>)</td><td align="center"><code>42110</code></td><td align="center"><code>23</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1f8-1f1ec.svg" width="20" alt="SG" /></td><td>Singapore (<code>SG</code>)</td><td align="center"><code>42123</code></td></tr>
+<tr><td align="center"><code>11</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e9-1f1f0.svg" width="20" alt="DK" /></td><td>Denmark (<code>DK</code>)</td><td align="center"><code>42111</code></td><td align="center"><code>24</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ee-1f1f3.svg" width="20" alt="IN" /></td><td>India (<code>IN</code>)</td><td align="center"><code>42124</code></td></tr>
+<tr><td align="center"><code>12</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e6-1f1f9.svg" width="20" alt="AT" /></td><td>Austria (<code>AT</code>)</td><td align="center"><code>42112</code></td><td align="center"><code>25</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e6-1f1fa.svg" width="20" alt="AU" /></td><td>Australia (<code>AU</code>)</td><td align="center"><code>42125</code></td></tr>
+<tr><td align="center"><code>13</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1e7-1f1ea.svg" width="20" alt="BE" /></td><td>Belgium (<code>BE</code>)</td><td align="center"><code>42113</code></td><td align="center"><code>26</code></td><td align="center"><img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f1ee-1f1e9.svg" width="20" alt="ID" /></td><td>Indonesia (<code>ID</code>)</td><td align="center"><code>42126</code></td></tr>
 </tbody>
 </table>
 
@@ -209,7 +206,7 @@ PsiRoute/
 │   ├── runner.sh            Per-country Psiphon tunnel runner
 │   └── service.sh           Systemd lifecycle, Auto-Best & dashboard
 ├── modules/
-│   ├── locations.sh         31-country registry
+│   ├── locations.sh         26 live-verified country registry
 │   ├── panel_sync.sh        Auto outbound sync (3x-ui, Marzban, PasarGuard, Marzneshin)
 │   ├── tools.sh             Speedtest, packet loss check & self-updater
 │   ├── uninstall.sh         Zero-residue clean uninstaller

@@ -1,22 +1,45 @@
 #!/usr/bin/env bash
 
+trim_large_logs() {
+    local f size
+    for f in "${PSIROUTE_LOG_DIR}"/*.log; do
+        [[ ! -f "${f}" ]] && continue
+        size=$(stat -c%s "${f}" 2>/dev/null || echo 0)
+        if (( size > 2097152 )); then
+            tail -c 65536 "${f}" > "${f}.tmp" 2>/dev/null && mv -f "${f}.tmp" "${f}" 2>/dev/null || true
+        fi
+    done
+}
+
 run_watchdog_check() {
+    trim_large_logs
+
     local running_ids
     running_ids=$(get_running_node_ids)
     [[ -z "${running_ids// /}" ]] && return 0
 
+    local now_us
+    now_us=$(awk '{printf "%.0f", $1*1000000}' /proc/uptime)
+
     for id in ${running_ids}; do
         (
+            local active_ts
+            active_ts=$(systemctl show -p ActiveEnterTimestampMonotonic --value "psiroute@${id}.service" 2>/dev/null || echo 0)
+            if [[ -n "${active_ts}" && "${active_ts}" -gt 0 ]]; then
+                local age_s=$(( (now_us - active_ts) / 1000000 ))
+                (( age_s < 45 )) && exit 0
+            fi
+
             local loc_line
             loc_line=$(get_location_by_id "${id}")
             [[ -z "${loc_line}" ]] && exit 0
             IFS='|' read -r _ code _ port <<< "${loc_line}"
 
             local ip
-            ip=$(curl -s --max-time 5 --socks5-hostname "127.0.0.1:${port}" https://api.ipify.org 2>/dev/null || true)
+            ip=$(fetch_exit_ip "${port}" 5 || true)
             if [[ -z "${ip}" ]]; then
                 sleep 2
-                ip=$(curl -s --max-time 5 --socks5-hostname "127.0.0.1:${port}" https://icanhazip.com 2>/dev/null || true)
+                ip=$(fetch_exit_ip "${port}" 5 || true)
                 if [[ -z "${ip}" ]]; then
                     echo "[$(date)] AUTO-RECONNECT: Node #${id} (${code}) on :${port} dropped. Reconnecting..." >> "${PSIROUTE_LOG_DIR}/watchdog.log"
                     systemctl --no-ask-password restart "psiroute@${id}.service"

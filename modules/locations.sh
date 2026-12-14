@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 
-init_locations_db() {
-    if [[ -f "${PSIROUTE_LOCATIONS_DB}" ]]; then
-        return 0
-    fi
-
-    cat > "${PSIROUTE_LOCATIONS_DB}" <<'EOF'
+write_default_locations_db() {
+    local target="$1"
+    cat > "${target}" <<'EOF'
 1|DE|Germany|42101
 2|NL|Netherlands|42102
 3|US|United States|42103
@@ -21,23 +18,54 @@ init_locations_db() {
 13|BE|Belgium|42113
 14|IT|Italy|42114
 15|ES|Spain|42115
-16|PT|Portugal|42116
-17|PL|Poland|42117
-18|CZ|Czechia|42118
-19|RO|Romania|42119
-20|BG|Bulgaria|42120
-21|HU|Hungary|42121
-22|SK|Slovakia|42122
-23|HR|Croatia|42123
-24|RS|Serbia|42124
-25|IE|Ireland|42125
-26|EE|Estonia|42126
-27|LV|Latvia|42127
-28|JP|Japan|42128
-29|SG|Singapore|42129
-30|IN|India|42130
-31|AU|Australia|42131
+16|PL|Poland|42116
+17|CZ|Czechia|42117
+18|RO|Romania|42118
+19|RS|Serbia|42119
+20|IE|Ireland|42120
+21|LT|Lithuania|42121
+22|JP|Japan|42122
+23|SG|Singapore|42123
+24|IN|India|42124
+25|AU|Australia|42125
+26|ID|Indonesia|42126
 EOF
+}
+
+init_locations_db() {
+    if [[ -f "${PSIROUTE_LOCATIONS_DB}" ]]; then
+        return 0
+    fi
+    write_default_locations_db "${PSIROUTE_LOCATIONS_DB}"
+}
+
+sync_locations_db() {
+    if [[ ! -f "${PSIROUTE_LOCATIONS_DB}" ]]; then
+        write_default_locations_db "${PSIROUTE_LOCATIONS_DB}"
+        return 0
+    fi
+    local tmp_def tmp_out
+    tmp_def=$(mktemp)
+    tmp_out=$(mktemp)
+    write_default_locations_db "${tmp_def}"
+    local used_ports=" "
+    while IFS='|' read -r id code name def_port; do
+        [[ -z "${id}" ]] && continue
+        local old_port chosen_port
+        old_port=$(awk -F'|' -v c="${code}" '$2 == c {print $4; exit}' "${PSIROUTE_LOCATIONS_DB}" 2>/dev/null || true)
+        if [[ -n "${old_port}" && "${old_port}" =~ ^[0-9]+$ ]] && (( old_port >= PORT_MIN && old_port <= PORT_MAX )) && [[ "${used_ports}" != *" ${old_port} "* ]]; then
+            chosen_port="${old_port}"
+        else
+            chosen_port="${def_port}"
+            while [[ "${used_ports}" == *" ${chosen_port} "* ]]; do
+                ((chosen_port++))
+            done
+        fi
+        used_ports+="${chosen_port} "
+        echo "${id}|${code}|${name}|${chosen_port}" >> "${tmp_out}"
+    done < "${tmp_def}"
+    mv -f "${tmp_out}" "${PSIROUTE_LOCATIONS_DB}"
+    rm -f "${tmp_def}"
 }
 
 get_location_by_id() {

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="1280" height="700">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 730" width="1280" height="730">
   <defs>
     <linearGradient id="bgRd" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#8B2635"/>
@@ -10,13 +10,13 @@
     </pattern>
   </defs>
 
-  <rect x="10" y="10" width="1264" height="684" rx="22" fill="#120C0E"/>
-  <rect x="3" y="3" width="1264" height="684" rx="22" fill="url(#bgRd)" stroke="#120C0E" stroke-width="6"/>
-  <rect x="6" y="6" width="1258" height="678" rx="19" fill="url(#dotsR)"/>
+  <rect x="10" y="10" width="1264" height="714" rx="22" fill="#120C0E"/>
+  <rect x="3" y="3" width="1264" height="714" rx="22" fill="url(#bgRd)" stroke="#120C0E" stroke-width="6"/>
+  <rect x="6" y="6" width="1258" height="708" rx="19" fill="url(#dotsR)"/>
 
   <g transform="translate(108, 42)">
-    <rect x="10" y="10" width="1056" height="612" rx="18" fill="#120C0E"/>
-    <rect x="0" y="0" width="1056" height="612" rx="18" fill="#170F12" stroke="#120C0E" stroke-width="5"/>
+    <rect x="10" y="10" width="1056" height="642" rx="18" fill="#120C0E"/>
+    <rect x="0" y="0" width="1056" height="642" rx="18" fill="#170F12" stroke="#120C0E" stroke-width="5"/>
 
     <path d="M 16 0 H 1040 Q 1056 0 1056 16 V 48 H 0 V 16 Q 0 0 16 0 Z" fill="#FAF2F4"/>
     <line x1="0" y1="48" x2="1056" y2="48" stroke="#120C0E" stroke-width="4"/>
@@ -41,27 +41,28 @@
 
       <rect x="0" y="120" width="964" height="44" rx="10" fill="#FAF2F4" stroke="#120C0E" stroke-width="3"/>
       <text x="26" y="147" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="900" fill="#120C0E" letter-spacing="0.4">
-        COUNTRIES: 31    │    ACTIVE NODES: 3    │    PORTS: 42101..42103    │    WATCHDOG: ON
+        COUNTRIES: 26    │    NODES: 3    │    USAGE: 0.4% / 38.2M    │    WATCHDOG: ON
       </text>
 
       <g transform="translate(22, 196)" font-family="'Segoe UI', Arial, sans-serif" font-size="15.5" font-weight="800">
         <text x="0" y="0"><tspan fill="#FAF2F4">[1]</tspan><tspan fill="#FAF2F4">  STATUS DASHBOARD</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Ports, CPU/RAM, Uptime &amp; Exit IP</tspan></text>
 
-        <rect x="-12" y="16" width="944" height="34" rx="8" fill="#8B2635" stroke="#FAF2F4" stroke-width="2"/>
-        <text x="0" y="38"><tspan fill="#FAF2F4">[2]</tspan><tspan fill="#FAF2F4">  AUTO-BEST CONNECT</tspan><tspan x="305" fill="#FAF2F4" font-weight="800">Quick-start top Psiphon countries</tspan></text>
+        <rect x="-12" y="14" width="944" height="32" rx="8" fill="#8B2635" stroke="#FAF2F4" stroke-width="2"/>
+        <text x="0" y="36"><tspan fill="#FAF2F4">[2]</tspan><tspan fill="#FAF2F4">  AUTO-BEST CONNECT</tspan><tspan x="305" fill="#FAF2F4" font-weight="800">Quick-start top Psiphon countries</tspan></text>
 
-        <text x="0" y="76"><tspan fill="#9ED6A7">[3]</tspan><tspan fill="#FAF2F4">  START LOCATION</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Start country (e.g. 1 or 1,5,12)</tspan></text>
-        <text x="0" y="110"><tspan fill="#F08A95">[4]</tspan><tspan fill="#FAF2F4">  STOP LOCATION</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Stop active country or 'all'</tspan></text>
-        <text x="0" y="144"><tspan fill="#DF9BA6">[5]</tspan><tspan fill="#FAF2F4">  CHANGE PORT</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Set SOCKS5 port (40000-60000)</tspan></text>
-        <text x="0" y="178"><tspan fill="#9ED6D0">[6]</tspan><tspan fill="#FAF2F4">  SPEED &amp; PING TEST</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Latency, Packet Loss &amp; Download Speed</tspan></text>
-        <text x="0" y="212"><tspan fill="#DF9BA6">[7]</tspan><tspan fill="#FAF2F4">  UPDATE PSIROUTE</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Pull latest version directly from GitHub</tspan></text>
-        <text x="0" y="246"><tspan fill="#E56B7A">[8]</tspan><tspan fill="#FAF2F4">  UNINSTALL</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Complete zero-residue removal</tspan></text>
-        <text x="0" y="284" fill="#8C6E74">[0]  EXIT</text>
+        <text x="0" y="72"><tspan fill="#9ED6A7">[3]</tspan><tspan fill="#FAF2F4">  START LOCATION</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Start country (e.g. 1 or 1,5,12)</tspan></text>
+        <text x="0" y="104"><tspan fill="#F08A95">[4]</tspan><tspan fill="#FAF2F4">  STOP LOCATION</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Stop active country or 'all'</tspan></text>
+        <text x="0" y="136"><tspan fill="#F2C185">[5]</tspan><tspan fill="#FAF2F4">  CHANGE IP (ROTATE)</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Get a fresh IP for an active country</tspan></text>
+        <text x="0" y="168"><tspan fill="#DF9BA6">[6]</tspan><tspan fill="#FAF2F4">  CHANGE PORT</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Set local SOCKS5 port (40000-59000)</tspan></text>
+        <text x="0" y="200"><tspan fill="#9ED6D0">[7]</tspan><tspan fill="#FAF2F4">  SPEED &amp; PING TEST</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Latency, Packet Loss &amp; Download Speed</tspan></text>
+        <text x="0" y="232"><tspan fill="#DF9BA6">[8]</tspan><tspan fill="#FAF2F4">  UPDATE PSIROUTE</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Pull latest version directly from GitHub</tspan></text>
+        <text x="0" y="264"><tspan fill="#E56B7A">[9]</tspan><tspan fill="#FAF2F4">  UNINSTALL</tspan><tspan x="305" fill="#C4A6AC" font-weight="700">Complete zero-residue removal</tspan></text>
+        <text x="0" y="300" fill="#8C6E74">[0]  EXIT</text>
       </g>
 
-      <g transform="translate(0, 514)" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="900">
+      <g transform="translate(0, 540)" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="900">
         <rect x="0" y="-14" width="240" height="28" rx="7" fill="#FAF2F4"/>
-        <text x="14" y="5" fill="#120C0E">PSIROUTE  &gt;  SELECT 0-8:</text>
+        <text x="14" y="5" fill="#120C0E">PSIROUTE  &gt;  SELECT 0-9:</text>
         <text x="256" y="5" fill="#FAF2F4" font-size="16">3</text>
         <rect x="270" y="-10" width="10" height="19" fill="#FAF2F4"/>
       </g>

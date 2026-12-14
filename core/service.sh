@@ -10,7 +10,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 ExecStart=${PSIROUTE_DIR}/core/runner.sh start %i
-ExecStop=${PSIROUTE_DIR}/core/runner.sh stop %i
+ExecStopPost=/bin/rm -f ${PSIROUTE_STATE_DIR}/pid_%i.pid
 Restart=always
 RestartSec=6
 Nice=10
@@ -27,6 +27,7 @@ EOF
 
 start_location() {
     local id="$1"
+    local reload_flag="${2:-reload}"
     local loc_line
     loc_line=$(get_location_by_id "${id}")
     if [[ -z "${loc_line}" ]]; then
@@ -47,19 +48,24 @@ start_location() {
     systemctl --no-ask-password start "psiroute@${id}.service"
 
     log_info "Connecting #${id} (${name})..."
-    sleep 3
-    local waited=3
+    local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
+    local waited=0
     local exit_ip=""
-    while (( waited < 20 )); do
-        if ! systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
-            log_err "Node #${id} (${code}) failed to start. Recent log:"
-            tail -n 15 "${PSIROUTE_LOG_DIR}/loc_${id}.log" 2>/dev/null || true
-            return 1
-        fi
-        exit_ip=$(curl -s --max-time 2 --socks5-hostname "127.0.0.1:${port}" https://api.ipify.org 2>/dev/null || true)
-        [[ -n "${exit_ip}" ]] && break
+    while (( waited < 24 )); do
         sleep 2
         waited=$((waited + 2))
+        if ! systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
+            log_err "Node #${id} (${code}) failed to start. Recent log:"
+            tail -n 15 "${log_file}" 2>/dev/null || true
+            return 1
+        fi
+        if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null; then
+            exit_ip=$(fetch_exit_ip "${port}" 3 || true)
+            [[ -n "${exit_ip}" ]] && break
+        elif (( waited >= 10 )); then
+            exit_ip=$(fetch_exit_ip "${port}" 2 || true)
+            [[ -n "${exit_ip}" ]] && break
+        fi
     done
 
     if [[ -n "${exit_ip}" ]]; then
@@ -67,11 +73,12 @@ start_location() {
     else
         log_ok "Started #${id} (${name})  |  socks5://127.0.0.1:${port}  |  Bootstrapping tunnel..."
     fi
-    panel_sync_upsert "${code}" "${port}"
+    panel_sync_upsert "${code}" "${port}" "${reload_flag}"
 }
 
 stop_location() {
     local id="$1"
+    local reload_flag="${2:-reload}"
     local code
     code=$(get_location_field "${id}" 2)
     [[ -z "${code}" ]] && { log_err "Location ID #${id} not found."; return 1; }
@@ -79,7 +86,7 @@ stop_location() {
     systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
     systemctl --no-ask-password disable "psiroute@${id}.service" >/dev/null 2>&1 || true
     log_ok "Stopped #${id} (${code})."
-    panel_sync_remove "${code}"
+    panel_sync_remove "${code}" "${reload_flag}"
 }
 
 stop_all_locations() {
@@ -117,15 +124,17 @@ auto_best_connect() {
         if systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
             continue
         fi
-        if start_location "${id}"; then
+        if start_location "${id}" "no-reload"; then
             ((started++))
         fi
     done
 
-    echo ""
     if (( started > 0 )); then
+        panel_sync_reload_all
+        echo ""
         log_ok "Connected ${started} top Psiphon location(s) successfully."
     else
+        echo ""
         log_err "Could not connect new locations. Check Status Dashboard."
     fi
 }
@@ -144,7 +153,7 @@ show_dashboard() {
         if [[ "${running_ids}" == *" ${id} "* ]]; then
             (
                 local ip
-                ip=$(curl -s --max-time 3 --socks5-hostname "127.0.0.1:${port}" https://api.ipify.org 2>/dev/null || true)
+                ip=$(fetch_exit_ip "${port}" 3 || true)
                 echo "${ip}" > "${tmp_ip_dir}/ip_${id}"
             ) &
         fi
@@ -164,15 +173,12 @@ show_dashboard() {
         if [[ "${running_ids}" == *" ${id} "* ]]; then
             ((active_count++))
 
-            local pid_file="${PSIROUTE_STATE_DIR}/pid_${id}.pid"
             local cpu_ram="0.0%/0M"
-            if [[ -f "${pid_file}" ]]; then
-                local pid
-                pid=$(cat "${pid_file}" 2>/dev/null || true)
-                if [[ -n "${pid}" ]]; then
-                    cpu_ram=$(ps -p "${pid}" -o %cpu=,rss= 2>/dev/null | \
-                        awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%%/%.1fM", c, r/1024; else print "0.0%/0M"}')
-                fi
+            local pid
+            pid=$(get_node_pid "${id}" 2>/dev/null || true)
+            if [[ -n "${pid}" ]]; then
+                cpu_ram=$(ps -p "${pid}" -o %cpu=,rss= 2>/dev/null | \
+                    awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%%/%.1fM", c, r/1024; else print "0.0%/0M"}')
             fi
 
             local active_ts
@@ -209,8 +215,10 @@ show_dashboard() {
     done < "${PSIROUTE_LOCATIONS_DB}"
 
     rm -rf "${tmp_ip_dir}"
+    local wd_text="${BRED}OFF${NC}"
+    systemctl is-active --quiet psiroute-watchdog.timer 2>/dev/null && wd_text="${BGREEN}ON${NC}"
     echo -e "  ${C4}------------------------------------------------------------------------------------${NC}"
-    echo -e "  ${C1}Active Nodes:${NC} ${C6}${active_count}/${total_count}${NC}   ${C4}|${NC}   ${C1}Auto-Reconnect:${NC} ${BGREEN}ALWAYS ON${NC}"
+    echo -e "  ${C1}Active Nodes:${NC} ${C6}${active_count}/${total_count}${NC}   ${C4}|${NC}   ${C1}Auto-Reconnect:${NC} ${wd_text}"
 }
 
 start_locations_prompt() {
@@ -221,9 +229,19 @@ start_locations_prompt() {
     read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s)${NC} ${GRAY}(e.g. 1 or 1,2,5 or 1.4.8)${NC}: ")" input
     [[ -z "${input}" ]] && return 0
     echo ""
-    for id in $(parse_id_list "${input}"); do
-        start_location "${id}"
+    local ids
+    ids=($(parse_id_list "${input}"))
+    if (( ${#ids[@]} == 0 )); then
+        log_warn "No valid Location IDs entered."
+        return 0
+    fi
+    local started=0
+    for id in "${ids[@]}"; do
+        if start_location "${id}" "no-reload"; then
+            ((started++))
+        fi
     done
+    (( started > 0 )) && panel_sync_reload_all
 }
 
 stop_locations_prompt() {
@@ -260,9 +278,19 @@ stop_locations_prompt() {
         stop_all_locations
         return 0
     fi
-    for id in $(parse_id_list "${input}"); do
-        stop_location "${id}"
+    local ids
+    ids=($(parse_id_list "${input}"))
+    if (( ${#ids[@]} == 0 )); then
+        log_warn "No valid Location IDs entered."
+        return 0
+    fi
+    local stopped=0
+    for id in "${ids[@]}"; do
+        if stop_location "${id}" "no-reload"; then
+            ((stopped++))
+        fi
     done
+    (( stopped > 0 )) && panel_sync_reload_all
 }
 
 change_port_prompt() {
@@ -309,16 +337,19 @@ rotate_location_ip() {
         rm -rf "${PSIROUTE_STATE_DIR}/cache_${id}"
         systemctl --no-ask-password start "psiroute@${id}.service"
 
+        local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
         local waited=0 new_ip="" lat_ms="-"
-        while (( waited < 18 )); do
-            sleep 1
-            ((waited++))
-            new_ip=$(curl -s --max-time 2 --socks5-hostname "127.0.0.1:${port}" https://api.ipify.org 2>/dev/null || true)
-            if [[ -n "${new_ip}" ]]; then
-                local lat_s
-                lat_s=$(curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 3 --socks5-hostname "127.0.0.1:${port}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
-                lat_ms=$(awk -v t="${lat_s}" 'BEGIN {printf "%.0fms", t*1000}')
-                break
+        while (( waited < 24 )); do
+            sleep 2
+            waited=$((waited + 2))
+            if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null || (( waited >= 10 )); then
+                new_ip=$(fetch_exit_ip "${port}" 3 || true)
+                if [[ -n "${new_ip}" ]]; then
+                    local lat_s
+                    lat_s=$(curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 3 --socks5-hostname "127.0.0.1:${port}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
+                    lat_ms=$(awk -v t="${lat_s}" 'BEGIN {printf "%.0fms", t*1000}')
+                    break
+                fi
             fi
         done
 
@@ -358,7 +389,7 @@ rotate_ip_prompt() {
         if [[ "${running_ids}" == *" ${id} "* ]]; then
             (
                 local ip
-                ip=$(curl -s --max-time 3 --socks5-hostname "127.0.0.1:${port}" https://api.ipify.org 2>/dev/null || echo "connecting...")
+                ip=$(fetch_exit_ip "${port}" 3 || echo "connecting...")
                 echo "${ip:-connecting...}" > "${tmp_ip_dir}/ip_${id}"
             ) &
         fi

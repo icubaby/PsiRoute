@@ -21,23 +21,10 @@ DATA_DIR="${PSIROUTE_STATE_DIR}/data_${LOC_ID}"
 CFG_FILE="${PSIROUTE_STATE_DIR}/config_${LOC_ID}.json"
 LOG_FILE="${PSIROUTE_LOG_DIR}/loc_${LOC_ID}.log"
 
-cleanup_node() {
-    if [[ -f "${PID_FILE}" ]]; then
-        local pid
-        pid=$(cat "${PID_FILE}" 2>/dev/null || true)
-        if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
-            kill "${pid}" 2>/dev/null || true
-            sleep 0.3
-            kill -9 "${pid}" 2>/dev/null || true
-        fi
-        rm -f "${PID_FILE}"
-    fi
-}
-
 write_psiphon_config() {
     local code="$1"
     local port="$2"
-    local http_port=$((port + 1000))
+    local http_port=$((port + HTTP_PORT_OFFSET))
     cat > "${CFG_FILE}" <<EOF
 {
   "PropagationChannelId": "FFFFFFFFFFFFFFFF",
@@ -68,26 +55,21 @@ start_node() {
         exit 1
     fi
 
-    cleanup_node
     mkdir -p "${DATA_DIR}"
     write_psiphon_config "${code}" "${port}"
 
     echo "[$(date)] Starting PsiRoute #${LOC_ID} (${code} - ${name}) on 127.0.0.1:${port}" > "${LOG_FILE}"
+    echo "$$" > "${PID_FILE}"
 
-    "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1 &
-    local core_pid=$!
-    echo "${core_pid}" > "${PID_FILE}"
-
-    wait "${core_pid}"
+    exec "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1
 }
 
 case "${ACTION}" in
     start)
-        trap cleanup_node EXIT INT TERM
         start_node
         ;;
     stop)
-        cleanup_node
+        rm -f "${PID_FILE}"
         ;;
     *)
         exit 1

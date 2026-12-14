@@ -11,7 +11,8 @@ export PSIROUTE_LOCATIONS_DB="${PSIROUTE_CONF_DIR}/locations.db"
 
 export DEFAULT_PORT_START=42101
 export PORT_MIN=40000
-export PORT_MAX=60000
+export PORT_MAX=59000
+export HTTP_PORT_OFFSET=1000
 export WATCHDOG_INTERVAL=90
 
 RED='\033[38;5;167m'
@@ -71,19 +72,65 @@ log_err()   { echo -e "  ${BRED}[ERR]${NC}  ${RED}$*${NC}"; }
 
 get_running_node_ids() {
     systemctl list-units --type=service --state=running 'psiroute@*.service' --no-legend 2>/dev/null \
-        | grep -oE '@[0-9]+' | tr -d '@' | tr '\n' ' '
+        | awk '{if (match($1, /@[0-9]+/)) printf "%s ", substr($1, RSTART+1, RLENGTH-1)}'
+}
+
+get_node_pid() {
+    local id="$1"
+    local pid=""
+    pid=$(systemctl show -p MainPID --value "psiroute@${id}.service" 2>/dev/null || true)
+    if [[ -n "${pid}" && "${pid}" != "0" ]] && kill -0 "${pid}" 2>/dev/null; then
+        echo "${pid}"
+        return 0
+    fi
+    local pid_file="${PSIROUTE_STATE_DIR}/pid_${id}.pid"
+    if [[ -f "${pid_file}" ]]; then
+        pid=$(cat "${pid_file}" 2>/dev/null || true)
+        if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
+            echo "${pid}"
+            return 0
+        fi
+    fi
+    return 1
 }
 
 get_total_psiroute_usage() {
-    local all_pids
-    all_pids=$(cat "${PSIROUTE_STATE_DIR}"/pid_*.pid 2>/dev/null | tr '\n' ',' | sed 's/,$//')
-    if [[ -z "${all_pids}" ]]; then
+    local running_ids
+    running_ids=$(get_running_node_ids)
+    if [[ -z "${running_ids// /}" ]]; then
         echo "0.0% / 0.0M"
         return 0
     fi
+    local pids=()
+    local id pid
+    for id in ${running_ids}; do
+        pid=$(get_node_pid "${id}" 2>/dev/null || true)
+        [[ -n "${pid}" ]] && pids+=("${pid}")
+    done
+    if (( ${#pids[@]} == 0 )); then
+        echo "0.0% / 0.0M"
+        return 0
+    fi
+    local pid_csv
+    pid_csv=$(IFS=','; echo "${pids[*]}")
     local res
-    res=$(ps -p "${all_pids}" -o %cpu=,rss= 2>/dev/null | awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%% / %.1fM", c, r/1024; else print "0.0% / 0.0M"}')
+    res=$(ps -p "${pid_csv}" -o %cpu=,rss= 2>/dev/null | awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%% / %.1fM", c, r/1024; else print "0.0% / 0.0M"}')
     echo "${res:-0.0% / 0.0M}"
+}
+
+fetch_exit_ip() {
+    local port="$1"
+    local timeout_s="${2:-3}"
+    local ip=""
+    ip=$(curl -s --max-time "${timeout_s}" --socks5-hostname "127.0.0.1:${port}" https://api.ipify.org 2>/dev/null | tr -d '[:space:]' || true)
+    if ! [[ "${ip}" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ || "${ip}" =~ ^[0-9a-fA-F:]+$ ]]; then
+        ip=$(curl -s --max-time "${timeout_s}" --socks5-hostname "127.0.0.1:${port}" https://icanhazip.com 2>/dev/null | tr -d '[:space:]' || true)
+    fi
+    if [[ "${ip}" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ || "${ip}" =~ ^[0-9a-fA-F:]+$ ]]; then
+        echo "${ip}"
+        return 0
+    fi
+    return 1
 }
 
 validate_port() {
@@ -96,16 +143,19 @@ validate_port() {
         log_err "Port must be between ${PORT_MIN} and ${PORT_MAX}."
         return 1
     fi
-    if ss -tuln 2>/dev/null | grep -q ":${port} "; then
-        log_err "Port ${port} is already in use on this server."
+    local http_port=$((port + HTTP_PORT_OFFSET))
+    if ss -tuln 2>/dev/null | awk '{print $5}' | grep -qE ":(${port}|${http_port})$"; then
+        log_err "Port ${port} (or paired local port ${http_port}) is already in use on this server."
         return 1
     fi
-    if [[ -f "${PSIROUTE_LOCATIONS_DB}" ]] && awk -F'|' -v p="${port}" '$4 == p {found=1} END {exit !found}' "${PSIROUTE_LOCATIONS_DB}"; then
-        log_err "Port ${port} is already assigned to another PsiRoute location."
+    if [[ -f "${PSIROUTE_LOCATIONS_DB}" ]] && awk -F'|' -v p="${port}" -v h="${http_port}" -v off="${HTTP_PORT_OFFSET}" \
+        '$4 == p || $4 == h || ($4 + off) == p || ($4 + off) == h {found=1} END {exit !found}' "${PSIROUTE_LOCATIONS_DB}"; then
+        log_err "Port ${port} conflicts with another PsiRoute location."
         return 1
     fi
-    if [[ -f "/etc/hideroute/locations.db" ]] && awk -F'|' -v p="${port}" '$6 == p {found=1} END {exit !found}' "/etc/hideroute/locations.db"; then
-        log_err "Port ${port} is already used by HideRoute on this server."
+    if [[ -f "/etc/hideroute/locations.db" ]] && awk -F'|' -v p="${port}" -v h="${http_port}" \
+        '$6 == p || $6 == h {found=1} END {exit !found}' "/etc/hideroute/locations.db"; then
+        log_err "Port ${port} conflicts with an active HideRoute port on this server."
         return 1
     fi
     return 0

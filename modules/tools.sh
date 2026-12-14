@@ -19,7 +19,7 @@ run_speed_and_ping_test() {
 
         local proxy="127.0.0.1:${port}"
         local ip
-        ip=$(curl -s --max-time 5 --socks5-hostname "${proxy}" https://api.ipify.org 2>/dev/null || echo "FAIL")
+        ip=$(fetch_exit_ip "${port}" 5 || echo "FAIL")
 
         if [[ "${ip}" == "FAIL" || -z "${ip}" ]]; then
             printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${BRED}%-16s${NC} %-9s %-9s %-11s %-26s\n" \
@@ -29,11 +29,11 @@ run_speed_and_ping_test() {
 
         local ok_cnt=0 total_ms=0 probe_i=0
         for probe_i in 1 2 3 4 5; do
-            local p_time
-            p_time=$(curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 3 --socks5-hostname "${proxy}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
-            local p_ms
-            p_ms=$(awk -v t="${p_time}" 'BEGIN {printf "%.0f", t*1000}')
-            if (( p_ms > 0 )); then
+            local probe_out p_code p_time p_ms
+            probe_out=$(curl -o /dev/null -s -w '%{http_code} %{time_starttransfer}' --max-time 3 --socks5-hostname "${proxy}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "000 0")
+            read -r p_code p_time <<< "${probe_out}"
+            p_ms=$(awk -v t="${p_time:-0}" 'BEGIN {printf "%.0f", t*1000}')
+            if [[ "${p_code}" == "204" ]] && (( p_ms > 0 )); then
                 ((ok_cnt++))
                 total_ms=$((total_ms + p_ms))
             fi
@@ -55,7 +55,7 @@ run_speed_and_ping_test() {
         speed_mbps=$(awk -v s="${speed_bps}" 'BEGIN {printf "%.1f Mbps", (s*8)/1000000}')
 
         local geo_info
-        geo_info=$(curl -s --max-time 3 "http://ip-api.com/line/${ip}?fields=city,isp" 2>/dev/null | paste -sd '/' - | sed 's|/| / |' | cut -c1-26)
+        geo_info=$(curl -s --max-time 3 "http://ip-api.com/line/${ip}?fields=city,isp" 2>/dev/null | awk 'NR==1{c=$0} NR==2{print c " / " $0}' | cut -c1-26 || true)
         [[ -z "${geo_info}" ]] && geo_info="-"
 
         printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${C6}%-16s${NC} %-9s ${loss_color}%-9s${NC} ${TEAL}%-11s${NC} ${GRAY}%-26s${NC}\n" \
@@ -102,29 +102,41 @@ update_psiroute() {
     ln -sf "${PSIROUTE_DIR}/bin/pr" /usr/local/bin/pr
     rm -rf "${tmp_dir}"
 
+    source "${PSIROUTE_DIR}/core/common.sh"
+    source "${PSIROUTE_DIR}/modules/locations.sh"
+    source "${PSIROUTE_DIR}/core/service.sh"
+    source "${PSIROUTE_DIR}/modules/watchdog.sh"
+
+    sync_locations_db
     install_systemd_template
+    ensure_watchdog_running
+
+    local running_ids
+    running_ids=$(get_running_node_ids)
 
     if [[ "$(cat "${PSIROUTE_DIR}/bin/.core_engine" 2>/dev/null || true)" != "psiphon-tunnel-core-x86_64" ]]; then
         log_info "Upgrading engine to official pure psiphon-tunnel-core..."
         local tmp_bin
         tmp_bin=$(mktemp)
         if curl -fsSL "${PSIROUTE_BIN_URL}" -o "${tmp_bin}" 2>/dev/null; then
-            local running_ids
-            running_ids=$(get_running_node_ids)
             for id in ${running_ids}; do
                 systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
             done
             mv -f "${tmp_bin}" "${PSIROUTE_DIR}/bin/psiphon-core"
             chmod +x "${PSIROUTE_DIR}/bin/psiphon-core"
             echo "psiphon-tunnel-core-x86_64" > "${PSIROUTE_DIR}/bin/.core_engine"
-            install_systemd_template
-            for id in ${running_ids}; do
-                systemctl --no-ask-password start "psiroute@${id}.service" 2>/dev/null || true
-            done
+            rm -rf "${PSIROUTE_STATE_DIR}"/cache_*
         else
             rm -f "${tmp_bin}"
             log_warn "Could not download psiphon-tunnel-core binary. Retry update later."
         fi
+    fi
+
+    if [[ -n "${running_ids// /}" ]]; then
+        log_info "Reloading active node(s) with updated core..."
+        for id in ${running_ids}; do
+            systemctl --no-ask-password restart "psiroute@${id}.service" 2>/dev/null || true
+        done
     fi
 
     log_ok "PsiRoute updated successfully! All ports and active nodes preserved."
