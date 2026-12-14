@@ -93,16 +93,44 @@ list_locations_compact() {
     local running_ids
     running_ids=" $(get_running_node_ids) "
 
-    printf "  ${BOLD}${C1}%-4s %-6s %-22s %-8s %-8s${NC}\n" \
-        "ID" "CODE" "COUNTRY" "PORT" "STATUS"
-    echo -e "  ${C4}----------------------------------------------------${NC}"
-    while IFS='|' read -r id code name port; do
-        [[ -z "${id}" ]] && continue
-        local status_str="${GRAY}OFF${NC}"
-        if [[ "${running_ids}" == *" ${id} "* ]]; then
-            status_str="${BGREEN}ON${NC}"
-        fi
-        printf "  ${C6}%-4s${NC} ${C1}%-6s${NC} %-22s ${C6}%-8s${NC} %-14b\n" \
-            "${id}" "${code}" "${name}" "${port}" "${status_str}"
+    local rows=()
+    local line
+    while IFS= read -r line; do
+        [[ -n "${line}" ]] && rows+=("${line}")
     done < "${PSIROUTE_LOCATIONS_DB}"
+
+    local total=${#rows[@]}
+    local half=$(( (total + 1) / 2 ))
+
+    echo -e "  ${C4}╭────┬──────┬────────────────┬───────┬─────┬────┬──────┬────────────────┬───────┬─────╮${NC}"
+    printf "  ${C4}│${NC} ${BOLD}${C1}%-2s${NC} ${C4}│${NC} ${BOLD}${C1}%-4s${NC} ${C4}│${NC} ${BOLD}${C1}%-14s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-3s${NC} ${C4}│${NC} ${BOLD}${C1}%-2s${NC} ${C4}│${NC} ${BOLD}${C1}%-4s${NC} ${C4}│${NC} ${BOLD}${C1}%-14s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-3s${NC} ${C4}│${NC}\n" \
+        "ID" "CODE" "COUNTRY" "PORT" "ST" "ID" "CODE" "COUNTRY" "PORT" "ST"
+    echo -e "  ${C4}├────┼──────┼────────────────┼───────┼─────┼────┼──────┼────────────────┼───────┼─────┤${NC}"
+
+    local i
+    for (( i=0; i<half; i++ )); do
+        local id1 code1 name1 port1 st1="OFF" col1="${GRAY}"
+        IFS='|' read -r id1 code1 name1 port1 <<< "${rows[$i]}"
+        if [[ "${running_ids}" == *" ${id1} "* ]]; then
+            st1="ON"
+            col1="${BGREEN}"
+        fi
+
+        local r_idx=$(( i + half ))
+        if (( r_idx < total )); then
+            local id2 code2 name2 port2 st2="OFF" col2="${GRAY}"
+            IFS='|' read -r id2 code2 name2 port2 <<< "${rows[$r_idx]}"
+            if [[ "${running_ids}" == *" ${id2} "* ]]; then
+                st2="ON"
+                col2="${BGREEN}"
+            fi
+            printf "  ${C4}│${NC} ${C6}%-2s${NC} ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-14s${NC} ${C4}│${NC} ${C6}%-5s${NC} ${C4}│${NC} ${col1}%-3s${NC} ${C4}│${NC} ${C6}%-2s${NC} ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-14s${NC} ${C4}│${NC} ${C6}%-5s${NC} ${C4}│${NC} ${col2}%-3s${NC} ${C4}│${NC}\n" \
+                "${id1}" "${code1}" "${name1:0:14}" "${port1}" "${st1}" "${id2}" "${code2}" "${name2:0:14}" "${port2}" "${st2}"
+        else
+            printf "  ${C4}│${NC} ${C6}%-2s${NC} ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-14s${NC} ${C4}│${NC} ${C6}%-5s${NC} ${C4}│${NC} ${col1}%-3s${NC} ${C4}│${NC} %-2s ${C4}│${NC} %-4s ${C4}│${NC} %-14s ${C4}│${NC} %-5s ${C4}│${NC} %-3s ${C4}│${NC}\n" \
+                "${id1}" "${code1}" "${name1:0:14}" "${port1}" "${st1}" "" "" "" "" ""
+        fi
+    done
+
+    echo -e "  ${C4}╰────┴──────┴────────────────┴───────┴─────┴────┴──────┴────────────────┴───────┴─────╯${NC}"
 }

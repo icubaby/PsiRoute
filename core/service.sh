@@ -160,9 +160,10 @@ show_dashboard() {
     done < "${PSIROUTE_LOCATIONS_DB}"
     wait
 
-    printf "  ${BOLD}${C1}%-3s %-5s %-18s %-6s %-7s %-12s %-10s %-16s${NC}\n" \
+    echo -e "  ${C4}╭────┬──────┬─────────────────┬───────┬───────┬──────────────┬─────────┬─────────────────╮${NC}"
+    printf "  ${C4}│${NC} ${BOLD}${C1}%-2s${NC} ${C4}│${NC} ${BOLD}${C1}%-4s${NC} ${C4}│${NC} ${BOLD}${C1}%-15s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-12s${NC} ${C4}│${NC} ${BOLD}${C1}%-7s${NC} ${C4}│${NC} ${BOLD}${C1}%-15s${NC} ${C4}│${NC}\n" \
         "ID" "CODE" "COUNTRY" "STATE" "PORT" "CPU / RAM" "UPTIME" "EXIT IP"
-    echo -e "  ${C4}------------------------------------------------------------------------------------${NC}"
+    echo -e "  ${C4}├────┼──────┼─────────────────┼───────┼───────┼──────────────┼─────────┼─────────────────┤${NC}"
 
     local active_count=0
     local total_count=0
@@ -173,12 +174,12 @@ show_dashboard() {
         if [[ "${running_ids}" == *" ${id} "* ]]; then
             ((active_count++))
 
-            local cpu_ram="0.0%/0M"
+            local cpu_ram="0.0% / 0.0M"
             local pid
             pid=$(get_node_pid "${id}" 2>/dev/null || true)
             if [[ -n "${pid}" ]]; then
                 cpu_ram=$(ps -p "${pid}" -o %cpu=,rss= 2>/dev/null | \
-                    awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%%/%.1fM", c, r/1024; else print "0.0%/0M"}')
+                    awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%% / %.1fM", c, r/1024; else print "0.0% / 0.0M"}')
             fi
 
             local active_ts
@@ -198,27 +199,34 @@ show_dashboard() {
                 fi
             fi
 
-            local exit_ip=""
+            local exit_ip="" ip_color="${C6}" ip_text=""
             [[ -f "${tmp_ip_dir}/ip_${id}" ]] && exit_ip=$(cat "${tmp_ip_dir}/ip_${id}")
             if [[ -z "${exit_ip}" ]]; then
-                exit_ip="${YELLOW}connecting...${NC}"
+                ip_color="${YELLOW}"
+                ip_text="connecting..."
             else
-                exit_ip="${C6}${exit_ip}${NC}"
+                ip_text="${exit_ip}"
             fi
 
-            printf "  ${C6}%-3s${NC} ${C1}%-5s${NC} %-18s ${BGREEN}%-6s${NC} ${C6}%-7s${NC} %-12s %-10s %-20b\n" \
-                "${id}" "${code}" "${name}" "ON" "${port}" "${cpu_ram}" "${uptime_str}" "${exit_ip}"
+            printf "  ${C4}│${NC} ${C6}%-2s${NC} ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-15s${NC} ${C4}│${NC} ${BGREEN}%-5s${NC} ${C4}│${NC} ${C6}%-5s${NC} ${C4}│${NC} ${TEAL}%-12s${NC} ${C4}│${NC} ${C6}%-7s${NC} ${C4}│${NC} ${ip_color}%-15s${NC} ${C4}│${NC}\n" \
+                "${id}" "${code}" "${name:0:15}" "ON" "${port}" "${cpu_ram:0:12}" "${uptime_str:0:7}" "${ip_text:0:15}"
         else
-            printf "  ${GRAY}%-3s %-5s %-18s %-6s %-7s %-12s %-10s %-16s${NC}\n" \
-                "${id}" "${code}" "${name}" "OFF" "${port}" "-" "-" "-"
+            printf "  ${C4}│${NC} ${GRAY}%-2s${NC} ${C4}│${NC} ${GRAY}%-4s${NC} ${C4}│${NC} ${GRAY}%-15s${NC} ${C4}│${NC} ${GRAY}%-5s${NC} ${C4}│${NC} ${GRAY}%-5s${NC} ${C4}│${NC} ${GRAY}%-12s${NC} ${C4}│${NC} ${GRAY}%-7s${NC} ${C4}│${NC} ${GRAY}%-15s${NC} ${C4}│${NC}\n" \
+                "${id}" "${code}" "${name:0:15}" "OFF" "${port}" "-" "-" "-"
         fi
     done < "${PSIROUTE_LOCATIONS_DB}"
 
     rm -rf "${tmp_ip_dir}"
-    local wd_text="${BRED}OFF${NC}"
-    systemctl is-active --quiet psiroute-watchdog.timer 2>/dev/null && wd_text="${BGREEN}ON${NC}"
-    echo -e "  ${C4}------------------------------------------------------------------------------------${NC}"
-    echo -e "  ${C1}Active Nodes:${NC} ${C6}${active_count}/${total_count}${NC}   ${C4}|${NC}   ${C1}Auto-Reconnect:${NC} ${wd_text}"
+    local wd_text="OFF" wd_color="${BRED}"
+    if systemctl is-active --quiet psiroute-watchdog.timer 2>/dev/null; then
+        wd_text="ON"
+        wd_color="${BGREEN}"
+    fi
+    local nodes_summary="${active_count}/${total_count}"
+    echo -e "  ${C4}├────┴──────┴─────────────────┴───────┴───────┴──────────────┴─────────┴─────────────────┤${NC}"
+    printf "  ${C4}│${NC}  ${C1}Active Nodes:${NC} ${C6}%-10s${NC} ${C4}│${NC}  ${C1}Auto-Reconnect:${NC} ${wd_color}%-6s${NC}                                    ${C4}│${NC}\n" \
+        "${nodes_summary}" "${wd_text}"
+    echo -e "  ${C4}╰────────────────────────────────────────────────────────────────────────────────────────╯${NC}"
 }
 
 start_locations_prompt() {
@@ -250,25 +258,24 @@ stop_locations_prompt() {
 
     local running_ids
     running_ids=" $(get_running_node_ids) "
-    local count=0
+    if [[ -z "${running_ids// /}" ]]; then
+        log_warn "No active locations are currently running."
+        return 0
+    fi
 
-    printf "  ${BOLD}${C1}%-4s %-6s %-22s %-8s %-10s${NC}\n" \
-        "ID" "CODE" "COUNTRY" "PORT" "STATUS"
-    echo -e "  ${C4}--------------------------------------------------------${NC}"
+    echo -e "  ${C4}╭─────┬───────┬─────────────────────┬───────────────────┬──────────────╮${NC}"
+    printf "  ${C4}│${NC} ${BOLD}${C1}%-3s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-19s${NC} ${C4}│${NC} ${BOLD}${C1}%-17s${NC} ${C4}│${NC} ${BOLD}${C1}%-12s${NC} ${C4}│${NC}\n" \
+        "ID" "CODE" "COUNTRY" "ENDPOINT" "STATUS"
+    echo -e "  ${C4}├─────┼───────┼─────────────────────┼───────────────────┼──────────────┤${NC}"
 
     while IFS='|' read -r id code name port; do
         [[ -z "${id}" ]] && continue
         if [[ "${running_ids}" == *" ${id} "* ]]; then
-            printf "  ${C6}%-4s${NC} ${C1}%-6s${NC} %-22s ${C6}%-8s${NC} ${BGREEN}%-10s${NC}\n" \
-                "${id}" "${code}" "${name}" "${port}" "RUNNING"
-            ((count++))
+            printf "  ${C4}│${NC} ${C6}%-3s${NC} ${C4}│${NC} ${C1}%-5s${NC} ${C4}│${NC} ${C6}%-19s${NC} ${C4}│${NC} ${C6}%-17s${NC} ${C4}│${NC} ${BGREEN}%-12s${NC} ${C4}│${NC}\n" \
+                "${id}" "${code}" "${name:0:19}" "127.0.0.1:${port}" "RUNNING"
         fi
     done < "${PSIROUTE_LOCATIONS_DB}"
-
-    if (( count == 0 )); then
-        echo -e "  ${GRAY}No active locations are currently running.${NC}"
-        return 0
-    fi
+    echo -e "  ${C4}╰─────┴───────┴─────────────────────┴───────────────────┴──────────────╯${NC}"
 
     echo ""
     read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s) or type ${C1}all${NC} ${C6}to stop all${NC}: ")" input
@@ -529,7 +536,10 @@ rotate_ip_prompt() {
 
     local running_ids
     running_ids=" $(get_running_node_ids) "
-    local count=0
+    if [[ -z "${running_ids// /}" ]]; then
+        log_warn "No active locations are currently running."
+        return 0
+    fi
 
     local tmp_ip_dir
     tmp_ip_dir=$(mktemp -d)
@@ -545,26 +555,23 @@ rotate_ip_prompt() {
     done < "${PSIROUTE_LOCATIONS_DB}"
     wait
 
-    printf "  ${BOLD}${C1}%-4s %-6s %-20s %-7s %-16s${NC}\n" \
+    echo -e "  ${C4}╭─────┬───────┬──────────────────────┬─────────┬───────────────────────╮${NC}"
+    printf "  ${C4}│${NC} ${BOLD}${C1}%-3s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-20s${NC} ${C4}│${NC} ${BOLD}${C1}%-7s${NC} ${C4}│${NC} ${BOLD}${C1}%-21s${NC} ${C4}│${NC}\n" \
         "ID" "CODE" "COUNTRY" "PORT" "CURRENT IP"
-    echo -e "  ${C4}--------------------------------------------------------------${NC}"
+    echo -e "  ${C4}├─────┼───────┼──────────────────────┼─────────┼───────────────────────┤${NC}"
 
     while IFS='|' read -r id code name port; do
         [[ -z "${id}" ]] && continue
         if [[ "${running_ids}" == *" ${id} "* ]]; then
-            local cur_ip="connecting..."
+            local cur_ip="connecting..." ip_color="${C6}"
             [[ -f "${tmp_ip_dir}/ip_${id}" ]] && cur_ip=$(cat "${tmp_ip_dir}/ip_${id}")
-            printf "  ${C6}%-4s${NC} ${C1}%-6s${NC} %-20s ${C6}%-7s${NC} ${C6}%-16s${NC}\n" \
-                "${id}" "${code}" "${name}" "${port}" "${cur_ip}"
-            ((count++))
+            [[ "${cur_ip}" == "connecting..." ]] && ip_color="${YELLOW}"
+            printf "  ${C4}│${NC} ${C6}%-3s${NC} ${C4}│${NC} ${C1}%-5s${NC} ${C4}│${NC} ${C6}%-20s${NC} ${C4}│${NC} ${C6}%-7s${NC} ${C4}│${NC} ${ip_color}%-21s${NC} ${C4}│${NC}\n" \
+                "${id}" "${code}" "${name:0:20}" "${port}" "${cur_ip:0:21}"
         fi
     done < "${PSIROUTE_LOCATIONS_DB}"
     rm -rf "${tmp_ip_dir}"
-
-    if (( count == 0 )); then
-        echo -e "  ${GRAY}No active locations are currently running.${NC}"
-        return 0
-    fi
+    echo -e "  ${C4}╰─────┴───────┴──────────────────────┴─────────┴───────────────────────╯${NC}"
 
     echo ""
     read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID to change IP:${NC} ")" id

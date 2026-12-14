@@ -6,23 +6,26 @@ run_speed_and_ping_test() {
 
     local running_ids
     running_ids=" $(get_running_node_ids) "
+    if [[ -z "${running_ids// /}" ]]; then
+        log_warn "No active locations to test. Start at least one location first."
+        return 0
+    fi
 
-    printf "  ${BOLD}${C1}%-6s %-7s %-16s %-9s %-9s %-11s %-32s${NC}\n" \
-        "CODE" "PORT" "EXIT IP" "PING" "LOSS" "DL SPEED" "CITY / ISP"
-    echo -e "  ${C4}----------------------------------------------------------------------------------------------${NC}"
+    echo -e "  ${C4}╭──────┬───────┬─────────────────┬─────────┬───────┬────────────┬──────────────────────────────╮${NC}"
+    printf "  ${C4}│${NC} ${BOLD}${C1}%-4s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-15s${NC} ${C4}│${NC} ${BOLD}${C1}%-7s${NC} ${C4}│${NC} ${BOLD}${C1}%-5s${NC} ${C4}│${NC} ${BOLD}${C1}%-10s${NC} ${C4}│${NC} ${BOLD}${C1}%-28s${NC} ${C4}│${NC}\n" \
+        "CODE" "PORT" "EXIT IP" "PING" "LOSS" "DL SPEED" "CITY / DATACENTER"
+    echo -e "  ${C4}├──────┼───────┼─────────────────┼─────────┼───────┼────────────┼──────────────────────────────┤${NC}"
 
-    local tested=0
     while IFS='|' read -r id code name port; do
         [[ -z "${id}" ]] && continue
         [[ "${running_ids}" != *" ${id} "* ]] && continue
-        ((tested++))
 
         local proxy="127.0.0.1:${port}"
         local ip
         ip=$(fetch_exit_ip "${port}" 5 || echo "FAIL")
 
         if [[ "${ip}" == "FAIL" || -z "${ip}" ]]; then
-            printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${BRED}%-16s${NC} %-9s %-9s %-11s %-32s\n" \
+            printf "  ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-5s${NC} ${C4}│${NC} ${BRED}%-15s${NC} ${C4}│${NC} ${GRAY}%-7s${NC} ${C4}│${NC} ${BRED}%-5s${NC} ${C4}│${NC} ${GRAY}%-10s${NC} ${C4}│${NC} ${GRAY}%-28s${NC} ${C4}│${NC}\n" \
                 "${code}" "${port}" "UNREACHABLE" "-" "100%" "-" "-"
             continue
         fi
@@ -54,15 +57,13 @@ run_speed_and_ping_test() {
         speed_mbps=$(printf '%s\n' "${dl_stats:-0 0 0}" | LC_ALL=C awk 'NR==1 {dt=$2-$3; if ($1>0 && dt>0.05) printf "%.1f Mbps", ($1*8)/(dt*1000000); else if ($1>0 && $2>0) printf "%.1f Mbps", ($1*8)/($2*1000000); else print "0.0 Mbps"}')
 
         local geo_info
-        geo_info=$(fetch_geo_info "${ip}" 32)
+        geo_info=$(fetch_geo_info "${ip}" 28)
 
-        printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${C6}%-16s${NC} %-9s ${loss_color}%-9s${NC} ${TEAL}%-11s${NC} ${GRAY}%-32s${NC}\n" \
-            "${code}" "${port}" "${ip}" "${avg_ms}" "${loss}%" "${speed_mbps}" "${geo_info}"
+        printf "  ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-5s${NC} ${C4}│${NC} ${C6}%-15s${NC} ${C4}│${NC} ${C6}%-7s${NC} ${C4}│${NC} ${loss_color}%-5s${NC} ${C4}│${NC} ${TEAL}%-10s${NC} ${C4}│${NC} ${GRAY}%-28s${NC} ${C4}│${NC}\n" \
+            "${code}" "${port}" "${ip:0:15}" "${avg_ms:0:7}" "${loss}%" "${speed_mbps:0:10}" "${geo_info:0:28}"
     done < "${PSIROUTE_LOCATIONS_DB}"
 
-    if (( tested == 0 )); then
-        log_warn "No active locations to test. Start at least one location first."
-    fi
+    echo -e "  ${C4}╰──────┴───────┴─────────────────┴─────────┴───────┴────────────┴──────────────────────────────╯${NC}"
 }
 
 update_psiroute() {
