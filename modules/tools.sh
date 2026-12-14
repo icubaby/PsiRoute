@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+
+run_speed_and_ping_test() {
+    print_banner
+    print_section_header "Speed, Ping & Packet Loss Test"
+
+    local running_ids
+    running_ids=" $(get_running_node_ids) "
+
+    printf "  ${BOLD}${C1}%-6s %-7s %-16s %-9s %-9s %-11s %-26s${NC}\n" \
+        "CODE" "PORT" "EXIT IP" "PING" "LOSS" "DL SPEED" "CITY / ISP"
+    echo -e "  ${C4}----------------------------------------------------------------------------------------${NC}"
+
+    local tested=0
+    while IFS='|' read -r id code name port; do
+        [[ -z "${id}" ]] && continue
+        [[ "${running_ids}" != *" ${id} "* ]] && continue
+        ((tested++))
+
+        local proxy="127.0.0.1:${port}"
+        local ip
+        ip=$(curl -s --max-time 5 --socks5-hostname "${proxy}" https://api.ipify.org 2>/dev/null || echo "FAIL")
+
+        if [[ "${ip}" == "FAIL" || -z "${ip}" ]]; then
+            printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${BRED}%-16s${NC} %-9s %-9s %-11s %-26s\n" \
+                "${code}" "${port}" "UNREACHABLE" "-" "100%" "-" "-"
+            continue
+        fi
+
+        local ok_cnt=0 total_ms=0 probe_i=0
+        for probe_i in 1 2 3 4 5; do
+            local p_time
+            p_time=$(curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 3 --socks5-hostname "${proxy}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
+            local p_ms
+            p_ms=$(awk -v t="${p_time}" 'BEGIN {printf "%.0f", t*1000}')
+            if (( p_ms > 0 )); then
+                ((ok_cnt++))
+                total_ms=$((total_ms + p_ms))
+            fi
+        done
+
+        local loss=$(( ((5 - ok_cnt) * 100) / 5 ))
+        local avg_ms="-"
+        if (( ok_cnt > 0 )); then
+            avg_ms="$((total_ms / ok_cnt))ms"
+        fi
+
+        local loss_color="${BGREEN}"
+        (( loss > 0 && loss < 50 )) && loss_color="${YELLOW}"
+        (( loss >= 50 )) && loss_color="${BRED}"
+
+        local speed_bps
+        speed_bps=$(curl -o /dev/null -s -w '%{speed_download}' --max-time 10 --socks5-hostname "${proxy}" "https://speed.cloudflare.com/__down?bytes=5000000" 2>/dev/null || echo "0")
+        local speed_mbps
+        speed_mbps=$(awk -v s="${speed_bps}" 'BEGIN {printf "%.1f Mbps", (s*8)/1000000}')
+
+        local geo_info
+        geo_info=$(curl -s --max-time 3 "http://ip-api.com/line/${ip}?fields=city,isp" 2>/dev/null | paste -sd '/' - | sed 's|/| / |' | cut -c1-26)
+        [[ -z "${geo_info}" ]] && geo_info="-"
+
+        printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${C6}%-16s${NC} %-9s ${loss_color}%-9s${NC} ${TEAL}%-11s${NC} ${GRAY}%-26s${NC}\n" \
+            "${code}" "${port}" "${ip}" "${avg_ms}" "${loss}%" "${speed_mbps}" "${geo_info}"
+    done < "${PSIROUTE_LOCATIONS_DB}"
+
+    if (( tested == 0 )); then
+        log_warn "No active locations to test. Start at least one location first."
+    fi
+}
+
+update_psiroute() {
+    print_banner
+    print_section_header "Update PsiRoute"
+
+    log_info "Downloading latest version from GitHub (icubaby/PsiRoute)..."
+    local tmp_dir
+    tmp_dir=$(mktemp -d)
+
+    if ! curl -fsSL "https://github.com/icubaby/PsiRoute/archive/refs/heads/main.tar.gz" -o "${tmp_dir}/pr.tar.gz" 2>/dev/null; then
+        log_err "Failed to download update from GitHub. Check server internet connection."
+        rm -rf "${tmp_dir}"
+        return 1
+    fi
+
+    if ! tar -xzf "${tmp_dir}/pr.tar.gz" -C "${tmp_dir}" 2>/dev/null; then
+        log_err "Failed to extract update package."
+        rm -rf "${tmp_dir}"
+        return 1
+    fi
+
+    local src_dir="${tmp_dir}/PsiRoute-main"
+    if [[ ! -f "${src_dir}/bin/pr" ]]; then
+        log_err "Invalid update archive structure."
+        rm -rf "${tmp_dir}"
+        return 1
+    fi
+
+    mkdir -p "${PSIROUTE_DIR}/bin" "${PSIROUTE_DIR}/core" "${PSIROUTE_DIR}/modules"
+    cp -f "${src_dir}/bin/pr" "${PSIROUTE_DIR}/bin/pr"
+    cp -f "${src_dir}/core/"*.sh "${PSIROUTE_DIR}/core/"
+    cp -f "${src_dir}/modules/"*.sh "${PSIROUTE_DIR}/modules/"
+    chmod +x "${PSIROUTE_DIR}/bin/pr" "${PSIROUTE_DIR}/core/"*.sh "${PSIROUTE_DIR}/modules/"*.sh
+    ln -sf "${PSIROUTE_DIR}/bin/pr" /usr/local/bin/pr
+    rm -rf "${tmp_dir}"
+
+    if [[ "$(cat "${PSIROUTE_DIR}/bin/.core_engine" 2>/dev/null || true)" != "psiphon-tunnel-core-x86_64" ]]; then
+        log_info "Upgrading engine to official pure psiphon-tunnel-core..."
+        local tmp_bin
+        tmp_bin=$(mktemp)
+        if curl -fsSL "${PSIROUTE_BIN_URL}" -o "${tmp_bin}" 2>/dev/null; then
+            local running_ids
+            running_ids=$(get_running_node_ids)
+            for id in ${running_ids}; do
+                systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
+            done
+            mv -f "${tmp_bin}" "${PSIROUTE_DIR}/bin/psiphon-core"
+            chmod +x "${PSIROUTE_DIR}/bin/psiphon-core"
+            echo "psiphon-tunnel-core-x86_64" > "${PSIROUTE_DIR}/bin/.core_engine"
+            install_systemd_template
+            for id in ${running_ids}; do
+                systemctl --no-ask-password start "psiroute@${id}.service" 2>/dev/null || true
+            done
+        else
+            rm -f "${tmp_bin}"
+            log_warn "Could not download psiphon-tunnel-core binary. Retry update later."
+        fi
+    fi
+
+    log_ok "PsiRoute updated successfully! All ports and active nodes preserved."
+    sleep 1
+    exec /usr/local/bin/pr
+}
