@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "${SOURCE}" ]]; do
+    DIR="$(cd -P "$(dirname "${SOURCE}")" && pwd)"
+    SOURCE="$(readlink "${SOURCE}")"
+    [[ "${SOURCE}" != /* ]] && SOURCE="${DIR}/${SOURCE}"
+done
+BIN_DIR="$(cd -P "$(dirname "${SOURCE}")" && pwd)"
+export PSIROUTE_DIR="$(cd -P "${BIN_DIR}/.." && pwd)"
+
+source "${PSIROUTE_DIR}/core/common.sh"
+source "${PSIROUTE_DIR}/modules/locations.sh"
+source "${PSIROUTE_DIR}/modules/panel_sync.sh"
+source "${PSIROUTE_DIR}/core/service.sh"
+source "${PSIROUTE_DIR}/modules/watchdog.sh"
+source "${PSIROUTE_DIR}/modules/tools.sh"
+source "${PSIROUTE_DIR}/modules/uninstall.sh"
+
+require_root
+init_dirs
+init_locations_db
+
+case "${1:-}" in
+    --watchdog-run)
+        run_watchdog_check
+        exit 0
+        ;;
+    --version|-v)
+        echo "PsiRoute v${PSIROUTE_VERSION}"
+        exit 0
+        ;;
+esac
+
+main_menu() {
+    while true; do
+        print_banner
+
+        local active_nodes
+        active_nodes=$(get_running_node_ids | wc -w)
+        local total_usage
+        total_usage=$(get_total_psiroute_usage)
+
+        echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+        printf "  ${C4}│${NC}  ${C1}Countries:${NC} ${AMBER}%-3s${NC} ${C4}│${NC} ${C1}Nodes:${NC} ${BGREEN}%-2s${NC} ${C4}│${NC} ${C1}Usage:${NC} ${TEAL}%-14s${NC} ${C4}│${NC} ${C1}Watchdog:${NC} ${BGREEN}%-4s${NC} ${C4}│${NC}\n" \
+            "31" "${active_nodes}" "${total_usage}" "ON"
+        echo -e "  ${C4}├──────────────────────────────────────────────────────────────────────┤${NC}"
+        printf "  ${C4}│${NC}                                                                      ${C4}│${NC}\n"
+        printf "  ${C4}│${NC}   ${C6}[1]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Status Dashboard" "Ports, CPU/RAM, Uptime & Exit IP"
+        printf "  ${C4}│${NC}   ${YELLOW}[2]${NC}  ${YELLOW}%-22s${NC} ${C6}%-38s${NC} ${C4}│${NC}\n" "Auto-Best Connect" "Quick-start top countries"
+        printf "  ${C4}│${NC}   ${BGREEN}[3]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Start Location" "Start country (e.g. 1 or 1,5,12)"
+        printf "  ${C4}│${NC}   ${BRED}[4]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Stop Location" "Stop active country or 'all'"
+        printf "  ${C4}│${NC}   ${AMBER}[5]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Change IP (Rotate)" "Get a fresh IP for an active country"
+        printf "  ${C4}│${NC}   ${C1}[6]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Change Port" "Set local SOCKS5 port (${PORT_MIN}-${PORT_MAX})"
+        printf "  ${C4}│${NC}   ${TEAL}[7]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Speed & Ping Test" "Latency, Packet Loss & Download Speed"
+        printf "  ${C4}│${NC}   ${C5}[8]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Update PsiRoute" "Pull latest version from GitHub"
+        printf "  ${C4}│${NC}   ${DRED}[9]${NC}  ${RED}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Uninstall" "Complete clean removal"
+        printf "  ${C4}│${NC}                                                                      ${C4}│${NC}\n"
+        printf "  ${C4}│${NC}   ${GRAY}[0]  %-61s${NC} ${C4}│${NC}\n" "Exit"
+        echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
+        echo ""
+        read -rp "$(echo -e "  ${C4}╭─[${C6}PsiRoute${C4}]─[${C1}Select 0-9${C4}]${NC}\n  ${C4}╰─>${NC} ")" choice
+
+        case "${choice}" in
+            1) show_dashboard; pause_prompt ;;
+            2) auto_best_connect; pause_prompt ;;
+            3) start_locations_prompt; pause_prompt ;;
+            4) stop_locations_prompt; pause_prompt ;;
+            5) rotate_ip_prompt; pause_prompt ;;
+            6) change_port_prompt; pause_prompt ;;
+            7) run_speed_and_ping_test; pause_prompt ;;
+            8) update_psiroute; pause_prompt ;;
+            9) uninstall_psiroute ;;
+            0|q|Q|exit) echo -e "\n  ${C1}Goodbye.${NC}\n"; exit 0 ;;
+            *) log_warn "Invalid selection."; sleep 1 ;;
+        esac
+    done
+}
+
+main_menu
