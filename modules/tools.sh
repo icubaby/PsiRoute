@@ -7,9 +7,9 @@ run_speed_and_ping_test() {
     local running_ids
     running_ids=" $(get_running_node_ids) "
 
-    printf "  ${BOLD}${C1}%-6s %-7s %-16s %-9s %-9s %-11s %-26s${NC}\n" \
+    printf "  ${BOLD}${C1}%-6s %-7s %-16s %-9s %-9s %-11s %-32s${NC}\n" \
         "CODE" "PORT" "EXIT IP" "PING" "LOSS" "DL SPEED" "CITY / ISP"
-    echo -e "  ${C4}----------------------------------------------------------------------------------------${NC}"
+    echo -e "  ${C4}----------------------------------------------------------------------------------------------${NC}"
 
     local tested=0
     while IFS='|' read -r id code name port; do
@@ -22,7 +22,7 @@ run_speed_and_ping_test() {
         ip=$(fetch_exit_ip "${port}" 5 || echo "FAIL")
 
         if [[ "${ip}" == "FAIL" || -z "${ip}" ]]; then
-            printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${BRED}%-16s${NC} %-9s %-9s %-11s %-26s\n" \
+            printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${BRED}%-16s${NC} %-9s %-9s %-11s %-32s\n" \
                 "${code}" "${port}" "UNREACHABLE" "-" "100%" "-" "-"
             continue
         fi
@@ -30,8 +30,8 @@ run_speed_and_ping_test() {
         local ok_cnt=0 total_ms=0 probe_i=0
         for probe_i in 1 2 3 4 5; do
             local probe_out p_code p_time p_ms
-            probe_out=$(curl -o /dev/null -s -w '%{http_code} %{time_starttransfer}' --max-time 3 --socks5-hostname "${proxy}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "000 0")
-            read -r p_code p_time <<< "${probe_out}"
+            probe_out=$(curl -o /dev/null -s -w '%{http_code} %{time_starttransfer}' --max-time 3 --socks5-hostname "${proxy}" https://cp.cloudflare.com/generate_204 2>/dev/null || true)
+            read -r p_code p_time <<< "${probe_out:-000 0}"
             p_ms=$(awk -v t="${p_time:-0}" 'BEGIN {printf "%.0f", t*1000}')
             if [[ "${p_code}" == "204" ]] && (( p_ms > 0 )); then
                 ((ok_cnt++))
@@ -49,16 +49,15 @@ run_speed_and_ping_test() {
         (( loss > 0 && loss < 50 )) && loss_color="${YELLOW}"
         (( loss >= 50 )) && loss_color="${BRED}"
 
-        local speed_bps
-        speed_bps=$(curl -o /dev/null -s -w '%{speed_download}' --max-time 10 --socks5-hostname "${proxy}" "https://speed.cloudflare.com/__down?bytes=5000000" 2>/dev/null || echo "0")
-        local speed_mbps
-        speed_mbps=$(awk -v s="${speed_bps}" 'BEGIN {printf "%.1f Mbps", (s*8)/1000000}')
+        local dl_stats speed_mbps
+        dl_stats=$(curl -o /dev/null -s -w '%{size_download} %{time_total} %{time_starttransfer}' --max-time 10 --socks5-hostname "${proxy}" "https://speed.cloudflare.com/__down?bytes=25000000" 2>/dev/null || true)
+        speed_mbps=$(printf '%s\n' "${dl_stats:-0 0 0}" | awk 'NR==1 {dt=$2-$3; if ($1>0 && dt>0.05) printf "%.1f Mbps", ($1*8)/(dt*1000000); else if ($1>0 && $2>0) printf "%.1f Mbps", ($1*8)/($2*1000000); else print "0.0 Mbps"}')
 
         local geo_info
-        geo_info=$(curl -s --max-time 3 "http://ip-api.com/line/${ip}?fields=city,isp" 2>/dev/null | awk 'NR==1{c=$0} NR==2{print c " / " $0}' | cut -c1-26 || true)
+        geo_info=$(curl -s --max-time 3 "http://ip-api.com/line/${ip}?fields=city,isp" 2>/dev/null | awk 'NR==1{c=$0} NR==2{print c " / " $0}' | cut -c1-32 || true)
         [[ -z "${geo_info}" ]] && geo_info="-"
 
-        printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${C6}%-16s${NC} %-9s ${loss_color}%-9s${NC} ${TEAL}%-11s${NC} ${GRAY}%-26s${NC}\n" \
+        printf "  ${C1}%-6s${NC} ${C6}%-7s${NC} ${C6}%-16s${NC} %-9s ${loss_color}%-9s${NC} ${TEAL}%-11s${NC} ${GRAY}%-32s${NC}\n" \
             "${code}" "${port}" "${ip}" "${avg_ms}" "${loss}%" "${speed_mbps}" "${geo_info}"
     done < "${PSIROUTE_LOCATIONS_DB}"
 
