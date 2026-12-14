@@ -330,31 +330,55 @@ rotate_location_ip() {
         return 1
     fi
 
-    while true; do
-        log_info "Fetching a fresh IP for #${id} (${name})..."
-        systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
-        rm -f "${PSIROUTE_STATE_DIR}/data_${id}/psiphon.boltdb"
-        rm -rf "${PSIROUTE_STATE_DIR}/cache_${id}"
-        systemctl --no-ask-password start "psiroute@${id}.service"
+    local prev_ip=""
+    prev_ip=$(fetch_exit_ip "${port}" 3 || true)
 
-        local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
-        local waited=0 new_ip="" lat_ms="-"
-        while (( waited < 24 )); do
-            sleep 2
-            waited=$((waited + 2))
-            if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null || (( waited >= 10 )); then
-                new_ip=$(fetch_exit_ip "${port}" 3 || true)
-                if [[ -n "${new_ip}" ]]; then
-                    local lat_s
-                    lat_s=$(curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 3 --socks5-hostname "127.0.0.1:${port}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
-                    lat_ms=$(awk -v t="${lat_s}" 'BEGIN {printf "%.0fms", t*1000}')
-                    break
+    while true; do
+        local attempt=0 new_ip="" lat_ms="-"
+        while (( attempt < 3 )); do
+            ((attempt++))
+            if (( attempt == 1 )); then
+                log_info "Fetching a fresh IP for #${id} (${name})..."
+            else
+                log_info "Same IP returned (${prev_ip}), retrying for a different server (${attempt}/3)..."
+            fi
+
+            systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
+            if [[ -d "${PSIROUTE_STATE_DIR}/data_${id}" ]]; then
+                find "${PSIROUTE_STATE_DIR}/data_${id}" -type f ! -name 'remote_server_list' -delete 2>/dev/null || true
+            fi
+            rm -rf "${PSIROUTE_STATE_DIR}/cache_${id}"
+            systemctl --no-ask-password start "psiroute@${id}.service"
+
+            local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
+            local waited=0
+            new_ip=""
+            while (( waited < 24 )); do
+                sleep 2
+                waited=$((waited + 2))
+                if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null || (( waited >= 10 )); then
+                    new_ip=$(fetch_exit_ip "${port}" 3 || true)
+                    if [[ -n "${new_ip}" ]]; then
+                        break
+                    fi
                 fi
+            done
+
+            if [[ -n "${new_ip}" && ( -z "${prev_ip}" || "${new_ip}" != "${prev_ip}" ) ]]; then
+                break
             fi
         done
 
         if [[ -n "${new_ip}" ]]; then
-            log_ok "New IP for ${name} (${code}): ${new_ip}  |  Ping: ${lat_ms}  |  Port: ${port}"
+            local lat_s
+            lat_s=$(curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 3 --socks5-hostname "127.0.0.1:${port}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
+            lat_ms=$(awk -v t="${lat_s}" 'BEGIN {printf "%.0fms", t*1000}')
+            if [[ -n "${prev_ip}" && "${new_ip}" != "${prev_ip}" ]]; then
+                log_ok "Changed IP for ${name} (${code}): ${prev_ip} -> ${new_ip}  |  Ping: ${lat_ms}  |  Port: ${port}"
+            else
+                log_ok "Active IP for ${name} (${code}): ${new_ip}  |  Ping: ${lat_ms}  |  Port: ${port}"
+            fi
+            prev_ip="${new_ip}"
         else
             log_warn "Still connecting to ${name} (${code})... check Status Dashboard in a few seconds."
         fi
