@@ -315,6 +315,26 @@ change_port_prompt() {
     fi
 }
 
+write_probe_config() {
+    local cfg_path="$1"
+    local code="$2"
+    local s_port="$3"
+    local h_port="$4"
+    cat > "${cfg_path}" <<EOF
+{
+  "PropagationChannelId": "FFFFFFFFFFFFFFFF",
+  "SponsorId": "FFFFFFFFFFFFFFFF",
+  "RemoteServerListUrl": "https://s3.amazonaws.com//psiphon/web/mjr4-p23r-puwl/server_list_compressed",
+  "RemoteServerListSignaturePublicKey": "MIICIDANBgkqhkiG9w0BAQEFAAOCAg0AMIICCAKCAgEAt7Ls+/39r+T6zNW7GiVpJfzq/xvL9SBH5rIFnk0RXYEYavax3WS6HOD35eTAqn8AniOwiH+DOkvgSKF2caqk/y1dfq47Pdymtwzp9ikpB1C5OfAysXzBiwVJlCdajBKvBZDerV1cMvRzCKvKwRmvDmHgphQQ7WfXIGbRbmmk6opMBh3roE42KcotLFtqp0RRwLtcBRNtCdsrVsjiI1Lqz/lH+T61sGjSjQ3CHMuZYSQJZo/KrvzgQXpkaCTdbObxHqb6/+i1qaVOfEsvjoiyzTxJADvSytVtcTjijhPEV6XskJVHE1Zgl+7rATr/pDQkw6DPCNBS1+Y6fy7GstZALQXwEDN/qhQI9kWkHijT8ns+i1vGg00Mk/6J75arLhqcodWsdeG/M/moWgqQAnlZAGVtJI1OgeF5fsPpXu4kctOfuZlGjVZXQNW34aOzm8r8S0eVZitPlbhcPiR4gT/aSMz/wd8lZlzZYsje/Jr8u/YtlwjjreZrGRmG8KMOzukV3lLmMppXFMvl4bxv6YFEmIuTsOhbLTwFgh7KYNjodLj/LsqRVfwz31PgWQFTEPICV7GCvgVlPRxnofqKSjgTWI4mxDhBpVcATvaoBl1L/6WLbFvBsoAUBItWwctO2xalKxF5szhGm8lccoc5MZr8kfE0uxMgsxz4er68iCID+rsCAQM=",
+  "RemoteServerListDownloadFilename": "remote_server_list",
+  "EgressRegion": "${code}",
+  "LocalSocksProxyPort": ${s_port},
+  "LocalHttpProxyPort": ${h_port},
+  "UseIndistinguishableTLS": true
+}
+EOF
+}
+
 rotate_location_ip() {
     local id="$1"
     local loc_line
@@ -330,71 +350,176 @@ rotate_location_ip() {
         return 1
     fi
 
-    local prev_ip=""
-    prev_ip=$(fetch_exit_ip "${port}" 3 || true)
+    log_info "Inspecting active server for #${id} (${name})..."
+    local cur_ip cur_ping cur_geo
+    cur_ip=$(fetch_exit_ip "${port}" 4 || true)
+    if [[ -n "${cur_ip}" ]]; then
+        cur_ping=$(measure_ping_ms "${port}")
+        cur_geo=$(fetch_geo_info "${cur_ip}" 25)
+    else
+        cur_ip="connecting..."
+        cur_ping="-"
+        cur_geo="-"
+    fi
+
+    local probe_dir probe_pid=""
+    probe_dir=$(mktemp -d "${PSIROUTE_STATE_DIR}/probe.XXXXXX")
+    cleanup_probe() {
+        if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
+            kill "${probe_pid}" 2>/dev/null || true
+            sleep 0.2
+            kill -9 "${probe_pid}" 2>/dev/null || true
+            wait "${probe_pid}" 2>/dev/null || true
+        fi
+        probe_pid=""
+        rm -rf "${probe_dir}"
+    }
+    trap 'cleanup_probe; trap - INT TERM; return 130' INT TERM
+
+    local seen_ips=" ${cur_ip} "
+    local live_data_dir="${PSIROUTE_STATE_DIR}/data_${id}"
+    local cached_list=""
+    cached_list=$(find "${live_data_dir}" -type f -name 'remote_server_list' 2>/dev/null | head -n 1 || true)
 
     while true; do
-        local attempt=0 new_ip="" lat_ms="-"
+        local attempt=0 cand_ip="" cand_ping="-" cand_geo="-"
+        local probe_socks probe_http
+        probe_socks=$(find_free_probe_port)
+        probe_http=$((probe_socks + 200))
+
         while (( attempt < 3 )); do
             ((attempt++))
             if (( attempt == 1 )); then
-                log_info "Fetching a fresh IP for #${id} (${name})..."
+                log_info "Probing alternative server for ${name} (${code}) without disconnecting live node..."
             else
-                log_info "Same IP returned (${prev_ip}), retrying for a different server (${attempt}/3)..."
+                log_info "Duplicate IP hit, probing another server (${attempt}/3)..."
             fi
 
-            systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
-            if [[ -d "${PSIROUTE_STATE_DIR}/data_${id}" ]]; then
-                find "${PSIROUTE_STATE_DIR}/data_${id}" -type f ! -name 'remote_server_list' -delete 2>/dev/null || true
-            fi
-            rm -rf "${PSIROUTE_STATE_DIR}/cache_${id}"
-            systemctl --no-ask-password start "psiroute@${id}.service"
+            rm -rf "${probe_dir}/data" "${probe_dir}/probe.log" "${probe_dir}/config.json"
+            mkdir -p "${probe_dir}/data"
+            [[ -n "${cached_list}" && -f "${cached_list}" ]] && cp -f "${cached_list}" "${probe_dir}/data/remote_server_list" 2>/dev/null || true
+            write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}"
 
-            local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
+            "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
+            probe_pid=$!
+
             local waited=0
-            new_ip=""
-            while (( waited < 24 )); do
+            cand_ip=""
+            while (( waited < 22 )); do
                 sleep 2
                 waited=$((waited + 2))
-                if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null || (( waited >= 10 )); then
-                    new_ip=$(fetch_exit_ip "${port}" 3 || true)
-                    if [[ -n "${new_ip}" ]]; then
-                        break
-                    fi
+                kill -0 "${probe_pid}" 2>/dev/null || break
+                if grep -q '"count":1.*"noticeType":"Tunnels"' "${probe_dir}/probe.log" 2>/dev/null || (( waited >= 10 )); then
+                    cand_ip=$(fetch_exit_ip "${probe_socks}" 3 || true)
+                    [[ -n "${cand_ip}" ]] && break
                 fi
             done
 
-            if [[ -n "${new_ip}" && ( -z "${prev_ip}" || "${new_ip}" != "${prev_ip}" ) ]]; then
+            if [[ -n "${cand_ip}" ]]; then
+                cand_ping=$(measure_ping_ms "${probe_socks}")
+                cand_geo=$(fetch_geo_info "${cand_ip}" 25)
+            fi
+
+            if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
+                kill "${probe_pid}" 2>/dev/null || true
+                sleep 0.4
+                kill -9 "${probe_pid}" 2>/dev/null || true
+                wait "${probe_pid}" 2>/dev/null || true
+            fi
+            probe_pid=""
+
+            if [[ -n "${cand_ip}" && "${seen_ips}" != *" ${cand_ip} "* ]]; then
+                seen_ips+="${cand_ip} "
                 break
             fi
         done
 
-        if [[ -n "${new_ip}" ]]; then
-            local lat_s
-            lat_s=$(curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 3 --socks5-hostname "127.0.0.1:${port}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
-            lat_ms=$(awk -v t="${lat_s}" 'BEGIN {printf "%.0fms", t*1000}')
-            if [[ -n "${prev_ip}" && "${new_ip}" != "${prev_ip}" ]]; then
-                log_ok "Changed IP for ${name} (${code}): ${prev_ip} -> ${new_ip}  |  Ping: ${lat_ms}  |  Port: ${port}"
-            else
-                log_ok "Active IP for ${name} (${code}): ${new_ip}  |  Ping: ${lat_ms}  |  Port: ${port}"
+        if [[ -z "${cand_ip}" ]]; then
+            log_warn "Could not reach an alternative server right now. Current IP remains active."
+            echo ""
+            read -rp "$(echo -e "  ${C1}>${NC} ${C6}Try probing again? [y/N]:${NC} ")" retry_ans
+            if [[ "${retry_ans,,}" == "y" || "${retry_ans,,}" == "yes" ]]; then
+                echo ""
+                continue
             fi
-            prev_ip="${new_ip}"
-        else
-            log_warn "Still connecting to ${name} (${code})... check Status Dashboard in a few seconds."
-        fi
-
-        if [[ "${2:-}" == "--once" ]]; then
+            cleanup_probe
+            trap - INT TERM
+            log_ok "Kept current IP for ${name} (${code}): ${cur_ip} (zero downtime)."
             return 0
         fi
 
-        echo ""
-        read -rp "$(echo -e "  ${C1}>${NC} ${C6}Keep this IP? [Y/n]${NC} ${GRAY}(n = try another IP)${NC}: ")" ans
-        if [[ "${ans,,}" == "n" || "${ans,,}" == "no" ]]; then
-            echo ""
-            continue
+        local title_line="${name} (${code})  |  Port ${port}  |  Live Node Active"
+        local cand_ping_color="${TEAL}"
+        local cur_num="${cur_ping%ms}"
+        local cand_num="${cand_ping%ms}"
+        if [[ "${cur_num}" =~ ^[0-9]+$ && "${cand_num}" =~ ^[0-9]+$ ]]; then
+            if (( cand_num < cur_num )); then
+                cand_ping_color="${BGREEN}"
+            elif (( cand_num > cur_num + 50 )); then
+                cand_ping_color="${AMBER}"
+            fi
         fi
-        log_ok "Locked on ${new_ip:-current IP} for ${name} (${code})."
-        return 0
+
+        echo ""
+        echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+        printf "  ${C4}│${NC}  ${BOLD}${C6}%-66s${NC}  ${C4}│${NC}\n" "${title_line}"
+        echo -e "  ${C4}├────────────┬──────────────────┬─────────┬────────────────────────────┤${NC}"
+        printf "  ${C4}│${NC}  ${BOLD}${C1}%-9s${NC} ${C4}│${NC}  ${BOLD}${C1}%-15s${NC} ${C4}│${NC}  ${BOLD}${C1}%-6s${NC} ${C4}│${NC}  ${BOLD}${C1}%-25s${NC} ${C4}│${NC}\n" \
+            "SERVER" "IP ADDRESS" "PING" "CITY / DATACENTER"
+        echo -e "  ${C4}├────────────┼──────────────────┼─────────┼────────────────────────────┤${NC}"
+        printf "  ${C4}│${NC}  ${GRAY}%-9s${NC} ${C4}│${NC}  ${C6}%-15s${NC} ${C4}│${NC}  ${GRAY}%-6s${NC} ${C4}│${NC}  ${GRAY}%-25s${NC} ${C4}│${NC}\n" \
+            "CURRENT" "${cur_ip}" "${cur_ping}" "${cur_geo}"
+        printf "  ${C4}│${NC}  ${BGREEN}%-9s${NC} ${C4}│${NC}  ${WHITE}%-15s${NC} ${C4}│${NC}  ${cand_ping_color}%-6s${NC} ${C4}│${NC}  ${C6}%-25s${NC} ${C4}│${NC}\n" \
+            "NEW IP" "${cand_ip}" "${cand_ping}" "${cand_geo}"
+        echo -e "  ${C4}╰────────────┴──────────────────┴─────────┴────────────────────────────╯${NC}"
+        echo ""
+
+        read -rp "$(echo -e "  ${C1}>${NC} ${C6}Switch to NEW IP?${NC}  ${BGREEN}[y]${NC} ${C6}Apply${NC}  ${C4}│${NC}  ${AMBER}[n]${NC} ${C6}Next IP${NC}  ${C4}│${NC}  ${GRAY}[q] Cancel:${NC} ")" ans
+        case "${ans,,}" in
+            y|yes)
+                echo ""
+                log_info "Applying ${cand_ip} (${cand_geo}) to #${id} (${name})..."
+                systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
+                rm -rf "${live_data_dir}"
+                mv -f "${probe_dir}/data" "${live_data_dir}"
+                systemctl --no-ask-password start "psiroute@${id}.service"
+
+                local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
+                local sw_wait=0 final_ip=""
+                while (( sw_wait < 20 )); do
+                    sleep 2
+                    sw_wait=$((sw_wait + 2))
+                    if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null || (( sw_wait >= 8 )); then
+                        final_ip=$(fetch_exit_ip "${port}" 3 || true)
+                        [[ -n "${final_ip}" ]] && break
+                    fi
+                done
+
+                cleanup_probe
+                trap - INT TERM
+
+                if [[ -n "${final_ip}" ]]; then
+                    local final_ping final_geo
+                    final_ping=$(measure_ping_ms "${port}")
+                    final_geo=$(fetch_geo_info "${final_ip}" 32)
+                    log_ok "Active IP switched -> ${final_ip}  |  Ping: ${final_ping}  |  ${final_geo}"
+                else
+                    log_ok "Switched ${name} (${code}) to new server profile (bootstrapping...)."
+                fi
+                return 0
+                ;;
+            n|no)
+                echo ""
+                continue
+                ;;
+            *)
+                cleanup_probe
+                trap - INT TERM
+                echo ""
+                log_ok "Kept current IP for ${name} (${code}): ${cur_ip}  |  Ping: ${cur_ping}  |  ${cur_geo}"
+                return 0
+                ;;
+        esac
     done
 }
 

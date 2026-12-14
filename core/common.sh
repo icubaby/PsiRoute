@@ -133,6 +133,36 @@ fetch_exit_ip() {
     return 1
 }
 
+fetch_geo_info() {
+    local ip="$1"
+    local max_len="${2:-32}"
+    [[ -z "${ip}" ]] && { echo "-"; return 0; }
+    local geo
+    geo=$(curl -s --max-time 3 "http://ip-api.com/line/${ip}?fields=city,isp" 2>/dev/null \
+        | awk 'NR==1{c=$0} NR==2{print c " / " $0}' | cut -c1-"${max_len}" || true)
+    echo "${geo:--}"
+}
+
+measure_ping_ms() {
+    local port="$1"
+    local lat_s
+    lat_s=$(LC_ALL=C curl -o /dev/null -s -w '%{time_starttransfer}' --max-time 4 --socks5-hostname "127.0.0.1:${port}" https://cp.cloudflare.com/generate_204 2>/dev/null || echo "0")
+    LC_ALL=C awk -v t="${lat_s:-0}" 'BEGIN {if (t>0) printf "%.0fms", t*1000; else print "-"}'
+}
+
+find_free_probe_port() {
+    local p=59100
+    while (( p < 59700 )); do
+        local h=$((p + 200))
+        if ! ss -tuln 2>/dev/null | awk '{print $5}' | grep -qE ":(${p}|${h})$"; then
+            echo "${p}"
+            return 0
+        fi
+        ((p++))
+    done
+    echo "59150"
+}
+
 validate_port() {
     local port="$1"
     if ! [[ "${port}" =~ ^[0-9]+$ ]]; then
