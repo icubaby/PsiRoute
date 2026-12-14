@@ -17,7 +17,6 @@ Nice=10
 IOSchedulingClass=best-effort
 IOSchedulingPriority=7
 LimitNOFILE=65535
-TasksMax=64
 OOMScoreAdjust=100
 
 [Install]

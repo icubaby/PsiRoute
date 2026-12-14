@@ -102,6 +102,8 @@ update_psiroute() {
     ln -sf "${PSIROUTE_DIR}/bin/pr" /usr/local/bin/pr
     rm -rf "${tmp_dir}"
 
+    install_systemd_template
+
     if [[ "$(cat "${PSIROUTE_DIR}/bin/.core_engine" 2>/dev/null || true)" != "psiphon-tunnel-core-x86_64" ]]; then
         log_info "Upgrading engine to official pure psiphon-tunnel-core..."
         local tmp_bin
