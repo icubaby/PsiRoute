@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="38" viewBox="0 0 160 38" fill="none" font-family="'Segoe UI', Arial, sans-serif">
+  <rect x="2" y="2" width="156" height="34" rx="10" fill="#120C0E" stroke="#DF9BA6" stroke-width="2.5"/>
+  <circle cx="22" cy="19" r="10" fill="#8B2635"/>
+  <path d="M16.5 15.2H27.5L22 25.4Z" stroke="#FAF2F4" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+  <line x1="22" y1="15.2" x2="22" y2="25.4" stroke="#FAF2F4" stroke-width="1.6"/>
+  <text x="92" y="24" text-anchor="middle" font-size="13.5" font-weight="900" letter-spacing="0.8" fill="#FAF2F4">TON</text>
+</svg>

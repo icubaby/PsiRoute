@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="38" viewBox="0 0 160 38" fill="none" font-family="'Segoe UI', Arial, sans-serif">
+  <rect x="2" y="2" width="156" height="34" rx="10" fill="#120C0E" stroke="#DF9BA6" stroke-width="2.5"/>
+  <circle cx="22" cy="19" r="10" fill="#8B2635"/>
+  <text x="22" y="24" text-anchor="middle" font-size="14" font-weight="900" fill="#FAF2F4">₿</text>
+  <text x="92" y="24" text-anchor="middle" font-size="13.5" font-weight="900" letter-spacing="0.8" fill="#FAF2F4">BITCOIN</text>
+</svg>
