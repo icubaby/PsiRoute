@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PsiRoute — Pure Psiphon Control Panel</title>
+<style>
+  :root {
+    --bg: #FAF2F4;
+    --bg-dot: rgba(139, 38, 53, 0.14);
+    --surface: #FFFFFF;
+    --surface-alt: #F6E6EA;
+    --ink: #120C0E;
+    --muted: #5C464C;
+    --border: #120C0E;
+    --shadow: #120C0E;
+    --crimson: #8B2635;
+    --crimson-hover: #A63446;
+    --crimson-soft: #F3D5DC;
+    --blush: #DF9BA6;
+    --mint: #8CE09A;
+    --mint-ink: #0E2A14;
+    --amber: #FFD166;
+    --amber-ink: #2E2100;
+    --sky: #8ED8E8;
+    --sky-ink: #092730;
+    --danger: #FF6B7A;
+    --danger-ink: #2A050A;
+    --radius: 10px;
+    --bw: 2.5px;
+    --sh: 4px 4px 0px var(--shadow);
+    --sh-lg: 6px 6px 0px var(--shadow);
+    --sh-sm: 2px 2px 0px var(--shadow);
+    --font-sans: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #120C0E;
+    --bg-dot: rgba(223, 155, 166, 0.12);
+    --surface: #1C1316;
+    --surface-alt: #261A1E;
+    --ink: #FAF2F4;
+    --muted: #C2A4AC;
+    --border: #DF9BA6;
+    --shadow: #050304;
+    --crimson: #A63446;
+    --crimson-hover: #BF3E52;
+    --crimson-soft: #351820;
+    --blush: #DF9BA6;
+    --mint: #7CD68C;
+    --mint-ink: #0C2311;
+    --amber: #F5C75D;
+    --amber-ink: #241A00;
+    --sky: #7AC9DC;
+    --sky-ink: #082028;
+    --danger: #F26474;
+    --danger-ink: #240409;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
+    background-size: 20px 20px;
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 20px 18px 42px;
+  }
+
+  .nb-card {
+    background: var(--surface);
+    border: var(--bw) solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--sh);
+  }
+
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+    padding: 8px 14px;
+    border: var(--bw) solid var(--border);
+    border-radius: 8px;
+    box-shadow: 3px 3px 0px var(--shadow);
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--surface);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .nb-btn:hover:not(:disabled) {
+    transform: translate(1.5px, 1.5px);
+    box-shadow: 1.5px 1.5px 0px var(--shadow);
+  }
+
+  .nb-btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0px 0px 0px var(--shadow);
+  }
+
+  .nb-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .nb-btn.crimson { background: var(--crimson); color: #FAF2F4; }
+  .nb-btn.crimson:hover:not(:disabled) { background: var(--crimson-hover); }
+  .nb-btn.mint { background: var(--mint); color: var(--mint-ink); }
+  .nb-btn.amber { background: var(--amber); color: var(--amber-ink); }
+  .nb-btn.sky { background: var(--sky); color: var(--sky-ink); }
+  .nb-btn.danger { background: var(--danger); color: var(--danger-ink); }
+  .nb-btn.blush { background: var(--crimson-soft); color: var(--ink); }
+  .nb-btn.sm { padding: 5px 10px; font-size: 12px; border-width: 2px; box-shadow: 2px 2px 0px var(--shadow); }
+  .nb-btn.sm:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--shadow); }
+
+  .nb-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 2px 2px 0px var(--shadow);
+    background: var(--surface-alt);
+    color: var(--ink);
+  }
+
+  .nb-badge.online { background: var(--mint); color: var(--mint-ink); }
+  .nb-badge.offline { background: var(--surface-alt); color: var(--muted); box-shadow: none; }
+  .nb-badge.crimson { background: var(--crimson); color: #FAF2F4; }
+  .nb-badge.amber { background: var(--amber); color: var(--amber-ink); }
+  .nb-badge.danger { background: var(--danger); color: var(--danger-ink); }
+  .nb-badge.sky { background: var(--sky); color: var(--sky-ink); }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    background: var(--crimson);
+    color: #FAF2F4;
+    border: var(--bw) solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--sh-lg);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: #FAF2F4;
+    color: #8B2635;
+    border: 3px solid #120C0E;
+    box-shadow: 4px 4px 0px #120C0E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 31px;
+    font-family: "Arial Black", Impact, sans-serif;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+    line-height: 1.05;
+    color: #FAF2F4;
+  }
+
+  .brand-title span { color: #F7CFD6; }
+
+  .brand-sub {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    opacity: 0.92;
+    margin-top: 2px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .top-actions .nb-btn {
+    border-color: #120C0E;
+    box-shadow: 3px 3px 0px #120C0E;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card {
+    padding: 15px 17px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .stat-value {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    font-family: var(--font-mono);
+    line-height: 1.15;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  .stat-bar {
+    height: 6px;
+    background: var(--crimson);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .stat-bar.mint { background: var(--mint); }
+  .stat-bar.amber { background: var(--amber); }
+  .stat-bar.sky { background: var(--sky); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .tool-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .nb-input, .nb-select {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: var(--bw) solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 2px 2px 0px var(--shadow);
+    outline: none;
+  }
+
+  .nb-input:focus, .nb-select:focus {
+    background: var(--surface-alt);
+  }
+
+  .nb-input.search { min-width: 220px; }
+
+  .filter-pills {
+    display: inline-flex;
+    border: var(--bw) solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 2px 2px 0px var(--shadow);
+  }
+
+  .filter-pills button {
+    border: none;
+    border-right: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 12px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+
+  .filter-pills button:last-child { border-right: none; }
+  .filter-pills button.active { background: var(--crimson); color: #FAF2F4; }
+
+  .speed-panel {
+    padding: 16px;
+    margin-bottom: 18px;
+    display: none;
+  }
+
+  .speed-panel.show { display: block; }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table.nb-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table.nb-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 12px 13px;
+    background: var(--surface-alt);
+    border-bottom: var(--bw) solid var(--border);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  table.nb-table td {
+    padding: 11px 13px;
+    border-bottom: 2px solid var(--border);
+    vertical-align: middle;
+  }
+
+  table.nb-table tbody tr:last-child td { border-bottom: none; }
+
+  table.nb-table tbody tr.is-active {
+    background: color-mix(in srgb, var(--mint) 12%, var(--surface));
+  }
+
+  table.nb-table tbody tr:hover {
+    background: var(--surface-alt);
+  }
+
+  .country-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 175px;
+  }
+
+  .flag-img {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .country-name { font-weight: 800; font-size: 14px; }
+  .country-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-weight: 700; }
+
+  .endpoint-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 4px 8px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-alt);
+    cursor: pointer;
+  }
+
+  .endpoint-box:hover { background: var(--crimson-soft); }
+
+  .mono { font-family: var(--font-mono); font-weight: 700; }
+  .geo-text { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .footer {
+    margin-top: 22px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 12, 14, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 660px;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 8px 8px 0px var(--shadow);
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    background: var(--crimson);
+    color: #FAF2F4;
+    border-bottom: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .modal-title { font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }
+  .modal-body { padding: 18px; }
+  .modal-foot {
+    padding: 14px 18px;
+    border-top: 2.5px solid var(--border);
+    background: var(--surface-alt);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .compare-card {
+    padding: 14px;
+    border: 2.5px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 3px 3px 0px var(--shadow);
+    background: var(--surface-alt);
+  }
+
+  .compare-card.new-cand {
+    background: color-mix(in srgb, var(--mint) 18%, var(--surface));
+  }
+
+  .compare-ip {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 900;
+    margin: 8px 0 6px;
+    word-break: break-all;
+  }
+
+  .compare-meta {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .toast-stack {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    z-index: 1500;
+    max-width: 360px;
+  }
+
+  .toast {
+    padding: 11px 14px;
+    border: 2.5px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0px var(--shadow);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 13px;
+    animation: slideIn 0.16s ease;
+  }
+
+  .toast.ok { background: var(--mint); color: var(--mint-ink); }
+  .toast.err { background: var(--danger); color: var(--danger-ink); }
+  .toast.info { background: var(--amber); color: var(--amber-ink); }
+
+  @keyframes slideIn {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .url-copy-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .url-copy-box input {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  .field-row {
+    margin-bottom: 14px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 960px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 560px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .topbar { padding: 14px; }
+    .brand-title { font-size: 22px; }
+    .nb-input.search { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div>
+        <div class="brand-title">Psi<span>Route</span></div>
+        <div class="brand-sub">Pure Psiphon Multi-Location SOCKS5 Panel</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a id="ghLink" class="nb-btn" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        GitHub <span id="verPill" class="nb-badge amber" style="margin-left:2px;box-shadow:none;padding:1px 6px;">v1.1.0</span>
+      </a>
+      <a id="tgLink" class="nb-btn sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        @xdicubaby
+      </a>
+      <button id="btnUpdate" class="nb-btn amber" onclick="confirmUpdate()">Update</button>
+      <button class="nb-btn" onclick="openWebSettings()">Panel Link</button>
+      <button id="btnTheme" class="nb-btn" onclick="toggleTheme()">Dark</button>
+    </div>
+  </header>
+
+  <section class="stats-grid">
+    <div class="nb-card stat-card">
+      <div class="stat-bar"></div>
+      <div class="stat-label">Active Nodes <span id="statNodePill" class="nb-badge online">LIVE</span></div>
+      <div class="stat-value" id="statNodes">0 / 26</div>
+      <div class="stat-sub">Isolated 127.0.0.1 SOCKS5 ports</div>
+    </div>
+    <div class="nb-card stat-card">
+      <div class="stat-bar sky"></div>
+      <div class="stat-label">Total Usage</div>
+      <div class="stat-value" id="statUsage">0.0% / 0.0M</div>
+      <div class="stat-sub">Pure psiphon-tunnel-core footprint</div>
+    </div>
+    <div class="nb-card stat-card">
+      <div class="stat-bar mint"></div>
+      <div class="stat-label">Watchdog Auto-Heal</div>
+      <div class="stat-value" id="statWatchdog">ON</div>
+      <div class="stat-sub">Checks &amp; heals dropped tunnels every 90s</div>
+    </div>
+    <div class="nb-card stat-card">
+      <div class="stat-bar amber"></div>
+      <div class="stat-label">Panel Auto-Sync</div>
+      <div class="stat-value" id="statPanels" style="font-size:19px;">Standalone</div>
+      <div class="stat-sub">Outbound tag: <code>PsiRoute-&lt;CODE&gt;</code></div>
+    </div>
+  </section>
+
+  <section class="nb-card toolbar">
+    <div class="tool-group">
+      <select id="autoBestCount" class="nb-select" title="How many top countries">
+        <option value="1">1 Country</option>
+        <option value="2" selected>2 Countries</option>
+        <option value="3">3 Countries</option>
+        <option value="4">4 Countries</option>
+        <option value="5">5 Countries</option>
+      </select>
+      <button id="btnAutoBest" class="nb-btn crimson" onclick="runAutoBest()">Auto-Best Connect</button>
+      <button id="btnSpeedAll" class="nb-btn sky" onclick="runSpeedTest(null)">Speed &amp; Ping Test</button>
+      <button id="btnStopAll" class="nb-btn danger" onclick="stopAllNodes()">Stop All</button>
+    </div>
+    <div class="tool-group">
+      <div class="filter-pills">
+        <button class="active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button data-filter="active" onclick="setFilter('active', this)">Active</button>
+        <button data-filter="stopped" onclick="setFilter('stopped', this)">Stopped</button>
+      </div>
+      <input id="searchBox" class="nb-input search" type="text" placeholder="Search country, code, port, IP..." oninput="renderTable()" />
+      <button id="btnRefresh" class="nb-btn" onclick="loadStatus(true)">Refresh</button>
+    </div>
+  </section>
+
+  <section id="speedPanel" class="nb-card speed-panel">
+    <div class="panel-head">
+      <div class="panel-title">Speed, Ping &amp; Packet Loss Results</div>
+      <button class="nb-btn sm" onclick="closeSpeedPanel()">Close</button>
+    </div>
+    <div id="speedContent" class="table-wrap"></div>
+  </section>
+
+  <section class="nb-card">
+    <div class="table-wrap">
+      <table class="nb-table">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Status</th>
+            <th>SOCKS5 Endpoint</th>
+            <th>Exit IP / Datacenter</th>
+            <th>CPU / RAM</th>
+            <th>Uptime</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="locBody">
+          <tr><td colspan="7" style="text-align:center;padding:30px;font-weight:800;">Loading PsiRoute nodes...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="nb-card footer">
+    <div><strong>PsiRoute</strong> <span id="footVer" class="nb-badge crimson" style="margin-left:6px;box-shadow:none;">v1.1.0</span> &nbsp;&bull;&nbsp; Pure Psiphon SOCKS5 Gateway &nbsp;&bull;&nbsp; &copy; 2026 icubaby</div>
+    <div class="footer-links">
+      <a class="nb-btn sm" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">GitHub Repository</a>
+      <a class="nb-btn sm sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">Telegram: t.me/xdicubaby</a>
+    </div>
+  </footer>
+</div>
+
+<div id="rotateModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="rotTitle">Change IP (Zero-Downtime Preview)</div>
+      <button class="nb-btn sm" onclick="cancelRotate()">Close</button>
+    </div>
+    <div class="modal-body" id="rotBody"></div>
+    <div class="modal-foot" id="rotFoot"></div>
+  </div>
+</div>
+
+<div id="portModal" class="modal-backdrop">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-head">
+      <div class="modal-title" id="portTitle">Change Local SOCKS5 Port</div>
+      <button class="nb-btn sm" onclick="closeModal('portModal')">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <label class="field-label">New Local Port (40000 - 59000)</label>
+        <input id="portInput" class="nb-input" type="number" min="40000" max="59000" style="width:100%;" />
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);">
+        Automatically checks port conflicts with system, PsiRoute &amp; HideRoute, restarts active node, and updates VPN panel outbounds.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="nb-btn" onclick="closeModal('portModal')">Cancel</button>
+      <button id="btnSavePort" class="nb-btn mint" onclick="savePort()">Save Port</button>
+    </div>
+  </div>
+</div>
+
+<div id="webModal" class="modal-backdrop">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-head">
+      <div class="modal-title">Private Web Panel Link &amp; Port</div>
+      <button class="nb-btn sm" onclick="closeModal('webModal')">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <label class="field-label">Your Unique Private Panel URL (No Password Required)</label>
+        <div class="url-copy-box">
+          <input id="webUrlInput" class="nb-input" type="text" readonly />
+          <button class="nb-btn sm blush" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">Copy</button>
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:16px;">
+        <label class="field-label">Change Web Panel Port (1024 - 65000, blank = random)</label>
+        <div class="url-copy-box">
+          <input id="webPortInput" class="nb-input" type="number" min="1024" max="65000" placeholder="Random free port (20000-39999)" />
+          <button id="btnWebPort" class="nb-btn sm sky" onclick="updateWebSetting('port')">Change Port</button>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:12px;border:2px solid var(--border);border-radius:8px;background:var(--surface-alt);font-size:12px;font-weight:700;">
+        Every VPS generates its own random port &amp; 16-character secret URL path. Any visitor without your secret path receives a stealth <code>404 Not Found</code>.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="btnRegenUrl" class="nb-btn amber" onclick="updateWebSetting('regenerate')">Regenerate Secret Path</button>
+      <button class="nb-btn" onclick="closeModal('webModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastStack" class="toast-stack"></div>
+
+<script>
+const BASE = window.__PSIROUTE_BASE__ || "";
+const TOKEN = window.__PSIROUTE_TOKEN__ || "";
+
+let STATE = null;
+let CURRENT_FILTER = "all";
+let BUSY_IDS = new Set();
+let EDIT_PORT_ID = null;
+let ROTATE_CTX = { id: null, seen: [], token: null, busy: false };
+
+const FLAG_HEX = {
+  DE:"1f1e9-1f1ea", NL:"1f1f3-1f1f1", US:"1f1fa-1f1f8", GB:"1f1ec-1f1e7",
+  FR:"1f1eb-1f1f7", CA:"1f1e8-1f1e6", CH:"1f1e8-1f1ed", SE:"1f1f8-1f1ea",
+  FI:"1f1eb-1f1ee", NO:"1f1f3-1f1f4", DK:"1f1e9-1f1f0", AT:"1f1e6-1f1f9",
+  BE:"1f1e7-1f1ea", IT:"1f1ee-1f1f9", ES:"1f1ea-1f1f8", PL:"1f1f5-1f1f1",
+  CZ:"1f1e8-1f1ff", RO:"1f1f7-1f1f4", RS:"1f1f7-1f1f8", IE:"1f1ee-1f1ea",
+  LT:"1f1f1-1f1f9", JP:"1f1ef-1f1f5", SG:"1f1f8-1f1ec", IN:"1f1ee-1f1f3",
+  AU:"1f1e6-1f1fa", ID:"1f1ee-1f1e9"
+};
+
+function flagImg(code) {
+  const hex = FLAG_HEX[code];
+  if (!hex) return `<span class="nb-badge">${esc(code)}</span>`;
+  return `<img class="flag-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${hex}.svg" alt="${esc(code)}" onerror="this.style.display='none'" />`;
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function toast(msg, type = "ok") {
+  const stack = document.getElementById("toastStack");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+function copyText(text, label = "Copied!") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(label, "ok")).catch(() => fallbackCopy(text, label));
+  } else {
+    fallbackCopy(text, label);
+  }
+}
+
+function fallbackCopy(text, label) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  ta.remove();
+  toast(label, "ok");
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("pr_theme") || "light";
+  document.documentElement.setAttribute("data-theme", saved);
+  document.getElementById("btnTheme").textContent = saved === "dark" ? "Light" : "Dark";
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("pr_theme", next);
+  document.getElementById("btnTheme").textContent = next === "dark" ? "Light" : "Dark";
+}
+
+async function apiGet(path) {
+  const res = await fetch(`${BASE}/api/${path}`, { cache: "no-store" });
+  return await res.json();
+}
+
+async function apiPost(path, body = {}) {
+  const res = await fetch(`${BASE}/api/${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-PsiRoute-Token": TOKEN
+    },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+function setFilter(f, btn) {
+  CURRENT_FILTER = f;
+  document.querySelectorAll(".filter-pills button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTable();
+}
+
+async function loadStatus(force = false) {
+  try {
+    const btn = document.getElementById("btnRefresh");
+    if (force && btn) btn.disabled = true;
+    const data = await apiGet(`status${force ? "?refresh=1" : ""}`);
+    STATE = data;
+    renderHeader();
+    renderTable();
+    if (force) toast("Dashboard refreshed.", "info");
+  } catch (err) {
+    toast("Failed to connect to PsiRoute backend.", "err");
+  } finally {
+    const btn = document.getElementById("btnRefresh");
+    if (btn) btn.disabled = false;
+  }
+}
+
+function renderHeader() {
+  if (!STATE) return;
+  const ver = `v${STATE.version}`;
+  document.getElementById("verPill").textContent = ver;
+  document.getElementById("footVer").textContent = ver;
+  document.getElementById("statNodes").textContent = `${STATE.active_count} / ${STATE.total_count}`;
+  document.getElementById("statUsage").textContent = `${STATE.total_cpu.toFixed(1)}% / ${STATE.total_ram_mb.toFixed(1)}M`;
+  const wdEl = document.getElementById("statWatchdog");
+  wdEl.textContent = STATE.watchdog_active ? "ALWAYS ON" : "OFF";
+  wdEl.style.color = STATE.watchdog_active ? "var(--crimson)" : "var(--danger)";
+  document.getElementById("statPanels").textContent = STATE.panels && STATE.panels.length ? STATE.panels.join(" + ") : "Standalone";
+  const pill = document.getElementById("statNodePill");
+  pill.textContent = STATE.active_count > 0 ? "RUNNING" : "IDLE";
+  pill.className = `nb-badge ${STATE.active_count > 0 ? "online" : "offline"}`;
+}
+
+function renderTable() {
+  if (!STATE) return;
+  const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+  let list = [...STATE.locations];
+
+  if (CURRENT_FILTER === "active") list = list.filter(x => x.active);
+  if (CURRENT_FILTER === "stopped") list = list.filter(x => !x.active);
+  if (q) {
+    list = list.filter(x =>
+      x.name.toLowerCase().includes(q) ||
+      x.code.toLowerCase().includes(q) ||
+      String(x.port).includes(q) ||
+      String(x.id) === q ||
+      (x.exit_ip && x.exit_ip.toLowerCase().includes(q)) ||
+      (x.geo && x.geo.toLowerCase().includes(q))
+    );
+  }
+
+  list.sort((a, b) => (b.active - a.active) || (a.id - b.id));
+
+  const tbody = document.getElementById("locBody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;font-weight:800;color:var(--muted);">No matching countries found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(loc => {
+    const busy = BUSY_IDS.has(loc.id);
+    const endpoint = `127.0.0.1:${loc.port}`;
+    const ipHtml = loc.active
+      ? `<div class="mono">${esc(loc.exit_ip || "connecting...")}</div><div class="geo-text">${esc(loc.geo || "-")}</div>`
+      : `<span style="color:var(--muted);font-weight:700;">—</span>`;
+    const usageHtml = loc.active
+      ? `<span class="mono">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</span>`
+      : `<span style="color:var(--muted);">—</span>`;
+    const uptimeHtml = loc.active
+      ? `<span class="mono">${esc(loc.uptime)}</span>`
+      : `<span style="color:var(--muted);">—</span>`;
+
+    return `
+      <tr class="${loc.active ? "is-active" : ""}">
+        <td>
+          <div class="country-cell">
+            ${flagImg(loc.code)}
+            <div>
+              <div class="country-name">${esc(loc.name)}</div>
+              <div class="country-meta">#${loc.id} &bull; ${esc(loc.code)}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="nb-badge ${loc.active ? "online" : "offline"}">${loc.active ? "ONLINE" : "OFFLINE"}</span>
+        </td>
+        <td>
+          <span class="endpoint-box" title="Click to copy SOCKS5 address" onclick="copyText('${endpoint}', 'Copied ${endpoint}')">
+            ${endpoint}
+          </span>
+        </td>
+        <td>${ipHtml}</td>
+        <td>${usageHtml}</td>
+        <td>${uptimeHtml}</td>
+        <td>
+          <div class="row-actions">
+            ${loc.active
+              ? `<button class="nb-btn sm danger" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, false)">${busy ? '<span class="spinner"></span>' : "Stop"}</button>
+                 <button class="nb-btn sm amber" ${busy ? "disabled" : ""} onclick="openRotateModal(${loc.id})">Rotate IP</button>
+                 <button class="nb-btn sm sky" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">Test</button>`
+              : `<button class="nb-btn sm mint" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">${busy ? '<span class="spinner"></span>' : "Start"}</button>`
+            }
+            <button class="nb-btn sm blush" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${esc(loc.name)} (${esc(loc.code)})')">Port</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function toggleNode(id, start) {
+  BUSY_IDS.add(id);
+  renderTable();
+  try {
+    if (start) {
+      toast(`Connecting node #${id}...`, "info");
+      const r = await apiPost("node/start", { ids: [id] });
+      if (r.ok) toast(`Location #${id} started & synced.`, "ok");
+      else toast(r.error || "Failed to start node.", "err");
+    } else {
+      const r = await apiPost("node/stop", { ids: [id] });
+      if (r.ok) toast(`Location #${id} stopped.`, "ok");
+      else toast(r.error || "Failed to stop node.", "err");
+    }
+  } catch (e) {
+    toast("Request failed.", "err");
+  } finally {
+    BUSY_IDS.delete(id);
+    await loadStatus(false);
+  }
+}
+
+async function runAutoBest() {
+  const count = parseInt(document.getElementById("autoBestCount").value, 10) || 2;
+  const btn = document.getElementById("btnAutoBest");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Connecting...`;
+  try {
+    const r = await apiPost("autobest", { count });
+    if (r.ok) {
+      const okCnt = (r.results || []).filter(x => x.ok).length;
+      toast(okCnt > 0 ? `Connected ${okCnt} top location(s)!` : "Top locations already running.", "ok");
+    } else {
+      toast(r.error || "Auto-Best failed.", "err");
+    }
+  } catch (e) {
+    toast("Auto-Best request failed.", "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Auto-Best Connect";
+    await loadStatus(false);
+  }
+}
+
+async function stopAllNodes() {
+  if (!STATE || STATE.active_count === 0) {
+    toast("No active nodes are running.", "info");
+    return;
+  }
+  if (!confirm(`Stop all ${STATE.active_count} active PsiRoute locations?`)) return;
+  const btn = document.getElementById("btnStopAll");
+  btn.disabled = true;
+  try {
+    const r = await apiPost("node/stop", { all: true });
+    if (r.ok) toast("All locations stopped.", "ok");
+  } catch (e) {
+    toast("Failed to stop nodes.", "err");
+  } finally {
+    btn.disabled = false;
+    await loadStatus(false);
+  }
+}
+
+async function runSpeedTest(targetId) {
+  const panel = document.getElementById("speedPanel");
+  const content = document.getElementById("speedContent");
+  panel.classList.add("show");
+  content.innerHTML = `<div style="padding:18px;font-weight:800;display:flex;align-items:center;gap:10px;"><span class="spinner"></span> Measuring real SOCKS5 Ping, Packet Loss &amp; Cloudflare Download Speed...</div>`;
+  const btn = document.getElementById("btnSpeedAll");
+  btn.disabled = true;
+  try {
+    const r = await apiPost("speedtest", targetId ? { id: targetId } : {});
+    const rows = r.results || [];
+    if (!rows.length) {
+      content.innerHTML = `<div style="padding:14px;font-weight:800;color:var(--muted);">No active locations to test. Start at least one location first.</div>`;
+      return;
+    }
+    content.innerHTML = `
+      <table class="nb-table">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Port</th>
+            <th>Exit IP</th>
+            <th>Ping</th>
+            <th>Packet Loss</th>
+            <th>Download Speed</th>
+            <th>City / Datacenter</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(x => {
+            const lossClass = x.loss_pct === 0 ? "online" : (x.loss_pct < 50 ? "amber" : "danger");
+            return `
+              <tr>
+                <td><strong>${esc(x.code)}</strong> <span style="color:var(--muted);font-weight:700;">${esc(x.name)}</span></td>
+                <td class="mono">${x.port}</td>
+                <td class="mono">${esc(x.ip)}</td>
+                <td class="mono">${x.ping_ms !== null ? x.ping_ms + "ms" : "-"}</td>
+                <td><span class="nb-badge ${lossClass}">${x.loss_pct}%</span></td>
+                <td><span class="nb-badge sky">${x.dl_mbps.toFixed(1)} Mbps</span></td>
+                <td style="font-weight:700;color:var(--muted);">${esc(x.geo)}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  } catch (e) {
+    content.innerHTML = `<div style="padding:14px;font-weight:800;color:var(--danger);">Speed test failed.</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function closeSpeedPanel() {
+  document.getElementById("speedPanel").classList.remove("show");
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function openPortModal(id, currentPort, label) {
+  EDIT_PORT_ID = id;
+  document.getElementById("portTitle").textContent = `Change Port — ${label}`;
+  document.getElementById("portInput").value = currentPort;
+  openModal("portModal");
+}
+
+async function savePort() {
+  const newPort = parseInt(document.getElementById("portInput").value, 10);
+  if (!newPort || newPort < 40000 || newPort > 59000) {
+    toast("Port must be between 40000 and 59000.", "err");
+    return;
+  }
+  const btn = document.getElementById("btnSavePort");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Saving...`;
+  try {
+    const r = await apiPost("node/port", { id: EDIT_PORT_ID, port: newPort });
+    if (r.ok) {
+      toast(r.message || "Port updated!", "ok");
+      closeModal("portModal");
+      await loadStatus(false);
+    } else {
+      toast(r.message || r.error || "Could not update port.", "err");
+    }
+  } catch (e) {
+    toast("Port update failed.", "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save Port";
+  }
+}
+
+async function openRotateModal(id) {
+  ROTATE_CTX = { id, seen: [], token: null, busy: false };
+  openModal("rotateModal");
+  await probeNextIp();
+}
+
+async function probeNextIp() {
+  if (ROTATE_CTX.busy) return;
+  ROTATE_CTX.busy = true;
+  const loc = STATE?.locations?.find(x => x.id === ROTATE_CTX.id);
+  document.getElementById("rotTitle").textContent = loc
+    ? `Change IP — ${loc.name} (${loc.code}) • Port ${loc.port}`
+    : `Change IP — #${ROTATE_CTX.id}`;
+  document.getElementById("rotBody").innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;padding:24px 6px;font-weight:800;">
+      <span class="spinner" style="width:20px;height:20px;"></span>
+      <div>
+        <div>Probing an alternative server without disconnecting live node...</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">Your active IP stays 100% online until you click Apply.</div>
+      </div>
+    </div>
+  `;
+  document.getElementById("rotFoot").innerHTML = `<button class="nb-btn" onclick="cancelRotate()">Cancel &amp; Keep Current</button>`;
+
+  try {
+    const r = await apiPost("node/rotate/probe", { id: ROTATE_CTX.id, seen: ROTATE_CTX.seen });
+    if (!r.ok || !r.data) {
+      document.getElementById("rotBody").innerHTML = `<div style="padding:16px;font-weight:800;color:var(--danger);">${esc(r.error || "Could not reach alternative server.")}</div>`;
+      document.getElementById("rotFoot").innerHTML = `
+        <button class="nb-btn amber" onclick="probeNextIp()">Retry Probe</button>
+        <button class="nb-btn" onclick="cancelRotate()">Keep Current</button>
+      `;
+      return;
+    }
+    const d = r.data;
+    ROTATE_CTX.token = d.candidate.token;
+    if (d.candidate.ip && !ROTATE_CTX.seen.includes(d.candidate.ip)) {
+      ROTATE_CTX.seen.push(d.candidate.ip);
+    }
+    const curPing = d.current.ping_ms !== null ? `${d.current.ping_ms}ms` : "-";
+    const newPing = d.candidate.ping_ms !== null ? `${d.candidate.ping_ms}ms` : "-";
+    const faster = d.current.ping_ms !== null && d.candidate.ping_ms !== null && d.candidate.ping_ms < d.current.ping_ms;
+
+    document.getElementById("rotBody").innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span class="nb-badge online">LIVE NODE ACTIVE — ZERO DOWNTIME</span>
+        <span style="font-size:12px;font-weight:800;color:var(--muted);">Checked ${ROTATE_CTX.seen.length} candidate(s)</span>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <span class="nb-badge offline">CURRENT SERVER</span>
+          <div class="compare-ip">${esc(d.current.ip)}</div>
+          <div class="compare-meta">Ping: <strong class="mono">${curPing}</strong></div>
+          <div class="compare-meta" style="margin-top:4px;">${esc(d.current.geo)}</div>
+        </div>
+        <div class="compare-card new-cand">
+          <span class="nb-badge online">NEW CANDIDATE IP</span>
+          <div class="compare-ip">${esc(d.candidate.ip)}</div>
+          <div class="compare-meta">Ping: <strong class="mono">${newPing}</strong> ${faster ? '<span class="nb-badge online" style="margin-left:5px;box-shadow:none;padding:1px 6px;">FASTER</span>' : ''}</div>
+          <div class="compare-meta" style="margin-top:4px;">${esc(d.candidate.geo)}</div>
+        </div>
+      </div>
+    `;
+    document.getElementById("rotFoot").innerHTML = `
+      <button class="nb-btn" onclick="cancelRotate()">Cancel &amp; Keep Current</button>
+      <button class="nb-btn amber" onclick="probeNextIp()">Try Another IP</button>
+      <button id="btnApplyRot" class="nb-btn mint" onclick="applyRotate()">Apply New IP</button>
+    `;
+  } catch (e) {
+    toast("Probe request failed.", "err");
+  } finally {
+    ROTATE_CTX.busy = false;
+  }
+}
+
+async function applyRotate() {
+  const btn = document.getElementById("btnApplyRot");
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> Switching...`;
+  }
+  try {
+    const r = await apiPost("node/rotate/apply", { id: ROTATE_CTX.id, token: ROTATE_CTX.token });
+    if (r.ok) {
+      toast(`Switched to ${r.data.ip} (${r.data.geo})!`, "ok");
+      closeModal("rotateModal");
+      await loadStatus(false);
+    } else {
+      toast(r.error || "Failed to apply new IP.", "err");
+    }
+  } catch (e) {
+    toast("Switch failed.", "err");
+  }
+}
+
+async function cancelRotate() {
+  const id = ROTATE_CTX.id;
+  closeModal("rotateModal");
+  if (id !== null) {
+    apiPost("node/rotate/cancel", { id }).catch(() => {});
+  }
+}
+
+function openWebSettings() {
+  if (!STATE) return;
+  document.getElementById("webUrlInput").value = STATE.web_url;
+  document.getElementById("webPortInput").value = "";
+  openModal("webModal");
+}
+
+async function updateWebSetting(action) {
+  let body = { action };
+  if (action === "regenerate") {
+    if (!confirm("Generate a brand-new secret URL? The old link will stop working immediately.")) return;
+  } else if (action === "port") {
+    const val = document.getElementById("webPortInput").value.trim();
+    if (val) body.port = parseInt(val, 10);
+  }
+  try {
+    const r = await apiPost("web/settings", body);
+    if (!r.ok) {
+      toast(r.message || "Update failed.", "err");
+      return;
+    }
+    const targetUrl = `${location.protocol}//${location.hostname}:${r.new_port}/${r.new_path}/`;
+    toast("Updated! Redirecting to your new private URL...", "ok");
+    document.getElementById("webUrlInput").value = targetUrl;
+    setTimeout(() => { window.location.href = targetUrl; }, 2200);
+  } catch (e) {
+    toast("Could not update Web Panel settings.", "err");
+  }
+}
+
+async function confirmUpdate() {
+  if (!confirm("Update PsiRoute to the latest version from GitHub? All ports & active nodes will be preserved.")) return;
+  const btn = document.getElementById("btnUpdate");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Updating...`;
+  try {
+    const r = await apiPost("update", {});
+    if (r.ok) {
+      toast(r.message || "Updated! Reloading panel...", "ok");
+      setTimeout(() => location.reload(), 3200);
+    } else {
+      toast(r.message || "Update failed.", "err");
+      btn.disabled = false;
+      btn.textContent = "Update";
+    }
+  } catch (e) {
+    toast("Update request failed.", "err");
+    btn.disabled = false;
+    btn.textContent = "Update";
+  }
+}
+
+initTheme();
+loadStatus(false);
+setInterval(() => {
+  const anyModal = document.querySelector(".modal-backdrop.open");
+  if (!anyModal && BUSY_IDS.size === 0) loadStatus(false);
+}, 15000);
+</script>
+</body>
+</html>

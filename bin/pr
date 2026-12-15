@@ -14,6 +14,7 @@ export PSIROUTE_DIR="$(cd -P "${BIN_DIR}/.." && pwd)"
 source "${PSIROUTE_DIR}/core/common.sh"
 source "${PSIROUTE_DIR}/modules/locations.sh"
 source "${PSIROUTE_DIR}/modules/panel_sync.sh"
+source "${PSIROUTE_DIR}/modules/web.sh"
 source "${PSIROUTE_DIR}/core/service.sh"
 source "${PSIROUTE_DIR}/modules/watchdog.sh"
 source "${PSIROUTE_DIR}/modules/tools.sh"
@@ -54,20 +55,21 @@ main_menu() {
             "${total_countries}" "${active_nodes}" "${total_usage}" "${wd_state}"
         echo -e "  ${C4}├──────────────────────────────────────────────────────────────────────┤${NC}"
         printf "  ${C4}│${NC}                                                                      ${C4}│${NC}\n"
-        printf "  ${C4}│${NC}   ${C6}[1]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Status Dashboard" "Ports, CPU/RAM, Uptime & Exit IP"
-        printf "  ${C4}│${NC}   ${YELLOW}[2]${NC}  ${YELLOW}%-22s${NC} ${C6}%-38s${NC} ${C4}│${NC}\n" "Auto-Best Connect" "Quick-start top countries"
-        printf "  ${C4}│${NC}   ${BGREEN}[3]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Start Location" "Start country (e.g. 1 or 1,5,12)"
-        printf "  ${C4}│${NC}   ${BRED}[4]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Stop Location" "Stop active country or 'all'"
-        printf "  ${C4}│${NC}   ${AMBER}[5]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Change IP (Rotate)" "Get a fresh IP for an active country"
-        printf "  ${C4}│${NC}   ${C1}[6]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Change Port" "Set local SOCKS5 port (${PORT_MIN}-${PORT_MAX})"
-        printf "  ${C4}│${NC}   ${TEAL}[7]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Speed & Ping Test" "Latency, Packet Loss & Download Speed"
-        printf "  ${C4}│${NC}   ${C5}[8]${NC}  ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Update PsiRoute" "Pull latest version from GitHub"
-        printf "  ${C4}│${NC}   ${DRED}[9]${NC}  ${RED}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "Uninstall" "Complete clean removal"
+        printf "  ${C4}│${NC}   ${C6}%-4s${NC} ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[1]" "Status Dashboard" "Ports, CPU/RAM, Uptime & Exit IP"
+        printf "  ${C4}│${NC}   ${YELLOW}%-4s${NC} ${YELLOW}%-22s${NC} ${C6}%-38s${NC} ${C4}│${NC}\n" "[2]" "Auto-Best Connect" "Quick-start top countries"
+        printf "  ${C4}│${NC}   ${BGREEN}%-4s${NC} ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[3]" "Start Location" "Start country (e.g. 1 or 1,5,12)"
+        printf "  ${C4}│${NC}   ${BRED}%-4s${NC} ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[4]" "Stop Location" "Stop active country or 'all'"
+        printf "  ${C4}│${NC}   ${AMBER}%-4s${NC} ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[5]" "Change IP (Rotate)" "Preview & switch IP with zero downtime"
+        printf "  ${C4}│${NC}   ${C1}%-4s${NC} ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[6]" "Change Port" "Set local SOCKS5 port (${PORT_MIN}-${PORT_MAX})"
+        printf "  ${C4}│${NC}   ${TEAL}%-4s${NC} ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[7]" "Speed & Ping Test" "Latency, Packet Loss & Download Speed"
+        printf "  ${C4}│${NC}   ${C6}%-4s${NC} ${C1}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[8]" "Web Panel" "Private URL, Port, On/Off & Reset Link"
+        printf "  ${C4}│${NC}   ${C5}%-4s${NC} ${C6}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[9]" "Update PsiRoute" "Pull latest version from GitHub"
+        printf "  ${C4}│${NC}   ${DRED}%-4s${NC} ${RED}%-22s${NC} ${GRAY}%-38s${NC} ${C4}│${NC}\n" "[10]" "Uninstall" "Complete clean removal"
         printf "  ${C4}│${NC}                                                                      ${C4}│${NC}\n"
-        printf "  ${C4}│${NC}   ${GRAY}[0]  %-61s${NC} ${C4}│${NC}\n" "Exit"
+        printf "  ${C4}│${NC}   ${GRAY}%-4s %-61s${NC} ${C4}│${NC}\n" "[0]" "Exit"
         echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
         echo ""
-        read -rp "$(echo -e "  ${C4}╭─[${C6}PsiRoute${C4}]─[${C1}Select 0-9${C4}]${NC}\n  ${C4}╰─>${NC} ")" choice
+        read -rp "$(echo -e "  ${C4}╭─[${C6}PsiRoute${C4}]─[${C1}Select 0-10${C4}]${NC}\n  ${C4}╰─>${NC} ")" choice
 
         case "${choice}" in
             1) show_dashboard; pause_prompt ;;
@@ -77,8 +79,9 @@ main_menu() {
             5) rotate_ip_prompt; pause_prompt ;;
             6) change_port_prompt; pause_prompt ;;
             7) run_speed_and_ping_test; pause_prompt ;;
-            8) update_psiroute; pause_prompt ;;
-            9) uninstall_psiroute ;;
+            8) web_panel_menu ;;
+            9) update_psiroute; pause_prompt ;;
+            10) uninstall_psiroute ;;
             0|q|Q|exit) echo -e "\n  ${C1}Goodbye.${NC}\n"; exit 0 ;;
             *) log_warn "Invalid selection."; sleep 1 ;;
         esac

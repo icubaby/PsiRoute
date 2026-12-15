@@ -93,22 +93,28 @@ update_psiroute() {
         return 1
     fi
 
-    mkdir -p "${PSIROUTE_DIR}/bin" "${PSIROUTE_DIR}/core" "${PSIROUTE_DIR}/modules"
+    mkdir -p "${PSIROUTE_DIR}/bin" "${PSIROUTE_DIR}/core" "${PSIROUTE_DIR}/modules" "${PSIROUTE_DIR}/web"
     cp -f "${src_dir}/bin/pr" "${PSIROUTE_DIR}/bin/pr"
     cp -f "${src_dir}/core/"*.sh "${PSIROUTE_DIR}/core/"
     cp -f "${src_dir}/modules/"*.sh "${PSIROUTE_DIR}/modules/"
+    if [[ -d "${src_dir}/web" ]]; then
+        cp -f "${src_dir}/web/"* "${PSIROUTE_DIR}/web/"
+        [[ -f "${PSIROUTE_DIR}/web/server.py" ]] && chmod +x "${PSIROUTE_DIR}/web/server.py"
+    fi
     chmod +x "${PSIROUTE_DIR}/bin/pr" "${PSIROUTE_DIR}/core/"*.sh "${PSIROUTE_DIR}/modules/"*.sh
     ln -sf "${PSIROUTE_DIR}/bin/pr" /usr/local/bin/pr
     rm -rf "${tmp_dir}"
 
     source "${PSIROUTE_DIR}/core/common.sh"
     source "${PSIROUTE_DIR}/modules/locations.sh"
+    source "${PSIROUTE_DIR}/modules/web.sh"
     source "${PSIROUTE_DIR}/core/service.sh"
     source "${PSIROUTE_DIR}/modules/watchdog.sh"
 
     sync_locations_db
     install_systemd_template
     ensure_watchdog_running
+    ensure_web_panel_running
 
     local running_ids
     running_ids=$(get_running_node_ids)

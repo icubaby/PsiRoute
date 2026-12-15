@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export PSIROUTE_VERSION="1.0.0"
+export PSIROUTE_VERSION="1.1.0"
 export PSIROUTE_DIR="${PSIROUTE_DIR:-/opt/psiroute}"
 export PSIROUTE_CONF_DIR="/etc/psiroute"
 export PSIROUTE_STATE_DIR="/var/lib/psiroute"
@@ -51,6 +51,16 @@ print_banner() {
     echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
     printf "  ${C4}│${NC}  ${BOLD}${C6}%-17s${NC}  ${C4}│${NC}  ${C1}%-33s${NC}  ${C4}│${NC}  ${C2}%-7s${NC} ${C4}│${NC}\n" \
         "P S I R O U T E" "Multi-Location Psiphon SOCKS5" "v${PSIROUTE_VERSION}"
+    if declare -F get_web_panel_url >/dev/null 2>&1; then
+        local w_url
+        w_url=$(get_web_panel_url 2>/dev/null || true)
+        echo -e "  ${C4}├──────────────────────────────────────────────────────────────────────┤${NC}"
+        if [[ -n "${w_url}" ]] && systemctl is-active --quiet psiroute-web.service 2>/dev/null; then
+            printf "  ${C4}│${NC}  ${C1}Web Panel :${NC}  ${TEAL}%-54s${NC} ${C4}│${NC}\n" "${w_url:0:54}"
+        else
+            printf "  ${C4}│${NC}  ${C1}Web Panel :${NC}  ${GRAY}%-54s${NC} ${C4}│${NC}\n" "OFF (Enable from [8] Web Panel)"
+        fi
+    fi
     echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
 }
 

@@ -22,9 +22,9 @@
 
 <br/>
 
-**A bold, ultra-lightweight multi-location pure Psiphon SOCKS5 gateway — zero accounts, 26 live-verified countries, built for any proxy panel or Linux server.**
+**A bold, ultra-lightweight multi-location pure Psiphon SOCKS5 gateway + Neobrutalist Web Panel — zero accounts, 26 live-verified countries, built for any proxy panel or Linux server.**
 
-*No login required. Official pure Psiphon core. Unlimited traffic. Zero host route interference.*
+*No login required. Official pure Psiphon core. Unlimited traffic (~10–15 Mbps per tunnel). Unique private Web Panel per VPS.*
 
 </div>
 
@@ -98,7 +98,7 @@ Automatically detects **3x-ui / x-ui**, **Marzban**, **PasarGuard**, and **Marzn
 </tr>
 <tr>
 <td valign="top"><b>[5] Change IP (Rotate)</b></td>
-<td>Instantly fetch a fresh IP + live ping for any active country with a simple <code>[Y/n]</code> prompt until you find an IP you like.</td>
+<td>Zero-downtime preview-before-switch IP rotation — inspect candidate IP, ping &amp; City/Datacenter while your live node stays online.</td>
 </tr>
 <tr>
 <td valign="top"><b>[6] Change Port</b></td>
@@ -109,12 +109,16 @@ Automatically detects **3x-ui / x-ui**, **Marzban**, **PasarGuard**, and **Marzn
 <td>Measures real SOCKS5 latency, end-to-end <b>Packet Loss (%)</b>, Cloudflare download throughput, and live <b>City / ISP</b> info for each exit IP.</td>
 </tr>
 <tr>
-<td valign="top"><b>[8] Update PsiRoute</b></td>
-<td>One-click self-update directly from GitHub while keeping all your ports and active nodes intact.</td>
+<td valign="top"><b>[8] Web Panel</b></td>
+<td>Neobrutalist crimson Web UI (Light/Dark) with a unique random port &amp; 16-char secret URL per VPS (stealth <code>404</code> on invalid paths).</td>
 </tr>
 <tr>
-<td valign="top"><b>[9] Uninstall</b></td>
-<td>Zero-residue cleanup of all systemd units, Psiphon binaries, cache, logs, and the global <code>pr</code> command.</td>
+<td valign="top"><b>[9] Update PsiRoute</b></td>
+<td>One-click self-update directly from GitHub (CLI or Web Panel) while keeping all your ports, private URL &amp; active nodes intact.</td>
+</tr>
+<tr>
+<td valign="top"><b>[10] Uninstall</b></td>
+<td>Zero-residue cleanup of all systemd units, Web Panel, Psiphon binaries, cache, logs, and the global <code>pr</code> command.</td>
 </tr>
 </table>
 
@@ -210,7 +214,11 @@ PsiRoute/
 │   ├── panel_sync.sh        Auto outbound sync (3x-ui, Marzban, PasarGuard, Marzneshin)
 │   ├── tools.sh             Speedtest, packet loss check & self-updater
 │   ├── uninstall.sh         Zero-residue clean uninstaller
-│   └── watchdog.sh          Background fixed-location auto-reconnect
+│   ├── watchdog.sh          Background fixed-location auto-reconnect
+│   └── web.sh               Unique random port/path Web Panel manager
+├── web/
+│   ├── server.py            Zero-dependency Python stdlib REST API & stealth router
+│   └── index.html           Neobrutalist crimson Web Panel (Light/Dark mode)
 ├── scripts/
 │   └── install.sh           One-click Ubuntu / Debian installer
 ├── LICENSE                  Strict Proprietary License (All Rights Reserved)
