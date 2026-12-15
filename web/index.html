@@ -6,35 +6,41 @@
 <title>PsiRoute — Control Panel</title>
 <style>
   :root {
-    --bg: #FDF6F7;
-    --grid-line: rgba(18, 12, 14, 0.055);
+    --bg: #FAF3F4;
+    --grid-line: rgba(18, 12, 14, 0.05);
     --surface: #FFFFFF;
-    --surface-2: #F8ECEE;
-    --ink: #110B0D;
-    --muted: #5F4D52;
-    --border: #110B0D;
-    --shadow: #110B0D;
+    --surface-2: #F7EBED;
+    --surface-3: #F1DFE2;
+    --ink: #120B0D;
+    --muted: #655257;
+    --border: #120B0D;
+    --shadow: #120B0D;
     --card-hi: transparent;
 
     --crimson: #B8253A;
-    --crimson-hover: #CF2E45;
+    --crimson-hover: #CE2C43;
     --crimson-ink: #FFFFFF;
-    --crimson-soft: #FDE4E8;
+    --crimson-soft: #FDE5E9;
 
-    --mint: #4ADE80;
-    --mint-soft: #DCFCE7;
-    --mint-ink: #0B2614;
+    --code-bg: #181113;
+    --code-ink: #FFF4F6;
+    --code-border: #120B0D;
 
-    --amber: #FACC15;
-    --amber-soft: #FEF9C3;
-    --amber-ink: #291E00;
+    --ip-accent: #9F1D32;
+    --cpu-accent: #0F766E;
+    --uptime-accent: #B45309;
 
-    --sky: #38BDF8;
-    --sky-soft: #E0F2FE;
-    --sky-ink: #082433;
+    --emerald: #16A34A;
+    --emerald-soft: #DCFCE7;
+    --emerald-ink: #072914;
 
-    --danger: #F87171;
-    --danger-ink: #2B0709;
+    --gold: #F59E0B;
+    --gold-soft: #FEF3C7;
+    --gold-ink: #2B1900;
+
+    --rose-danger: #DC2626;
+    --rose-danger-soft: #FEE2E2;
+    --rose-danger-ink: #FFFFFF;
 
     --bw: 2px;
     --radius: 10px;
@@ -47,39 +53,44 @@
   }
 
   [data-theme="dark"] {
-    --bg: #121012;
-    --grid-line: rgba(255, 255, 255, 0.04);
-    --surface: #1D1A1E;
-    --surface-2: #272328;
-    --ink: #F7F2F4;
-    --muted: #AEA2A7;
-    --border: #3B333A;
+    --bg: #110F11;
+    --grid-line: rgba(255, 255, 255, 0.038);
+    --surface: #1B181C;
+    --surface-2: #242025;
+    --surface-3: #2E2830;
+    --ink: #F8F3F5;
+    --muted: #A99CA1;
+    --border: #3C343C;
     --shadow: #000000;
     --card-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
     --crimson: #C92A41;
-    --crimson-hover: #DF344D;
+    --crimson-hover: #DF354E;
     --crimson-ink: #FFFFFF;
-    --crimson-soft: #331920;
+    --crimson-soft: #31171E;
 
-    --mint: #34D399;
-    --mint-soft: #142B22;
-    --mint-ink: #072015;
+    --code-bg: #0E0B0E;
+    --code-ink: #FFCAD3;
+    --code-border: #3C343C;
 
-    --amber: #FBBF24;
-    --amber-soft: #2E2511;
-    --amber-ink: #241900;
+    --ip-accent: #FF8DA1;
+    --cpu-accent: #2DD4BF;
+    --uptime-accent: #FBBF24;
 
-    --sky: #38BDF8;
-    --sky-soft: #122836;
-    --sky-ink: #07202D;
+    --emerald: #22C55E;
+    --emerald-soft: #132C1E;
+    --emerald-ink: #86EFAC;
 
-    --danger: #EF4444;
-    --danger-ink: #FFFFFF;
+    --gold: #F59E0B;
+    --gold-soft: #2E220D;
+    --gold-ink: #FDE68A;
+
+    --rose-danger: #DC2626;
+    --rose-danger-soft: #351518;
+    --rose-danger-ink: #FFFFFF;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   html { -webkit-text-size-adjust: 100%; }
 
   body {
@@ -108,7 +119,7 @@
     box-shadow: var(--sh), var(--card-hi);
   }
 
-  /* Unified tactile Neobrutalist button system */
+  /* Tactile Neobrutalist Buttons */
   .nb-btn {
     display: inline-flex;
     align-items: center;
@@ -144,22 +155,20 @@
     box-shadow: 0px 0px 0px var(--shadow);
   }
 
-  .nb-btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
+  .nb-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
   .nb-btn.crimson { background: var(--crimson); color: var(--crimson-ink); }
   .nb-btn.crimson:hover:not(:disabled) { background: var(--crimson-hover); }
-  .nb-btn.mint { background: var(--mint); color: var(--mint-ink); }
-  .nb-btn.amber { background: var(--amber); color: var(--amber-ink); }
-  .nb-btn.sky { background: var(--sky); color: var(--sky-ink); }
-  .nb-btn.danger { background: var(--danger); color: var(--danger-ink); }
+  .nb-btn.emerald { background: var(--emerald); color: #FFFFFF; }
+  .nb-btn.gold { background: var(--gold-soft); color: var(--gold-ink); }
+  .nb-btn.danger { background: var(--rose-danger); color: var(--rose-danger-ink); }
+  .nb-btn.danger-soft { background: var(--rose-danger-soft); color: var(--rose-danger); }
   .nb-btn.soft { background: var(--surface-2); color: var(--ink); }
-  .nb-btn.sm { height: 36px; padding: 0 11px; font-size: 12.5px; box-shadow: 2px 2px 0px var(--shadow); }
+  .nb-btn.soft:hover:not(:disabled) { background: var(--surface-3); }
+  .nb-btn.sm { height: 34px; padding: 0 11px; font-size: 12px; box-shadow: 2px 2px 0px var(--shadow); }
   .nb-btn.sm:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--shadow); }
   .nb-btn.sm:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--shadow); }
-  .nb-btn.icon-only { width: 40px; padding: 0; }
+  .nb-btn.icon-sq { width: 42px; height: 42px; padding: 0; border-radius: 9px; }
 
   .nb-pill {
     display: inline-flex;
@@ -179,22 +188,15 @@
     white-space: nowrap;
   }
 
-  .nb-pill.online { background: var(--mint); color: var(--mint-ink); }
+  .nb-pill.online { background: var(--emerald-soft); color: var(--emerald-ink); border-color: var(--emerald); }
   .nb-pill.offline { background: var(--surface-2); color: var(--muted); }
-  .nb-pill.crimson { background: var(--crimson); color: var(--crimson-ink); }
-  .nb-pill.amber { background: var(--amber); color: var(--amber-ink); }
-  .nb-pill.sky { background: var(--sky); color: var(--sky-ink); }
-  .nb-pill.danger { background: var(--danger); color: var(--danger-ink); }
+  .nb-pill.crimson { background: var(--crimson); color: #FFFFFF; }
+  .nb-pill.gold { background: var(--gold-soft); color: var(--gold-ink); border-color: var(--gold); }
+  .nb-pill.danger { background: var(--rose-danger); color: #FFFFFF; }
 
-  .dot-live {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    display: inline-block;
-  }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); display: inline-block; }
 
-  /* Header Bar */
+  /* Header Bar — Clean Icon-Only Controls */
   .topbar {
     display: flex;
     align-items: center;
@@ -204,19 +206,10 @@
     margin-bottom: 16px;
     background: var(--crimson);
     color: #FFFFFF;
-    border: var(--bw) solid #110B0D;
+    border: 2px solid #120B0D;
     border-radius: 12px;
-    box-shadow: 6px 6px 0px #000000;
+    box-shadow: 5px 5px 0px #000000;
   }
-
-  .brand-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .theme-mobile-slot { display: none; }
 
   .brand {
     display: flex;
@@ -231,8 +224,8 @@
     border-radius: 10px;
     background: #FFFFFF;
     color: #B8253A;
-    border: 2.5px solid #110B0D;
-    box-shadow: 3px 3px 0px #110B0D;
+    border: 2.5px solid #120B0D;
+    box-shadow: 3px 3px 0px #120B0D;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -242,8 +235,6 @@
     line-height: 1;
     flex-shrink: 0;
   }
-
-  .brand-text { min-width: 0; }
 
   .brand-row {
     display: flex;
@@ -262,24 +253,55 @@
 
   .brand-title span { color: #FFD6DC; }
 
+  .brand-ver {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 900;
+    border-radius: 6px;
+    background: #181113;
+    color: #FFD6DC;
+    border: 2px solid #120B0D;
+  }
+
   .brand-sub {
     font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.35px;
     opacity: 0.9;
     margin-top: 3px;
   }
 
-  .top-actions {
+  .top-icons {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-shrink: 0;
   }
 
-  .top-actions .nb-btn {
-    border-color: #110B0D;
-    box-shadow: 3px 3px 0px #110B0D;
+  .top-icons .nb-btn.icon-sq {
+    background: #FFFFFF;
+    color: #120B0D;
+    border-color: #120B0D;
+    box-shadow: 3px 3px 0px #120B0D;
+  }
+
+  .top-icons .nb-btn.icon-sq:hover:not(:disabled) {
+    background: #FFF0F3;
+  }
+
+  [data-theme="dark"] .top-icons .nb-btn.icon-sq {
+    background: #181113;
+    color: #FAF3F4;
+    border-color: #050405;
+    box-shadow: 3px 3px 0px #000000;
+  }
+
+  [data-theme="dark"] .top-icons .nb-btn.icon-sq:hover:not(:disabled) {
+    background: #271D20;
   }
 
   /* KPI Grid */
@@ -300,18 +322,17 @@
   }
 
   .stat-accent {
-    height: 5px;
+    height: 4px;
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     background: var(--crimson);
-    border-bottom: 1.5px solid var(--border);
   }
 
-  .stat-accent.sky { background: var(--sky); }
-  .stat-accent.mint { background: var(--mint); }
-  .stat-accent.amber { background: var(--amber); }
+  .stat-accent.emerald { background: var(--emerald); }
+  .stat-accent.teal { background: var(--cpu-accent); }
+  .stat-accent.gold { background: var(--gold); }
 
   .stat-head {
     display: flex;
@@ -332,7 +353,7 @@
 
   .stat-val {
     font-family: var(--font-mono);
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 900;
     letter-spacing: -0.4px;
     line-height: 1.15;
@@ -346,16 +367,13 @@
     margin-top: 5px;
   }
 
-  /* Action Toolbar */
+  /* Sleek Neobrutalist Toolbar (No Speed Test button, Custom Dropdown, Enhanced Search) */
   .toolbar {
-    padding: 14px;
+    padding: 14px 16px;
     margin-bottom: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
   }
 
-  .toolbar-row {
+  .toolbar-grid {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -363,14 +381,14 @@
     gap: 10px;
   }
 
-  .action-bar {
+  .tool-left {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .filter-bar {
+  .tool-right {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -379,69 +397,121 @@
     flex: 1;
   }
 
-  .autobest-group {
+  /* Custom Neobrutalist Dropdown (Replaces plain native <select>) */
+  .nb-dd-wrap {
     display: inline-flex;
     align-items: stretch;
-  }
-
-  .autobest-group .nb-select {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-    border-right: none;
-    height: 40px;
-  }
-
-  .autobest-group .nb-btn {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-  }
-
-  .nb-input, .nb-select {
-    height: 40px;
-    padding: 0 12px;
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-size: 13px;
-    border: var(--bw) solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 2px 2px 0px var(--shadow);
-    outline: none;
-  }
-
-  .nb-input:focus, .nb-select:focus {
-    background: var(--surface-2);
-  }
-
-  .search-wrap {
-    flex: 1;
-    min-width: 210px;
-    max-width: 340px;
     position: relative;
   }
 
-  .search-wrap input {
-    width: 100%;
-    padding-left: 34px;
+  .nb-dd-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 40px;
+    min-width: 118px;
+    padding: 0 12px;
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: var(--bw) solid var(--border);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    box-shadow: 3px 3px 0px var(--shadow);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s ease;
   }
 
-  .search-icon {
+  .nb-dd-trigger:hover { background: var(--surface-3); }
+
+  .nb-dd-chev {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    transition: transform 0.16s ease;
+  }
+
+  .nb-dd-wrap.open .nb-dd-chev {
+    transform: rotate(180deg);
+    background: var(--crimson);
+    color: #FFFFFF;
+  }
+
+  .nb-dd-connect {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+
+  .nb-dd-menu {
     position: absolute;
-    left: 11px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    pointer-events: none;
+    top: calc(100% + 7px);
+    left: 0;
+    min-width: 168px;
+    background: var(--surface);
+    border: 2.5px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 5px 5px 0px var(--shadow);
+    padding: 5px;
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 200;
+    animation: ddIn 0.12s ease;
   }
 
+  .nb-dd-wrap.open .nb-dd-menu { display: flex; }
+
+  @keyframes ddIn {
+    from { transform: translateY(-4px); }
+    to { transform: translateY(0); }
+  }
+
+  .nb-dd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .nb-dd-item:hover {
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+
+  .nb-dd-item.selected {
+    background: var(--crimson);
+    color: #FFFFFF;
+    border-color: #120B0D;
+  }
+
+  /* Filter Segment */
   .filter-seg {
     display: inline-flex;
+    height: 40px;
     border: var(--bw) solid var(--border);
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 2px 2px 0px var(--shadow);
-    height: 40px;
+    box-shadow: 3px 3px 0px var(--shadow);
+    background: var(--surface);
   }
 
   .filter-seg button {
@@ -456,12 +526,99 @@
     cursor: pointer;
     height: 100%;
     white-space: nowrap;
+    transition: background-color 0.1s ease;
   }
 
   .filter-seg button:last-child { border-right: none; }
+  .filter-seg button:hover:not(.active) { background: var(--surface-2); }
   .filter-seg button.active { background: var(--crimson); color: #FFFFFF; }
 
-  /* Speedtest Panel */
+  /* Enhanced Tactile Neobrutalist Search Box */
+  .search-box {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 220px;
+    max-width: 320px;
+    height: 40px;
+    background: var(--surface);
+    border: var(--bw) solid var(--border);
+    border-radius: 8px;
+    box-shadow: 3px 3px 0px var(--shadow);
+    overflow: hidden;
+    transition: box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--crimson);
+    box-shadow: 4px 4px 0px var(--crimson);
+  }
+
+  .search-lead {
+    width: 38px;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-2);
+    border-right: 2px solid var(--border);
+    color: var(--crimson);
+    flex-shrink: 0;
+  }
+
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink);
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .search-box input::placeholder { color: var(--muted); font-weight: 600; }
+
+  .search-clear {
+    width: 30px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+  }
+
+  .search-clear.show { display: inline-flex; }
+  .search-clear:hover { color: var(--crimson); }
+
+  .nb-input {
+    height: 40px;
+    padding: 0 12px;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 13px;
+    border: var(--bw) solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 3px 3px 0px var(--shadow);
+    outline: none;
+  }
+
+  .nb-input:focus {
+    border-color: var(--crimson);
+    box-shadow: 3px 3px 0px var(--crimson);
+  }
+
+  /* Speedtest Results Panel (triggered from per-card Speed Test) */
   .speed-panel {
     padding: 16px;
     margin-bottom: 16px;
@@ -537,14 +694,8 @@
     padding: 15px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
     position: relative;
-    transition: transform 0.1s ease;
-  }
-
-  .node-card.is-online {
-    border-color: var(--border);
-    background: var(--surface);
   }
 
   .node-card.is-online::before {
@@ -553,9 +704,8 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 5px;
-    background: var(--mint);
-    border-bottom: 1.5px solid var(--border);
+    height: 4px;
+    background: var(--emerald);
     border-radius: 8px 8px 0 0;
   }
 
@@ -607,36 +757,47 @@
     margin-top: 2px;
   }
 
+  /* Distinct Terminal-Style Endpoint Pill + Crimson Copy Tag */
   .node-endpoint {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 10px;
-    border: 2px solid var(--border);
+    padding: 7px 9px 7px 12px;
+    border: 2px solid var(--code-border);
     border-radius: 8px;
-    background: var(--surface-2);
+    background: var(--code-bg);
+    color: var(--code-ink);
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 12.5px;
     font-weight: 800;
-    transition: background-color 0.1s ease;
+    box-shadow: 2px 2px 0px var(--shadow);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
   }
 
-  .node-endpoint:hover { background: var(--crimson-soft); }
+  .node-endpoint:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--shadow);
+  }
 
   .copy-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-family: var(--font-sans);
     font-size: 10.5px;
     font-weight: 900;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
-    padding: 2px 6px;
-    border: 1.5px solid var(--border);
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--ink);
+    padding: 3px 8px;
+    border: 1.5px solid #120B0D;
+    border-radius: 5px;
+    background: var(--crimson);
+    color: #FFFFFF;
   }
 
+  /* Color-Coded Telemetry Boxes */
   .node-telemetry {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -644,19 +805,61 @@
   }
 
   .tele-box {
-    padding: 7px 9px;
+    padding: 8px 10px;
     border: 1.5px solid var(--border);
-    border-radius: 7px;
+    border-radius: 8px;
     background: var(--surface-2);
     min-width: 0;
   }
 
-  .tele-box.full { grid-column: 1 / -1; }
-  .tele-lbl { font-size: 10px; font-weight: 900; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }
-  .tele-val { font-family: var(--font-mono); font-size: 12px; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tele-geo { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .tele-box.ip-box {
+    grid-column: 1 / -1;
+    border-left: 4px solid var(--crimson);
+    background: var(--crimson-soft);
+  }
 
-  /* Perfectly uniform equal-size action buttons */
+  .tele-box.cpu-box {
+    border-left: 4px solid var(--cpu-accent);
+  }
+
+  .tele-box.up-box {
+    border-left: 4px solid var(--uptime-accent);
+  }
+
+  .tele-lbl {
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.45px;
+  }
+
+  .tele-val {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 900;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tele-box.ip-box .tele-val { color: var(--ip-accent); font-size: 13.5px; }
+  .tele-box.cpu-box .tele-val { color: var(--cpu-accent); }
+  .tele-box.up-box .tele-val { color: var(--uptime-accent); }
+
+  .tele-geo {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    opacity: 0.8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  /* Equal-size 2x2 Action Buttons */
   .node-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -706,11 +909,11 @@
     gap: 8px;
   }
 
-  /* Modals */
+  /* Refined Modals — Cohesive Obsidian + Crimson Theme */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(12, 8, 10, 0.72);
+    background: rgba(12, 8, 10, 0.74);
     display: none;
     align-items: center;
     justify-content: center;
@@ -722,7 +925,7 @@
 
   .modal {
     width: 100%;
-    max-width: 600px;
+    max-width: 560px;
     max-height: 92vh;
     overflow-y: auto;
     background: var(--surface);
@@ -733,20 +936,52 @@
 
   .modal-head {
     padding: 14px 16px;
-    background: var(--crimson);
-    color: #FFFFFF;
-    border-bottom: 2.5px solid var(--border);
+    background: #181113;
+    color: #FAF3F4;
+    border-bottom: 3px solid var(--crimson);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
 
-  .modal-head .nb-btn { border-color: #110B0D; box-shadow: 2px 2px 0px #110B0D; }
-  .modal-title { font-size: 15px; font-weight: 900; }
-  .modal-body { padding: 16px; }
+  .modal-title {
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--crimson);
+    display: inline-block;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    border: 2px solid #3C343C;
+    background: #261E22;
+    color: #FAF3F4;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-close:hover { background: var(--crimson); border-color: var(--crimson); }
+
+  .modal-body { padding: 18px; }
+
   .modal-foot {
-    padding: 12px 16px;
+    padding: 13px 18px;
     border-top: 2px solid var(--border);
     background: var(--surface-2);
     display: flex;
@@ -772,7 +1007,8 @@
   }
 
   .compare-card.cand {
-    background: var(--mint-soft);
+    background: var(--emerald-soft);
+    border-color: var(--emerald);
   }
 
   .compare-ip {
@@ -786,13 +1022,46 @@
   .compare-meta { font-size: 12px; font-weight: 700; color: var(--muted); }
 
   .field-row { margin-bottom: 14px; }
-  .field-label { display: block; font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 6px; }
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .secret-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 12px;
+    background: var(--code-bg);
+    border: 2px solid var(--code-border);
+    border-radius: 9px;
+    box-shadow: 3px 3px 0px var(--shadow);
+  }
+
+  .secret-bar input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--code-ink);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
   .input-inline { display: flex; gap: 8px; }
-  .input-inline input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; }
+  .input-inline input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 13px; }
 
   .info-note {
-    padding: 11px 12px;
-    border: 2px solid var(--border);
+    padding: 11px 13px;
+    border: 1.5px solid var(--border);
+    border-left: 4px solid var(--crimson);
     border-radius: 8px;
     background: var(--surface-2);
     font-size: 12px;
@@ -825,9 +1094,9 @@
     animation: toastIn 0.15s ease;
   }
 
-  .toast.ok { background: var(--mint); color: var(--mint-ink); }
-  .toast.err { background: var(--danger); color: var(--danger-ink); }
-  .toast.info { background: var(--amber); color: var(--amber-ink); }
+  .toast.ok { background: var(--emerald); color: #FFFFFF; border-color: #120B0D; }
+  .toast.err { background: var(--rose-danger); color: #FFFFFF; border-color: #120B0D; }
+  .toast.info { background: #181113; color: #FAF3F4; border-color: var(--crimson); }
 
   @keyframes toastIn {
     from { transform: translateY(8px); opacity: 0; }
@@ -857,22 +1126,26 @@
   @media (max-width: 640px) {
     .wrap { padding: 12px 12px 32px; }
     .topbar { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; }
-    .theme-mobile-slot { display: inline-flex; }
-    .theme-desktop-btn { display: none; }
-    .top-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .top-actions .nb-btn { width: 100%; height: 38px; padding: 0 10px; font-size: 12.5px; }
+    .top-icons {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .top-icons .nb-btn.icon-sq { width: 100%; height: 40px; }
     .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .stat-card { padding: 12px; }
     .stat-val { font-size: 18px; }
     .toolbar { padding: 12px; }
-    .toolbar-row { flex-direction: column; align-items: stretch; gap: 10px; }
-    .action-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-    .autobest-group { grid-column: 1 / -1; display: grid; grid-template-columns: 112px 1fr; }
-    .action-bar > .nb-btn { width: 100%; }
-    .filter-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; }
+    .toolbar-grid { flex-direction: column; align-items: stretch; gap: 10px; }
+    .tool-left { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
+    .nb-dd-wrap { display: grid; grid-template-columns: 118px 1fr; width: 100%; }
+    .nb-dd-trigger { min-width: 0; width: 100%; }
+    .tool-left > .nb-btn { width: 100%; }
+    .tool-right { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; }
     .filter-seg { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .filter-seg button { padding: 0 6px; font-size: 12px; }
-    .search-wrap { min-width: 0; max-width: none; width: 100%; }
+    .search-box { min-width: 0; max-width: none; width: 100%; }
     .nodes-grid { grid-template-columns: 1fr; gap: 12px; }
     .compare-grid { grid-template-columns: 1fr; }
     .modal-foot { flex-direction: column-reverse; align-items: stretch; }
@@ -887,38 +1160,31 @@
 <div class="wrap">
 
   <header class="topbar">
-    <div class="brand-head">
-      <div class="brand">
-        <div class="brand-mark">P</div>
-        <div class="brand-text">
-          <div class="brand-row">
-            <div class="brand-title">Psi<span>Route</span></div>
-            <span id="verPill" class="nb-pill amber">v1.1.0</span>
-          </div>
-          <div class="brand-sub">Pure Psiphon Multi-Location SOCKS5</div>
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div style="min-width:0;">
+        <div class="brand-row">
+          <div class="brand-title">Psi<span>Route</span></div>
+          <span id="verPill" class="brand-ver">v1.1.0</span>
         </div>
+        <div class="brand-sub">Pure Psiphon Multi-Location SOCKS5</div>
       </div>
-      <button id="btnThemeMobile" class="nb-btn icon-only theme-mobile-slot" onclick="toggleTheme()" title="Toggle Light / Dark" style="border-color:#110B0D;box-shadow:3px 3px 0 #110B0D;"></button>
     </div>
 
-    <div class="top-actions">
-      <a class="nb-btn" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-        GitHub
+    <div class="top-icons">
+      <a class="nb-btn icon-sq" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener" title="GitHub Repository" aria-label="GitHub Repository">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
       </a>
-      <a class="nb-btn sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
-        @xdicubaby
+      <a class="nb-btn icon-sq" href="https://t.me/xdicubaby" target="_blank" rel="noopener" title="Telegram Channel" aria-label="Telegram Channel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
       </a>
-      <button id="btnUpdate" class="nb-btn amber" onclick="confirmUpdate()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Update
+      <button id="btnUpdate" class="nb-btn icon-sq" onclick="confirmUpdate()" title="Update PsiRoute" aria-label="Update PsiRoute">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       </button>
-      <button class="nb-btn" onclick="openWebSettings()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        Panel Link
+      <button class="nb-btn icon-sq" onclick="openWebSettings()" title="Private Panel Link &amp; Port" aria-label="Panel Link">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       </button>
-      <button id="btnTheme" class="nb-btn theme-desktop-btn" onclick="toggleTheme()" title="Toggle Light / Dark">Dark</button>
+      <button id="btnTheme" class="nb-btn icon-sq" onclick="toggleTheme()" title="Toggle Dark / Light Mode" aria-label="Toggle Theme"></button>
     </div>
   </header>
 
@@ -934,16 +1200,16 @@
     </div>
 
     <div class="nb-card stat-card">
-      <div class="stat-accent sky"></div>
+      <div class="stat-accent teal"></div>
       <div class="stat-head">
         <span class="stat-label">CPU &amp; RAM</span>
       </div>
-      <div class="stat-val" id="statUsage">0.0% / 0.0M</div>
+      <div class="stat-val" id="statUsage" style="color:var(--cpu-accent);">0.0% / 0.0M</div>
       <div class="stat-sub">Pure psiphon-tunnel-core</div>
     </div>
 
     <div class="nb-card stat-card">
-      <div class="stat-accent mint"></div>
+      <div class="stat-accent emerald"></div>
       <div class="stat-head">
         <span class="stat-label">Watchdog</span>
         <span id="wdPill" class="nb-pill online">ON</span>
@@ -953,7 +1219,7 @@
     </div>
 
     <div class="nb-card stat-card">
-      <div class="stat-accent amber"></div>
+      <div class="stat-accent gold"></div>
       <div class="stat-head">
         <span class="stat-label">Panel Sync</span>
       </div>
@@ -963,40 +1229,51 @@
   </section>
 
   <section class="nb-card toolbar">
-    <div class="toolbar-row">
-      <div class="action-bar">
-        <div class="autobest-group">
-          <select id="autoBestCount" class="nb-select" aria-label="Auto-Best Count">
-            <option value="1">1 Node</option>
-            <option value="2" selected>2 Nodes</option>
-            <option value="3">3 Nodes</option>
-            <option value="4">4 Nodes</option>
-            <option value="5">5 Nodes</option>
-          </select>
-          <button id="btnAutoBest" class="nb-btn crimson" onclick="runAutoBest()">Auto-Best Connect</button>
+    <div class="toolbar-grid">
+      <div class="tool-left">
+        <div id="autoBestDD" class="nb-dd-wrap">
+          <button type="button" id="ddTrigger" class="nb-dd-trigger" onclick="toggleAutoBestDD(event)" aria-haspopup="listbox" aria-expanded="false">
+            <span id="ddLabel">2 Nodes</span>
+            <span class="nb-dd-chev">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </span>
+          </button>
+          <div id="ddMenu" class="nb-dd-menu" role="listbox">
+            <button type="button" class="nb-dd-item" data-val="1" onclick="selectAutoBest(1)"><span>1 Top Node</span><span class="dd-chk"></span></button>
+            <button type="button" class="nb-dd-item selected" data-val="2" onclick="selectAutoBest(2)"><span>2 Top Nodes</span><span class="dd-chk">&#10003;</span></button>
+            <button type="button" class="nb-dd-item" data-val="3" onclick="selectAutoBest(3)"><span>3 Top Nodes</span><span class="dd-chk"></span></button>
+            <button type="button" class="nb-dd-item" data-val="4" onclick="selectAutoBest(4)"><span>4 Top Nodes</span><span class="dd-chk"></span></button>
+            <button type="button" class="nb-dd-item" data-val="5" onclick="selectAutoBest(5)"><span>5 Top Nodes</span><span class="dd-chk"></span></button>
+          </div>
+          <button id="btnAutoBest" class="nb-btn crimson nb-dd-connect" onclick="runAutoBest()">Auto-Best Connect</button>
         </div>
-        <button id="btnSpeedAll" class="nb-btn sky" onclick="runSpeedTest(null)">Speed Test</button>
-        <button id="btnStopAll" class="nb-btn danger" onclick="stopAllNodes()">Stop All</button>
+        <button id="btnStopAll" class="nb-btn danger-soft" onclick="stopAllNodes()">Stop All</button>
       </div>
 
-      <div class="filter-bar">
+      <div class="tool-right">
         <div class="filter-seg">
           <button id="fltAll" class="active" onclick="setFilter('all', this)">All (26)</button>
           <button id="fltOn" onclick="setFilter('active', this)">Online (0)</button>
           <button id="fltOff" onclick="setFilter('stopped', this)">Offline (26)</button>
         </div>
-        <div class="search-wrap">
-          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchBox" class="nb-input" type="text" placeholder="Search country, port, IP..." oninput="renderCards()" />
+        <div class="search-box">
+          <span class="search-lead">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input id="searchBox" type="text" placeholder="Search country, port, IP..." oninput="onSearchInput()" />
+          <button id="searchClear" type="button" class="search-clear" onclick="clearSearch()" title="Clear search">&times;</button>
         </div>
-        <button id="btnRefresh" class="nb-btn soft" onclick="loadStatus(true)">Refresh</button>
+        <button id="btnRefresh" class="nb-btn soft" onclick="loadStatus(true)" title="Refresh status">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
       </div>
     </div>
   </section>
 
   <section id="speedPanel" class="nb-card speed-panel">
     <div class="speed-head">
-      <div class="speed-title">Speed, Ping &amp; Packet Loss Results</div>
+      <div class="speed-title">Speed, Ping &amp; Packet Loss Result</div>
       <button class="nb-btn sm soft" onclick="closeSpeedPanel()">Close</button>
     </div>
     <div id="speedContent"></div>
@@ -1014,7 +1291,7 @@
     </div>
     <div class="footer-links">
       <a class="nb-btn sm soft" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">GitHub Repo</a>
-      <a class="nb-btn sm sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">t.me/xdicubaby</a>
+      <a class="nb-btn sm soft" href="https://t.me/xdicubaby" target="_blank" rel="noopener">t.me/xdicubaby</a>
     </div>
   </footer>
 </div>
@@ -1023,8 +1300,8 @@
 <div id="rotateModal" class="modal-backdrop">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title" id="rotTitle">Change IP (Zero-Downtime)</div>
-      <button class="nb-btn sm" onclick="cancelRotate()">Close</button>
+      <div class="modal-title"><span class="modal-dot"></span><span id="rotTitle">Change IP (Zero-Downtime)</span></div>
+      <button class="modal-close" onclick="cancelRotate()" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body" id="rotBody"></div>
     <div class="modal-foot" id="rotFoot"></div>
@@ -1035,8 +1312,8 @@
 <div id="portModal" class="modal-backdrop">
   <div class="modal" style="max-width:450px;">
     <div class="modal-head">
-      <div class="modal-title" id="portTitle">Change Local SOCKS5 Port</div>
-      <button class="nb-btn sm" onclick="closeModal('portModal')">Close</button>
+      <div class="modal-title"><span class="modal-dot"></span><span id="portTitle">Change Local SOCKS5 Port</span></div>
+      <button class="modal-close" onclick="closeModal('portModal')" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body">
       <div class="field-row">
@@ -1049,7 +1326,7 @@
     </div>
     <div class="modal-foot">
       <button class="nb-btn soft" onclick="closeModal('portModal')">Cancel</button>
-      <button id="btnSavePort" class="nb-btn mint" onclick="savePort()">Save Port</button>
+      <button id="btnSavePort" class="nb-btn crimson" onclick="savePort()">Save Port</button>
     </div>
   </div>
 </div>
@@ -1058,31 +1335,31 @@
 <div id="webModal" class="modal-backdrop">
   <div class="modal" style="max-width:520px;">
     <div class="modal-head">
-      <div class="modal-title">Private Web Panel Link</div>
-      <button class="nb-btn sm" onclick="closeModal('webModal')">Close</button>
+      <div class="modal-title"><span class="modal-dot"></span>Private Web Panel Link</div>
+      <button class="modal-close" onclick="closeModal('webModal')" aria-label="Close">&times;</button>
     </div>
     <div class="modal-body">
       <div class="field-row">
-        <label class="field-label" for="webUrlInput">Unique Secret URL (No Password Needed)</label>
-        <div class="input-inline">
-          <input id="webUrlInput" class="nb-input" type="text" readonly />
-          <button class="nb-btn soft" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">Copy</button>
+        <label class="field-label" for="webUrlInput">Unique Private Panel URL (No Password Required)</label>
+        <div class="secret-bar">
+          <input id="webUrlInput" type="text" readonly />
+          <button class="nb-btn sm crimson" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">Copy</button>
         </div>
       </div>
       <div class="field-row">
         <label class="field-label" for="webPortInput">Change Panel Port (1024 - 65000, blank = random)</label>
         <div class="input-inline">
-          <input id="webPortInput" class="nb-input" type="number" min="1024" max="65000" placeholder="Leave blank for random" />
-          <button id="btnWebPort" class="nb-btn sky" onclick="updateWebSetting('port')">Change Port</button>
+          <input id="webPortInput" class="nb-input" type="number" min="1024" max="65000" placeholder="Leave blank for random free port" />
+          <button id="btnWebPort" class="nb-btn soft" onclick="updateWebSetting('port')">Apply Port</button>
         </div>
       </div>
       <div class="info-note">
-        Every VPS generates a unique random port &amp; 16-char secret URL path. Requests without this secret path receive a stealth <code>404 Not Found</code>.
+        Every VPS generates a unique random port &amp; 16-char secret path. Any request without this secret path receives a stealth <code>404 Not Found</code>.
       </div>
     </div>
     <div class="modal-foot">
-      <button id="btnRegenUrl" class="nb-btn amber" onclick="updateWebSetting('regenerate')">Regenerate Secret Link</button>
-      <button class="nb-btn soft" onclick="closeModal('webModal')">Done</button>
+      <button id="btnRegenUrl" class="nb-btn gold" onclick="updateWebSetting('regenerate')">Regenerate Secret Link</button>
+      <button class="nb-btn crimson" onclick="closeModal('webModal')">Done</button>
     </div>
   </div>
 </div>
@@ -1095,6 +1372,7 @@ const TOKEN = window.__PSIROUTE_TOKEN__ || "";
 
 let STATE = null;
 let CURRENT_FILTER = "all";
+let AUTO_BEST_COUNT = 2;
 let BUSY_IDS = new Set();
 let EDIT_PORT_ID = null;
 let ROTATE_CTX = { id: null, seen: [], token: null, busy: false };
@@ -1170,12 +1448,10 @@ function initTheme() {
 }
 
 function updateThemeButton(mode) {
-  const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-  const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const sunSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  const moonSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   const btn = document.getElementById("btnTheme");
-  if (btn) btn.innerHTML = mode === "dark" ? `${sunSvg} Light` : `${moonSvg} Dark`;
-  const mBtn = document.getElementById("btnThemeMobile");
-  if (mBtn) mBtn.innerHTML = mode === "dark" ? sunSvg : moonSvg;
+  if (btn) btn.innerHTML = mode === "dark" ? sunSvg : moonSvg;
 }
 
 function toggleTheme() {
@@ -1184,6 +1460,54 @@ function toggleTheme() {
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem("pr_theme", next);
   updateThemeButton(next);
+}
+
+function toggleAutoBestDD(ev) {
+  ev.stopPropagation();
+  const dd = document.getElementById("autoBestDD");
+  const isOpen = dd.classList.toggle("open");
+  document.getElementById("ddTrigger").setAttribute("aria-expanded", String(isOpen));
+}
+
+function selectAutoBest(n) {
+  AUTO_BEST_COUNT = n;
+  document.getElementById("ddLabel").textContent = n === 1 ? "1 Node" : `${n} Nodes`;
+  document.querySelectorAll("#ddMenu .nb-dd-item").forEach(el => {
+    const active = Number(el.dataset.val) === n;
+    el.classList.toggle("selected", active);
+    el.querySelector(".dd-chk").innerHTML = active ? "&#10003;" : "";
+  });
+  document.getElementById("autoBestDD").classList.remove("open");
+  document.getElementById("ddTrigger").setAttribute("aria-expanded", "false");
+}
+
+document.addEventListener("click", (e) => {
+  const dd = document.getElementById("autoBestDD");
+  if (dd && !dd.contains(e.target)) {
+    dd.classList.remove("open");
+    document.getElementById("ddTrigger").setAttribute("aria-expanded", "false");
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const dd = document.getElementById("autoBestDD");
+    if (dd) dd.classList.remove("open");
+  }
+});
+
+function onSearchInput() {
+  const val = document.getElementById("searchBox").value;
+  document.getElementById("searchClear").classList.toggle("show", val.length > 0);
+  renderCards();
+}
+
+function clearSearch() {
+  const input = document.getElementById("searchBox");
+  input.value = "";
+  document.getElementById("searchClear").classList.remove("show");
+  input.focus();
+  renderCards();
 }
 
 async function apiGet(path) {
@@ -1284,16 +1608,16 @@ function renderCards() {
 
     const telemetry = loc.active ? `
       <div class="node-telemetry">
-        <div class="tele-box full">
+        <div class="tele-box ip-box">
           <div class="tele-lbl">Exit IP / Datacenter</div>
           <div class="tele-val">${esc(loc.exit_ip || "connecting...")}</div>
           <div class="tele-geo">${esc(loc.geo || "-")}</div>
         </div>
-        <div class="tele-box">
+        <div class="tele-box cpu-box">
           <div class="tele-lbl">CPU / RAM</div>
           <div class="tele-val">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</div>
         </div>
-        <div class="tele-box">
+        <div class="tele-box up-box">
           <div class="tele-lbl">Uptime</div>
           <div class="tele-val">${esc(loc.uptime)}</div>
         </div>
@@ -1305,13 +1629,13 @@ function renderCards() {
         <button class="nb-btn danger" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, false)">
           ${busy ? '<span class="spinner"></span>' : "Stop"}
         </button>
-        <button class="nb-btn amber" ${busy ? "disabled" : ""} onclick="openRotateModal(${loc.id})">Rotate IP</button>
-        <button class="nb-btn sky" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">Speed Test</button>
+        <button class="nb-btn gold" ${busy ? "disabled" : ""} onclick="openRotateModal(${loc.id})">Rotate IP</button>
+        <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">Speed Test</button>
         <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">Change Port</button>
       </div>
     ` : `
       <div class="node-actions">
-        <button class="nb-btn mint" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">
+        <button class="nb-btn emerald" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">
           ${busy ? '<span class="spinner"></span>' : "Start Node"}
         </button>
         <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">Change Port</button>
@@ -1368,12 +1692,11 @@ async function toggleNode(id, start) {
 }
 
 async function runAutoBest() {
-  const count = parseInt(document.getElementById("autoBestCount").value, 10) || 2;
   const btn = document.getElementById("btnAutoBest");
   btn.disabled = true;
   btn.innerHTML = `<span class="spinner"></span> Connecting...`;
   try {
-    const r = await apiPost("autobest", { count });
+    const r = await apiPost("autobest", { count: AUTO_BEST_COUNT });
     if (r.ok) {
       const okCnt = (r.results || []).filter(x => x.ok).length;
       toast(okCnt > 0 ? `Connected ${okCnt} top location(s)!` : "Top locations already running.", "ok");
@@ -1414,17 +1737,15 @@ async function runSpeedTest(targetId) {
   panel.classList.add("show");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   content.innerHTML = `<div style="padding:14px 4px;font-weight:800;display:flex;align-items:center;gap:10px;"><span class="spinner"></span> Measuring real SOCKS5 Ping, Packet Loss &amp; Download Speed...</div>`;
-  const btn = document.getElementById("btnSpeedAll");
-  btn.disabled = true;
   try {
     const r = await apiPost("speedtest", targetId ? { id: targetId } : {});
     const rows = r.results || [];
     if (!rows.length) {
-      content.innerHTML = `<div style="padding:10px 4px;font-weight:800;color:var(--muted);">No active locations to test. Start at least one location first.</div>`;
+      content.innerHTML = `<div style="padding:10px 4px;font-weight:800;color:var(--muted);">No active locations to test.</div>`;
       return;
     }
     content.innerHTML = `<div class="speed-grid">${rows.map(x => {
-      const lossCls = x.loss_pct === 0 ? "online" : (x.loss_pct < 50 ? "amber" : "danger");
+      const lossCls = x.loss_pct === 0 ? "online" : (x.loss_pct < 50 ? "gold" : "danger");
       return `
         <div class="speed-item">
           <div class="speed-item-top">
@@ -1432,7 +1753,7 @@ async function runSpeedTest(targetId) {
               <div class="flag-box" style="width:30px;height:22px;">${flagSvg(x.code)}</div>
               <div>
                 <div style="font-weight:900;font-size:13.5px;">${esc(x.name)} (${esc(x.code)})</div>
-                <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);font-weight:700;">127.0.0.1:${x.port} &bull; ${esc(x.ip)}</div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--ip-accent);font-weight:800;">127.0.0.1:${x.port} &bull; ${esc(x.ip)}</div>
               </div>
             </div>
             <span class="nb-pill ${lossCls}">${x.loss_pct}% LOSS</span>
@@ -1440,7 +1761,7 @@ async function runSpeedTest(targetId) {
           <div class="speed-metrics">
             <div class="speed-metric">
               <div class="speed-metric-lbl">Ping</div>
-              <div class="speed-metric-val">${x.ping_ms !== null ? x.ping_ms + "ms" : "-"}</div>
+              <div class="speed-metric-val" style="color:var(--uptime-accent);">${x.ping_ms !== null ? x.ping_ms + "ms" : "-"}</div>
             </div>
             <div class="speed-metric">
               <div class="speed-metric-lbl">Loss</div>
@@ -1448,7 +1769,7 @@ async function runSpeedTest(targetId) {
             </div>
             <div class="speed-metric">
               <div class="speed-metric-lbl">Speed</div>
-              <div class="speed-metric-val">${x.dl_mbps.toFixed(1)} Mbps</div>
+              <div class="speed-metric-val" style="color:var(--cpu-accent);">${x.dl_mbps.toFixed(1)} Mbps</div>
             </div>
           </div>
           <div style="font-size:11.5px;font-weight:700;color:var(--muted);">${esc(x.geo)}</div>
@@ -1456,9 +1777,7 @@ async function runSpeedTest(targetId) {
       `;
     }).join("")}</div>`;
   } catch (e) {
-    content.innerHTML = `<div style="padding:10px 4px;font-weight:800;color:var(--danger);">Speed test failed.</div>`;
-  } finally {
-    btn.disabled = false;
+    content.innerHTML = `<div style="padding:10px 4px;font-weight:800;color:var(--rose-danger);">Speed test failed.</div>`;
   }
 }
 
@@ -1529,15 +1848,15 @@ async function probeNextIp() {
       </div>
     </div>
   `;
-  document.getElementById("rotFoot").innerHTML = `<button class="nb-btn soft" onclick="cancelRotate()">Cancel &amp; Keep Current</button>`;
+  document.getElementById("rotFoot").innerHTML = `<button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>`;
 
   try {
     const r = await apiPost("node/rotate/probe", { id: ROTATE_CTX.id, seen: ROTATE_CTX.seen });
     if (!r.ok || !r.data) {
-      document.getElementById("rotBody").innerHTML = `<div style="padding:12px 4px;font-weight:800;color:var(--danger);">${esc(r.error || "Could not reach alternative server.")}</div>`;
+      document.getElementById("rotBody").innerHTML = `<div style="padding:12px 4px;font-weight:800;color:var(--rose-danger);">${esc(r.error || "Could not reach alternative server.")}</div>`;
       document.getElementById("rotFoot").innerHTML = `
         <button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>
-        <button class="nb-btn amber" onclick="probeNextIp()">Retry Probe</button>
+        <button class="nb-btn gold" onclick="probeNextIp()">Retry Probe</button>
       `;
       return;
     }
@@ -1564,7 +1883,7 @@ async function probeNextIp() {
         </div>
         <div class="compare-card cand">
           <span class="nb-pill online">NEW CANDIDATE</span>
-          <div class="compare-ip">${esc(d.candidate.ip)}</div>
+          <div class="compare-ip" style="color:var(--ip-accent);">${esc(d.candidate.ip)}</div>
           <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);">${newPing}</strong> ${faster ? '<span class="nb-pill online" style="height:20px;margin-left:5px;">FASTER</span>' : ''}</div>
           <div class="compare-meta" style="margin-top:4px;">${esc(d.candidate.geo)}</div>
         </div>
@@ -1572,8 +1891,8 @@ async function probeNextIp() {
     `;
     document.getElementById("rotFoot").innerHTML = `
       <button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>
-      <button class="nb-btn amber" onclick="probeNextIp()">Next IP</button>
-      <button id="btnApplyRot" class="nb-btn mint" onclick="applyRotate()">Apply New IP</button>
+      <button class="nb-btn gold" onclick="probeNextIp()">Next IP</button>
+      <button id="btnApplyRot" class="nb-btn crimson" onclick="applyRotate()">Apply New IP</button>
     `;
   } catch (e) {
     toast("Probe request failed.", "err");
@@ -1643,8 +1962,9 @@ async function updateWebSetting(action) {
 async function confirmUpdate() {
   if (!confirm("Update PsiRoute to the latest version from GitHub? All ports & active nodes stay intact.")) return;
   const btn = document.getElementById("btnUpdate");
+  const origHtml = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = `<span class="spinner"></span> Updating...`;
+  btn.innerHTML = `<span class="spinner"></span>`;
   try {
     const r = await apiPost("update", {});
     if (r.ok) {
@@ -1653,12 +1973,12 @@ async function confirmUpdate() {
     } else {
       toast(r.message || "Update failed.", "err");
       btn.disabled = false;
-      btn.textContent = "Update";
+      btn.innerHTML = origHtml;
     }
   } catch (e) {
     toast("Update request failed.", "err");
     btn.disabled = false;
-    btn.textContent = "Update";
+    btn.innerHTML = origHtml;
   }
 }
 
