@@ -24,7 +24,7 @@
 
 **A bold, ultra-lightweight multi-location pure Psiphon SOCKS5 gateway + Sidebar Web Panel — zero accounts, 26 live-verified countries, built for any proxy panel or Linux server.**
 
-*No login required. Official pure Psiphon core. Unlimited traffic (~10–15 Mbps per tunnel). Unique private Web Panel per VPS.*
+*No login required. Official pure Psiphon core (**only ~10 MB RAM per location**). Unlimited traffic (~10–15 Mbps per tunnel). Unique private Web Panel per VPS.*
 
 </div>
 
@@ -52,9 +52,9 @@ Every country runs as a standalone localhost **SOCKS5** listener (`127.0.0.1:<PO
 <tr>
 <td width="50%" valign="top">
 
-**Unlimited free traffic**
+**Unlimited free traffic • ~10 MB RAM per location**
 
-Powered by the official pure **Psiphon tunnel core** launched directly via `exec` (zero shell wrapper overhead) with **unlimited bandwidth** and low-priority scheduling (`Nice=10`) for ultra-low RAM and CPU usage.
+Powered by the official pure **Psiphon tunnel core** launched directly via `exec` (zero shell wrapper overhead) — consuming **only ~10 MB RAM per location** and near-zero CPU (`Nice=10`) with **unlimited bandwidth**.
 
 </td>
 <td width="50%" valign="top">
@@ -110,7 +110,7 @@ Automatically detects **3x-ui / x-ui**, **Marzban**, **PasarGuard**, and **Marzn
 </tr>
 <tr>
 <td valign="top"><b>[8] Web Panel</b></td>
-<td>Modern left-sidebar Web Panel (Dark/Light) with a unique random port &amp; 16-char secret URL per VPS (stealth <code>404</code> on invalid paths).</td>
+<td>Neobrutalist left-sidebar Web Panel (Dark/Soft Light • EN / RU / ZH) with a unique random port &amp; 16-char secret URL per VPS (stealth <code>404</code> on invalid paths).</td>
 </tr>
 <tr>
 <td valign="top"><b>[9] Update PsiRoute</b></td>
