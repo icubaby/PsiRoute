@@ -2,97 +2,124 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PsiRoute — Pure Psiphon Control Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>PsiRoute — Control Panel</title>
 <style>
   :root {
-    --bg: #FAF2F4;
-    --bg-dot: rgba(139, 38, 53, 0.14);
+    --bg: #FDF6F7;
+    --grid-line: rgba(18, 12, 14, 0.055);
     --surface: #FFFFFF;
-    --surface-alt: #F6E6EA;
-    --ink: #120C0E;
-    --muted: #5C464C;
-    --border: #120C0E;
-    --shadow: #120C0E;
-    --crimson: #8B2635;
-    --crimson-hover: #A63446;
-    --crimson-soft: #F3D5DC;
-    --blush: #DF9BA6;
-    --mint: #8CE09A;
-    --mint-ink: #0E2A14;
-    --amber: #FFD166;
-    --amber-ink: #2E2100;
-    --sky: #8ED8E8;
-    --sky-ink: #092730;
-    --danger: #FF6B7A;
-    --danger-ink: #2A050A;
+    --surface-2: #F8ECEE;
+    --ink: #110B0D;
+    --muted: #5F4D52;
+    --border: #110B0D;
+    --shadow: #110B0D;
+    --card-hi: transparent;
+
+    --crimson: #B8253A;
+    --crimson-hover: #CF2E45;
+    --crimson-ink: #FFFFFF;
+    --crimson-soft: #FDE4E8;
+
+    --mint: #4ADE80;
+    --mint-soft: #DCFCE7;
+    --mint-ink: #0B2614;
+
+    --amber: #FACC15;
+    --amber-soft: #FEF9C3;
+    --amber-ink: #291E00;
+
+    --sky: #38BDF8;
+    --sky-soft: #E0F2FE;
+    --sky-ink: #082433;
+
+    --danger: #F87171;
+    --danger-ink: #2B0709;
+
+    --bw: 2px;
     --radius: 10px;
-    --bw: 2.5px;
     --sh: 4px 4px 0px var(--shadow);
-    --sh-lg: 6px 6px 0px var(--shadow);
     --sh-sm: 2px 2px 0px var(--shadow);
-    --font-sans: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --sh-lg: 6px 6px 0px var(--shadow);
+
+    --font-sans: "Space Grotesk", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   [data-theme="dark"] {
-    --bg: #120C0E;
-    --bg-dot: rgba(223, 155, 166, 0.12);
-    --surface: #1C1316;
-    --surface-alt: #261A1E;
-    --ink: #FAF2F4;
-    --muted: #C2A4AC;
-    --border: #DF9BA6;
-    --shadow: #050304;
-    --crimson: #A63446;
-    --crimson-hover: #BF3E52;
-    --crimson-soft: #351820;
-    --blush: #DF9BA6;
-    --mint: #7CD68C;
-    --mint-ink: #0C2311;
-    --amber: #F5C75D;
-    --amber-ink: #241A00;
-    --sky: #7AC9DC;
-    --sky-ink: #082028;
-    --danger: #F26474;
-    --danger-ink: #240409;
+    --bg: #121012;
+    --grid-line: rgba(255, 255, 255, 0.04);
+    --surface: #1D1A1E;
+    --surface-2: #272328;
+    --ink: #F7F2F4;
+    --muted: #AEA2A7;
+    --border: #3B333A;
+    --shadow: #000000;
+    --card-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    --crimson: #C92A41;
+    --crimson-hover: #DF344D;
+    --crimson-ink: #FFFFFF;
+    --crimson-soft: #331920;
+
+    --mint: #34D399;
+    --mint-soft: #142B22;
+    --mint-ink: #072015;
+
+    --amber: #FBBF24;
+    --amber-soft: #2E2511;
+    --amber-ink: #241900;
+
+    --sky: #38BDF8;
+    --sky-soft: #122836;
+    --sky-ink: #07202D;
+
+    --danger: #EF4444;
+    --danger-ink: #FFFFFF;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
 
   body {
     font-family: var(--font-sans);
     background-color: var(--bg);
-    background-image: radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
-    background-size: 20px 20px;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
     color: var(--ink);
     min-height: 100vh;
-    line-height: 1.45;
+    line-height: 1.4;
+    overflow-x: hidden;
   }
 
   .wrap {
-    max-width: 1260px;
+    max-width: 1220px;
     margin: 0 auto;
-    padding: 20px 18px 42px;
+    padding: 18px 16px 40px;
   }
 
   .nb-card {
     background: var(--surface);
     border: var(--bw) solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--sh);
+    box-shadow: var(--sh), var(--card-hi);
   }
 
+  /* Unified tactile Neobrutalist button system */
   .nb-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
+    height: 40px;
+    padding: 0 14px;
     font-family: var(--font-sans);
     font-weight: 800;
     font-size: 13px;
-    letter-spacing: 0.2px;
-    padding: 8px 14px;
+    line-height: 1;
     border: var(--bw) solid var(--border);
     border-radius: 8px;
     box-shadow: 3px 3px 0px var(--shadow);
@@ -100,10 +127,12 @@
     text-decoration: none;
     color: var(--ink);
     background: var(--surface);
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
     white-space: nowrap;
     user-select: none;
   }
+
+  .nb-btn svg { flex-shrink: 0; }
 
   .nb-btn:hover:not(:disabled) {
     transform: translate(1.5px, 1.5px);
@@ -120,185 +149,259 @@
     cursor: not-allowed;
   }
 
-  .nb-btn.crimson { background: var(--crimson); color: #FAF2F4; }
+  .nb-btn.crimson { background: var(--crimson); color: var(--crimson-ink); }
   .nb-btn.crimson:hover:not(:disabled) { background: var(--crimson-hover); }
   .nb-btn.mint { background: var(--mint); color: var(--mint-ink); }
   .nb-btn.amber { background: var(--amber); color: var(--amber-ink); }
   .nb-btn.sky { background: var(--sky); color: var(--sky-ink); }
   .nb-btn.danger { background: var(--danger); color: var(--danger-ink); }
-  .nb-btn.blush { background: var(--crimson-soft); color: var(--ink); }
-  .nb-btn.sm { padding: 5px 10px; font-size: 12px; border-width: 2px; box-shadow: 2px 2px 0px var(--shadow); }
+  .nb-btn.soft { background: var(--surface-2); color: var(--ink); }
+  .nb-btn.sm { height: 36px; padding: 0 11px; font-size: 12.5px; box-shadow: 2px 2px 0px var(--shadow); }
   .nb-btn.sm:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--shadow); }
+  .nb-btn.sm:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--shadow); }
+  .nb-btn.icon-only { width: 40px; padding: 0; }
 
-  .nb-badge {
+  .nb-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
-    font-weight: 900;
+    height: 24px;
+    padding: 0 9px;
     font-size: 11px;
-    letter-spacing: 0.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
-    padding: 3px 9px;
     border: 2px solid var(--border);
     border-radius: 6px;
-    box-shadow: 2px 2px 0px var(--shadow);
-    background: var(--surface-alt);
+    background: var(--surface-2);
     color: var(--ink);
+    white-space: nowrap;
   }
 
-  .nb-badge.online { background: var(--mint); color: var(--mint-ink); }
-  .nb-badge.offline { background: var(--surface-alt); color: var(--muted); box-shadow: none; }
-  .nb-badge.crimson { background: var(--crimson); color: #FAF2F4; }
-  .nb-badge.amber { background: var(--amber); color: var(--amber-ink); }
-  .nb-badge.danger { background: var(--danger); color: var(--danger-ink); }
-  .nb-badge.sky { background: var(--sky); color: var(--sky-ink); }
+  .nb-pill.online { background: var(--mint); color: var(--mint-ink); }
+  .nb-pill.offline { background: var(--surface-2); color: var(--muted); }
+  .nb-pill.crimson { background: var(--crimson); color: var(--crimson-ink); }
+  .nb-pill.amber { background: var(--amber); color: var(--amber-ink); }
+  .nb-pill.sky { background: var(--sky); color: var(--sky-ink); }
+  .nb-pill.danger { background: var(--danger); color: var(--danger-ink); }
 
+  .dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+
+  /* Header Bar */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 14px;
-    padding: 16px 20px;
-    margin-bottom: 18px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
     background: var(--crimson);
-    color: #FAF2F4;
-    border: var(--bw) solid var(--border);
-    border-radius: 14px;
-    box-shadow: var(--sh-lg);
+    color: #FFFFFF;
+    border: var(--bw) solid #110B0D;
+    border-radius: 12px;
+    box-shadow: 6px 6px 0px #000000;
   }
+
+  .brand-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .theme-mobile-slot { display: none; }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    min-width: 0;
   }
 
   .brand-mark {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    background: #FAF2F4;
-    color: #8B2635;
-    border: 3px solid #120C0E;
-    box-shadow: 4px 4px 0px #120C0E;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #B8253A;
+    border: 2.5px solid #110B0D;
+    box-shadow: 3px 3px 0px #110B0D;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 31px;
+    font-size: 27px;
     font-family: "Arial Black", Impact, sans-serif;
     line-height: 1;
     flex-shrink: 0;
   }
 
-  .brand-title {
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: -0.6px;
-    line-height: 1.05;
-    color: #FAF2F4;
+  .brand-text { min-width: 0; }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .brand-title span { color: #F7CFD6; }
+  .brand-title {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1;
+    color: #FFFFFF;
+  }
+
+  .brand-title span { color: #FFD6DC; }
 
   .brand-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
-    opacity: 0.92;
-    margin-top: 2px;
+    letter-spacing: 0.4px;
+    opacity: 0.9;
+    margin-top: 3px;
   }
 
   .top-actions {
     display: flex;
     align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
-    gap: 9px;
   }
 
   .top-actions .nb-btn {
-    border-color: #120C0E;
-    box-shadow: 3px 3px 0px #120C0E;
+    border-color: #110B0D;
+    box-shadow: 3px 3px 0px #110B0D;
   }
 
+  /* KPI Grid */
   .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    margin-bottom: 18px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
   .stat-card {
-    padding: 15px 17px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     position: relative;
     overflow: hidden;
+  }
+
+  .stat-accent {
+    height: 5px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--crimson);
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .stat-accent.sky { background: var(--sky); }
+  .stat-accent.mint { background: var(--mint); }
+  .stat-accent.amber { background: var(--amber); }
+
+  .stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 2px;
+    margin-bottom: 8px;
   }
 
   .stat-label {
     font-size: 11px;
     font-weight: 900;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
     color: var(--muted);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
   }
 
-  .stat-value {
-    font-size: 25px;
-    font-weight: 900;
-    letter-spacing: -0.5px;
+  .stat-val {
     font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
     line-height: 1.15;
+    word-break: break-word;
   }
 
   .stat-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--muted);
     margin-top: 5px;
   }
 
-  .stat-bar {
-    height: 6px;
-    background: var(--crimson);
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    border-bottom: 2px solid var(--border);
+  /* Action Toolbar */
+  .toolbar {
+    padding: 14px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 
-  .stat-bar.mint { background: var(--mint); }
-  .stat-bar.amber { background: var(--amber); }
-  .stat-bar.sky { background: var(--sky); }
-
-  .toolbar {
+  .toolbar-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px 16px;
-    margin-bottom: 18px;
+    gap: 10px;
   }
 
-  .tool-group {
+  .action-bar {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 8px;
+  }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .autobest-group {
+    display: inline-flex;
+    align-items: stretch;
+  }
+
+  .autobest-group .nb-select {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+    height: 40px;
+  }
+
+  .autobest-group .nb-btn {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
   }
 
   .nb-input, .nb-select {
+    height: 40px;
+    padding: 0 12px;
     font-family: var(--font-sans);
     font-weight: 700;
     font-size: 13px;
-    padding: 8px 12px;
     border: var(--bw) solid var(--border);
     border-radius: 8px;
     background: var(--surface);
@@ -308,43 +411,66 @@
   }
 
   .nb-input:focus, .nb-select:focus {
-    background: var(--surface-alt);
+    background: var(--surface-2);
   }
 
-  .nb-input.search { min-width: 220px; }
+  .search-wrap {
+    flex: 1;
+    min-width: 210px;
+    max-width: 340px;
+    position: relative;
+  }
 
-  .filter-pills {
+  .search-wrap input {
+    width: 100%;
+    padding-left: 34px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .filter-seg {
     display: inline-flex;
     border: var(--bw) solid var(--border);
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 2px 2px 0px var(--shadow);
+    height: 40px;
   }
 
-  .filter-pills button {
+  .filter-seg button {
     border: none;
     border-right: 2px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     font-family: var(--font-sans);
     font-weight: 800;
-    font-size: 12px;
-    padding: 7px 12px;
+    font-size: 12.5px;
+    padding: 0 13px;
     cursor: pointer;
+    height: 100%;
+    white-space: nowrap;
   }
 
-  .filter-pills button:last-child { border-right: none; }
-  .filter-pills button.active { background: var(--crimson); color: #FAF2F4; }
+  .filter-seg button:last-child { border-right: none; }
+  .filter-seg button.active { background: var(--crimson); color: #FFFFFF; }
 
+  /* Speedtest Panel */
   .speed-panel {
     padding: 16px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     display: none;
   }
 
   .speed-panel.show { display: block; }
 
-  .panel-head {
+  .speed-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -352,101 +478,211 @@
     margin-bottom: 12px;
   }
 
-  .panel-title {
-    font-size: 15px;
+  .speed-title {
+    font-size: 14px;
     font-weight: 900;
-    letter-spacing: 0.3px;
     text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .speed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 10px;
+  }
+
+  .speed-item {
+    padding: 12px 14px;
+    border: var(--bw) solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    box-shadow: var(--sh-sm);
+  }
+
+  .speed-item-top {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    margin-bottom: 8px;
   }
 
-  .table-wrap {
-    overflow-x: auto;
+  .speed-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 8px 0;
   }
 
-  table.nb-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+  .speed-metric {
+    padding: 6px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    text-align: center;
   }
 
-  table.nb-table th {
-    text-align: left;
-    font-size: 11px;
-    font-weight: 900;
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
-    padding: 12px 13px;
-    background: var(--surface-alt);
-    border-bottom: var(--bw) solid var(--border);
-    color: var(--ink);
-    white-space: nowrap;
+  .speed-metric-lbl { font-size: 10px; font-weight: 900; color: var(--muted); text-transform: uppercase; }
+  .speed-metric-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 900; margin-top: 2px; }
+
+  /* Responsive Country Card Grid */
+  .nodes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
   }
 
-  table.nb-table td {
-    padding: 11px 13px;
-    border-bottom: 2px solid var(--border);
-    vertical-align: middle;
+  .node-card {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    transition: transform 0.1s ease;
   }
 
-  table.nb-table tbody tr:last-child td { border-bottom: none; }
-
-  table.nb-table tbody tr.is-active {
-    background: color-mix(in srgb, var(--mint) 12%, var(--surface));
+  .node-card.is-online {
+    border-color: var(--border);
+    background: var(--surface);
   }
 
-  table.nb-table tbody tr:hover {
-    background: var(--surface-alt);
+  .node-card.is-online::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--mint);
+    border-bottom: 1.5px solid var(--border);
+    border-radius: 8px 8px 0 0;
   }
 
-  .country-cell {
+  .node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .node-id-group {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-width: 175px;
+    min-width: 0;
   }
 
-  .flag-img {
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    flex-shrink: 0;
-  }
-
-  .country-name { font-weight: 800; font-size: 14px; }
-  .country-meta { font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-weight: 700; }
-
-  .endpoint-box {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 12.5px;
-    padding: 4px 8px;
+  .flag-box {
+    width: 38px;
+    height: 28px;
     border: 2px solid var(--border);
     border-radius: 6px;
-    background: var(--surface-alt);
-    cursor: pointer;
-  }
-
-  .endpoint-box:hover { background: var(--crimson-soft); }
-
-  .mono { font-family: var(--font-mono); font-weight: 700; }
-  .geo-text { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
-
-  .row-actions {
+    overflow: hidden;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: nowrap;
+    justify-content: center;
+    box-shadow: 2px 2px 0px var(--shadow);
+    background: var(--surface-2);
   }
 
+  .flag-box svg { width: 100%; height: 100%; display: block; }
+
+  .node-name {
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .node-endpoint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 800;
+    transition: background-color 0.1s ease;
+  }
+
+  .node-endpoint:hover { background: var(--crimson-soft); }
+
+  .copy-tag {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .node-telemetry {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tele-box {
+    padding: 7px 9px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-2);
+    min-width: 0;
+  }
+
+  .tele-box.full { grid-column: 1 / -1; }
+  .tele-lbl { font-size: 10px; font-weight: 900; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }
+  .tele-val { font-family: var(--font-mono); font-size: 12px; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tele-geo { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+
+  /* Perfectly uniform equal-size action buttons */
+  .node-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .node-actions .nb-btn {
+    width: 100%;
+    height: 38px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 36px 20px;
+    text-align: center;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  /* Footer */
   .footer {
-    margin-top: 22px;
-    padding: 14px 18px;
+    margin-top: 20px;
+    padding: 14px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -456,21 +692,29 @@
     font-weight: 800;
   }
 
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .footer-links {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
 
+  /* Modals */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(18, 12, 14, 0.72);
+    background: rgba(12, 8, 10, 0.72);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
     z-index: 1000;
   }
 
@@ -478,100 +722,115 @@
 
   .modal {
     width: 100%;
-    max-width: 660px;
+    max-width: 600px;
+    max-height: 92vh;
+    overflow-y: auto;
     background: var(--surface);
-    border: 3px solid var(--border);
-    border-radius: 14px;
-    box-shadow: 8px 8px 0px var(--shadow);
-    overflow: hidden;
+    border: 2.5px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 7px 7px 0px var(--shadow);
   }
 
   .modal-head {
-    padding: 14px 18px;
+    padding: 14px 16px;
     background: var(--crimson);
-    color: #FAF2F4;
-    border-bottom: 3px solid var(--border);
+    color: #FFFFFF;
+    border-bottom: 2.5px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
 
-  .modal-title { font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }
-  .modal-body { padding: 18px; }
+  .modal-head .nb-btn { border-color: #110B0D; box-shadow: 2px 2px 0px #110B0D; }
+  .modal-title { font-size: 15px; font-weight: 900; }
+  .modal-body { padding: 16px; }
   .modal-foot {
-    padding: 14px 18px;
-    border-top: 2.5px solid var(--border);
-    background: var(--surface-alt);
+    padding: 12px 16px;
+    border-top: 2px solid var(--border);
+    background: var(--surface-2);
     display: flex;
     align-items: center;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
 
   .compare-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: 12px;
     margin-top: 12px;
   }
 
   .compare-card {
     padding: 14px;
-    border: 2.5px solid var(--border);
+    border: 2px solid var(--border);
     border-radius: 10px;
     box-shadow: 3px 3px 0px var(--shadow);
-    background: var(--surface-alt);
+    background: var(--surface-2);
   }
 
-  .compare-card.new-cand {
-    background: color-mix(in srgb, var(--mint) 18%, var(--surface));
+  .compare-card.cand {
+    background: var(--mint-soft);
   }
 
   .compare-ip {
     font-family: var(--font-mono);
-    font-size: 18px;
+    font-size: 16.5px;
     font-weight: 900;
     margin: 8px 0 6px;
     word-break: break-all;
   }
 
-  .compare-meta {
-    font-size: 12.5px;
+  .compare-meta { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+  .field-row { margin-bottom: 14px; }
+  .field-label { display: block; font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 6px; }
+  .input-inline { display: flex; gap: 8px; }
+  .input-inline input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12.5px; }
+
+  .info-note {
+    padding: 11px 12px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
   }
 
+  /* Toasts */
   .toast-stack {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
+    right: 14px;
+    bottom: 14px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
     z-index: 1500;
-    max-width: 360px;
+    max-width: calc(100vw - 28px);
+    width: 340px;
   }
 
   .toast {
     padding: 11px 14px;
-    border: 2.5px solid var(--border);
-    border-radius: 10px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
     box-shadow: 4px 4px 0px var(--shadow);
-    background: var(--surface);
-    color: var(--ink);
     font-weight: 800;
     font-size: 13px;
-    animation: slideIn 0.16s ease;
+    background: var(--surface);
+    color: var(--ink);
+    animation: toastIn 0.15s ease;
   }
 
   .toast.ok { background: var(--mint); color: var(--mint-ink); }
   .toast.err { background: var(--danger); color: var(--danger-ink); }
   .toast.info { background: var(--amber); color: var(--amber-ink); }
 
-  @keyframes slideIn {
-    from { transform: translateY(10px); opacity: 0; }
+  @keyframes toastIn {
+    from { transform: translateY(8px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
   }
 
@@ -583,47 +842,44 @@
     border-right-color: transparent;
     border-radius: 50%;
     animation: spin 0.65s linear infinite;
+    flex-shrink: 0;
   }
 
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .url-copy-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
+  /* Tablet */
+  @media (max-width: 1040px) {
+    .nodes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  .url-copy-box input {
-    flex: 1;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-  }
-
-  .field-row {
-    margin-bottom: 14px;
-  }
-
-  .field-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 6px;
-    color: var(--muted);
-  }
-
-  @media (max-width: 960px) {
-    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  /* Mobile */
+  @media (max-width: 640px) {
+    .wrap { padding: 12px 12px 32px; }
+    .topbar { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; }
+    .theme-mobile-slot { display: inline-flex; }
+    .theme-desktop-btn { display: none; }
+    .top-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .top-actions .nb-btn { width: 100%; height: 38px; padding: 0 10px; font-size: 12.5px; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat-card { padding: 12px; }
+    .stat-val { font-size: 18px; }
+    .toolbar { padding: 12px; }
+    .toolbar-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    .action-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .autobest-group { grid-column: 1 / -1; display: grid; grid-template-columns: 112px 1fr; }
+    .action-bar > .nb-btn { width: 100%; }
+    .filter-bar { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; }
+    .filter-seg { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .filter-seg button { padding: 0 6px; font-size: 12px; }
+    .search-wrap { min-width: 0; max-width: none; width: 100%; }
+    .nodes-grid { grid-template-columns: 1fr; gap: 12px; }
     .compare-grid { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 560px) {
-    .stats-grid { grid-template-columns: 1fr; }
-    .topbar { padding: 14px; }
-    .brand-title { font-size: 22px; }
-    .nb-input.search { width: 100%; }
+    .modal-foot { flex-direction: column-reverse; align-items: stretch; }
+    .modal-foot .nb-btn { width: 100%; }
+    .footer { flex-direction: column; align-items: flex-start; }
+    .footer-links { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .footer-links .nb-btn { width: 100%; }
   }
 </style>
 </head>
@@ -631,121 +887,143 @@
 <div class="wrap">
 
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark">P</div>
-      <div>
-        <div class="brand-title">Psi<span>Route</span></div>
-        <div class="brand-sub">Pure Psiphon Multi-Location SOCKS5 Panel</div>
+    <div class="brand-head">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div class="brand-text">
+          <div class="brand-row">
+            <div class="brand-title">Psi<span>Route</span></div>
+            <span id="verPill" class="nb-pill amber">v1.1.0</span>
+          </div>
+          <div class="brand-sub">Pure Psiphon Multi-Location SOCKS5</div>
+        </div>
       </div>
+      <button id="btnThemeMobile" class="nb-btn icon-only theme-mobile-slot" onclick="toggleTheme()" title="Toggle Light / Dark" style="border-color:#110B0D;box-shadow:3px 3px 0 #110B0D;"></button>
     </div>
+
     <div class="top-actions">
-      <a id="ghLink" class="nb-btn" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
+      <a class="nb-btn" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-        GitHub <span id="verPill" class="nb-badge amber" style="margin-left:2px;box-shadow:none;padding:1px 6px;">v1.1.0</span>
+        GitHub
       </a>
-      <a id="tgLink" class="nb-btn sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">
+      <a class="nb-btn sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
         @xdicubaby
       </a>
-      <button id="btnUpdate" class="nb-btn amber" onclick="confirmUpdate()">Update</button>
-      <button class="nb-btn" onclick="openWebSettings()">Panel Link</button>
-      <button id="btnTheme" class="nb-btn" onclick="toggleTheme()">Dark</button>
+      <button id="btnUpdate" class="nb-btn amber" onclick="confirmUpdate()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Update
+      </button>
+      <button class="nb-btn" onclick="openWebSettings()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Panel Link
+      </button>
+      <button id="btnTheme" class="nb-btn theme-desktop-btn" onclick="toggleTheme()" title="Toggle Light / Dark">Dark</button>
     </div>
   </header>
 
   <section class="stats-grid">
     <div class="nb-card stat-card">
-      <div class="stat-bar"></div>
-      <div class="stat-label">Active Nodes <span id="statNodePill" class="nb-badge online">LIVE</span></div>
-      <div class="stat-value" id="statNodes">0 / 26</div>
-      <div class="stat-sub">Isolated 127.0.0.1 SOCKS5 ports</div>
+      <div class="stat-accent"></div>
+      <div class="stat-head">
+        <span class="stat-label">Active Nodes</span>
+        <span id="statNodePill" class="nb-pill offline">IDLE</span>
+      </div>
+      <div class="stat-val" id="statNodes">0 / 26</div>
+      <div class="stat-sub">Loopback 127.0.0.1 SOCKS5</div>
     </div>
+
     <div class="nb-card stat-card">
-      <div class="stat-bar sky"></div>
-      <div class="stat-label">Total Usage</div>
-      <div class="stat-value" id="statUsage">0.0% / 0.0M</div>
-      <div class="stat-sub">Pure psiphon-tunnel-core footprint</div>
+      <div class="stat-accent sky"></div>
+      <div class="stat-head">
+        <span class="stat-label">CPU &amp; RAM</span>
+      </div>
+      <div class="stat-val" id="statUsage">0.0% / 0.0M</div>
+      <div class="stat-sub">Pure psiphon-tunnel-core</div>
     </div>
+
     <div class="nb-card stat-card">
-      <div class="stat-bar mint"></div>
-      <div class="stat-label">Watchdog Auto-Heal</div>
-      <div class="stat-value" id="statWatchdog">ON</div>
-      <div class="stat-sub">Checks &amp; heals dropped tunnels every 90s</div>
+      <div class="stat-accent mint"></div>
+      <div class="stat-head">
+        <span class="stat-label">Watchdog</span>
+        <span id="wdPill" class="nb-pill online">ON</span>
+      </div>
+      <div class="stat-val" id="statWatchdog">Auto-Heal</div>
+      <div class="stat-sub">Checks tunnels every 90s</div>
     </div>
+
     <div class="nb-card stat-card">
-      <div class="stat-bar amber"></div>
-      <div class="stat-label">Panel Auto-Sync</div>
-      <div class="stat-value" id="statPanels" style="font-size:19px;">Standalone</div>
-      <div class="stat-sub">Outbound tag: <code>PsiRoute-&lt;CODE&gt;</code></div>
+      <div class="stat-accent amber"></div>
+      <div class="stat-head">
+        <span class="stat-label">Panel Sync</span>
+      </div>
+      <div class="stat-val" id="statPanels" style="font-size:18px;">Standalone</div>
+      <div class="stat-sub">Tag: <code>PsiRoute-&lt;CODE&gt;</code></div>
     </div>
   </section>
 
   <section class="nb-card toolbar">
-    <div class="tool-group">
-      <select id="autoBestCount" class="nb-select" title="How many top countries">
-        <option value="1">1 Country</option>
-        <option value="2" selected>2 Countries</option>
-        <option value="3">3 Countries</option>
-        <option value="4">4 Countries</option>
-        <option value="5">5 Countries</option>
-      </select>
-      <button id="btnAutoBest" class="nb-btn crimson" onclick="runAutoBest()">Auto-Best Connect</button>
-      <button id="btnSpeedAll" class="nb-btn sky" onclick="runSpeedTest(null)">Speed &amp; Ping Test</button>
-      <button id="btnStopAll" class="nb-btn danger" onclick="stopAllNodes()">Stop All</button>
-    </div>
-    <div class="tool-group">
-      <div class="filter-pills">
-        <button class="active" data-filter="all" onclick="setFilter('all', this)">All</button>
-        <button data-filter="active" onclick="setFilter('active', this)">Active</button>
-        <button data-filter="stopped" onclick="setFilter('stopped', this)">Stopped</button>
+    <div class="toolbar-row">
+      <div class="action-bar">
+        <div class="autobest-group">
+          <select id="autoBestCount" class="nb-select" aria-label="Auto-Best Count">
+            <option value="1">1 Node</option>
+            <option value="2" selected>2 Nodes</option>
+            <option value="3">3 Nodes</option>
+            <option value="4">4 Nodes</option>
+            <option value="5">5 Nodes</option>
+          </select>
+          <button id="btnAutoBest" class="nb-btn crimson" onclick="runAutoBest()">Auto-Best Connect</button>
+        </div>
+        <button id="btnSpeedAll" class="nb-btn sky" onclick="runSpeedTest(null)">Speed Test</button>
+        <button id="btnStopAll" class="nb-btn danger" onclick="stopAllNodes()">Stop All</button>
       </div>
-      <input id="searchBox" class="nb-input search" type="text" placeholder="Search country, code, port, IP..." oninput="renderTable()" />
-      <button id="btnRefresh" class="nb-btn" onclick="loadStatus(true)">Refresh</button>
+
+      <div class="filter-bar">
+        <div class="filter-seg">
+          <button id="fltAll" class="active" onclick="setFilter('all', this)">All (26)</button>
+          <button id="fltOn" onclick="setFilter('active', this)">Online (0)</button>
+          <button id="fltOff" onclick="setFilter('stopped', this)">Offline (26)</button>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchBox" class="nb-input" type="text" placeholder="Search country, port, IP..." oninput="renderCards()" />
+        </div>
+        <button id="btnRefresh" class="nb-btn soft" onclick="loadStatus(true)">Refresh</button>
+      </div>
     </div>
   </section>
 
   <section id="speedPanel" class="nb-card speed-panel">
-    <div class="panel-head">
-      <div class="panel-title">Speed, Ping &amp; Packet Loss Results</div>
-      <button class="nb-btn sm" onclick="closeSpeedPanel()">Close</button>
+    <div class="speed-head">
+      <div class="speed-title">Speed, Ping &amp; Packet Loss Results</div>
+      <button class="nb-btn sm soft" onclick="closeSpeedPanel()">Close</button>
     </div>
-    <div id="speedContent" class="table-wrap"></div>
+    <div id="speedContent"></div>
   </section>
 
-  <section class="nb-card">
-    <div class="table-wrap">
-      <table class="nb-table">
-        <thead>
-          <tr>
-            <th>Country</th>
-            <th>Status</th>
-            <th>SOCKS5 Endpoint</th>
-            <th>Exit IP / Datacenter</th>
-            <th>CPU / RAM</th>
-            <th>Uptime</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="locBody">
-          <tr><td colspan="7" style="text-align:center;padding:30px;font-weight:800;">Loading PsiRoute nodes...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <main id="nodesGrid" class="nodes-grid">
+    <div class="nb-card empty-state">Loading PsiRoute locations...</div>
+  </main>
 
   <footer class="nb-card footer">
-    <div><strong>PsiRoute</strong> <span id="footVer" class="nb-badge crimson" style="margin-left:6px;box-shadow:none;">v1.1.0</span> &nbsp;&bull;&nbsp; Pure Psiphon SOCKS5 Gateway &nbsp;&bull;&nbsp; &copy; 2026 icubaby</div>
+    <div class="footer-brand">
+      <strong>PsiRoute</strong>
+      <span id="footVer" class="nb-pill crimson">v1.1.0</span>
+      <span style="color:var(--muted);">&copy; 2026 icubaby</span>
+    </div>
     <div class="footer-links">
-      <a class="nb-btn sm" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">GitHub Repository</a>
-      <a class="nb-btn sm sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">Telegram: t.me/xdicubaby</a>
+      <a class="nb-btn sm soft" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">GitHub Repo</a>
+      <a class="nb-btn sm sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">t.me/xdicubaby</a>
     </div>
   </footer>
 </div>
 
+<!-- Rotate IP Modal -->
 <div id="rotateModal" class="modal-backdrop">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title" id="rotTitle">Change IP (Zero-Downtime Preview)</div>
+      <div class="modal-title" id="rotTitle">Change IP (Zero-Downtime)</div>
       <button class="nb-btn sm" onclick="cancelRotate()">Close</button>
     </div>
     <div class="modal-body" id="rotBody"></div>
@@ -753,56 +1031,58 @@
   </div>
 </div>
 
+<!-- Edit Port Modal -->
 <div id="portModal" class="modal-backdrop">
-  <div class="modal" style="max-width:460px;">
+  <div class="modal" style="max-width:450px;">
     <div class="modal-head">
       <div class="modal-title" id="portTitle">Change Local SOCKS5 Port</div>
       <button class="nb-btn sm" onclick="closeModal('portModal')">Close</button>
     </div>
     <div class="modal-body">
       <div class="field-row">
-        <label class="field-label">New Local Port (40000 - 59000)</label>
+        <label class="field-label" for="portInput">New Local Port (40000 - 59000)</label>
         <input id="portInput" class="nb-input" type="number" min="40000" max="59000" style="width:100%;" />
       </div>
-      <div style="font-size:12px;font-weight:700;color:var(--muted);">
-        Automatically checks port conflicts with system, PsiRoute &amp; HideRoute, restarts active node, and updates VPN panel outbounds.
+      <div class="info-note">
+        Checks conflicts against server, PsiRoute &amp; HideRoute ports, restarts active node, and updates synced VPN panels automatically.
       </div>
     </div>
     <div class="modal-foot">
-      <button class="nb-btn" onclick="closeModal('portModal')">Cancel</button>
+      <button class="nb-btn soft" onclick="closeModal('portModal')">Cancel</button>
       <button id="btnSavePort" class="nb-btn mint" onclick="savePort()">Save Port</button>
     </div>
   </div>
 </div>
 
+<!-- Web Panel Settings Modal -->
 <div id="webModal" class="modal-backdrop">
-  <div class="modal" style="max-width:540px;">
+  <div class="modal" style="max-width:520px;">
     <div class="modal-head">
-      <div class="modal-title">Private Web Panel Link &amp; Port</div>
+      <div class="modal-title">Private Web Panel Link</div>
       <button class="nb-btn sm" onclick="closeModal('webModal')">Close</button>
     </div>
     <div class="modal-body">
       <div class="field-row">
-        <label class="field-label">Your Unique Private Panel URL (No Password Required)</label>
-        <div class="url-copy-box">
+        <label class="field-label" for="webUrlInput">Unique Secret URL (No Password Needed)</label>
+        <div class="input-inline">
           <input id="webUrlInput" class="nb-input" type="text" readonly />
-          <button class="nb-btn sm blush" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">Copy</button>
+          <button class="nb-btn soft" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">Copy</button>
         </div>
       </div>
-      <div class="field-row" style="margin-top:16px;">
-        <label class="field-label">Change Web Panel Port (1024 - 65000, blank = random)</label>
-        <div class="url-copy-box">
-          <input id="webPortInput" class="nb-input" type="number" min="1024" max="65000" placeholder="Random free port (20000-39999)" />
-          <button id="btnWebPort" class="nb-btn sm sky" onclick="updateWebSetting('port')">Change Port</button>
+      <div class="field-row">
+        <label class="field-label" for="webPortInput">Change Panel Port (1024 - 65000, blank = random)</label>
+        <div class="input-inline">
+          <input id="webPortInput" class="nb-input" type="number" min="1024" max="65000" placeholder="Leave blank for random" />
+          <button id="btnWebPort" class="nb-btn sky" onclick="updateWebSetting('port')">Change Port</button>
         </div>
       </div>
-      <div style="margin-top:14px;padding:12px;border:2px solid var(--border);border-radius:8px;background:var(--surface-alt);font-size:12px;font-weight:700;">
-        Every VPS generates its own random port &amp; 16-character secret URL path. Any visitor without your secret path receives a stealth <code>404 Not Found</code>.
+      <div class="info-note">
+        Every VPS generates a unique random port &amp; 16-char secret URL path. Requests without this secret path receive a stealth <code>404 Not Found</code>.
       </div>
     </div>
     <div class="modal-foot">
-      <button id="btnRegenUrl" class="nb-btn amber" onclick="updateWebSetting('regenerate')">Regenerate Secret Path</button>
-      <button class="nb-btn" onclick="closeModal('webModal')">Done</button>
+      <button id="btnRegenUrl" class="nb-btn amber" onclick="updateWebSetting('regenerate')">Regenerate Secret Link</button>
+      <button class="nb-btn soft" onclick="closeModal('webModal')">Done</button>
     </div>
   </div>
 </div>
@@ -819,20 +1099,37 @@ let BUSY_IDS = new Set();
 let EDIT_PORT_ID = null;
 let ROTATE_CTX = { id: null, seen: [], token: null, busy: false };
 
-const FLAG_HEX = {
-  DE:"1f1e9-1f1ea", NL:"1f1f3-1f1f1", US:"1f1fa-1f1f8", GB:"1f1ec-1f1e7",
-  FR:"1f1eb-1f1f7", CA:"1f1e8-1f1e6", CH:"1f1e8-1f1ed", SE:"1f1f8-1f1ea",
-  FI:"1f1eb-1f1ee", NO:"1f1f3-1f1f4", DK:"1f1e9-1f1f0", AT:"1f1e6-1f1f9",
-  BE:"1f1e7-1f1ea", IT:"1f1ee-1f1f9", ES:"1f1ea-1f1f8", PL:"1f1f5-1f1f1",
-  CZ:"1f1e8-1f1ff", RO:"1f1f7-1f1f4", RS:"1f1f7-1f1f8", IE:"1f1ee-1f1ea",
-  LT:"1f1f1-1f1f9", JP:"1f1ef-1f1f5", SG:"1f1f8-1f1ec", IN:"1f1ee-1f1f3",
-  AU:"1f1e6-1f1fa", ID:"1f1ee-1f1e9"
+const INLINE_FLAGS = {
+  DE: '<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#111"/><rect y="8" width="36" height="8" fill="#DD0000"/><rect y="16" width="36" height="8" fill="#FFCE00"/></svg>',
+  NL: '<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#AE1C28"/><rect y="8" width="36" height="8" fill="#FFF"/><rect y="16" width="36" height="8" fill="#21468B"/></svg>',
+  US: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#FFF"/><g fill="#B22234"><rect width="36" height="2"/><rect y="4" width="36" height="2"/><rect y="8" width="36" height="2"/><rect y="12" width="36" height="2"/><rect y="16" width="36" height="2"/><rect y="20" width="36" height="4"/></g><rect width="16" height="13" fill="#3C3B6E"/><g fill="#FFF"><circle cx="3" cy="3" r="0.9"/><circle cx="7" cy="3" r="0.9"/><circle cx="11" cy="3" r="0.9"/><circle cx="5" cy="6.5" r="0.9"/><circle cx="9" cy="6.5" r="0.9"/><circle cx="13" cy="6.5" r="0.9"/><circle cx="3" cy="10" r="0.9"/><circle cx="7" cy="10" r="0.9"/><circle cx="11" cy="10" r="0.9"/></g></svg>',
+  GB: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#012169"/><path d="M0 0L36 24M36 0L0 24" stroke="#FFF" stroke-width="4.5"/><path d="M0 0L36 24M36 0L0 24" stroke="#C8102E" stroke-width="2"/><path d="M18 0V24M0 12H36" stroke="#FFF" stroke-width="6.5"/><path d="M18 0V24M0 12H36" stroke="#C8102E" stroke-width="3.6"/></svg>',
+  FR: '<svg viewBox="0 0 36 24"><rect width="12" height="24" fill="#002395"/><rect x="12" width="12" height="24" fill="#FFF"/><rect x="24" width="12" height="24" fill="#ED2939"/></svg>',
+  CA: '<svg viewBox="0 0 36 24"><rect width="9" height="24" fill="#D80621"/><rect x="9" width="18" height="24" fill="#FFF"/><rect x="27" width="9" height="24" fill="#D80621"/><path d="M18 5l1.6 4.2 3.2-1.2-1.4 3.4 2.4 1.3-3.8 1.5.5 2.1h-1.8v2.7h-1.4v-2.7h-1.8l.5-2.1-3.8-1.5 2.4-1.3-1.4-3.4 3.2 1.2z" fill="#D80621"/></svg>',
+  CH: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#D52B1E"/><rect x="15" y="4.5" width="6" height="15" fill="#FFF"/><rect x="10.5" y="9" width="15" height="6" fill="#FFF"/></svg>',
+  SE: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#006AA7"/><rect x="11" width="4.5" height="24" fill="#FECC00"/><rect y="9.8" width="36" height="4.5" fill="#FECC00"/></svg>',
+  FI: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#FFF"/><rect x="10.5" width="5" height="24" fill="#003580"/><rect y="9.5" width="36" height="5" fill="#003580"/></svg>',
+  NO: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#BA0C2F"/><rect x="10" width="6" height="24" fill="#FFF"/><rect y="9" width="36" height="6" fill="#FFF"/><rect x="11.5" width="3" height="24" fill="#00205B"/><rect y="10.5" width="36" height="3" fill="#00205B"/></svg>',
+  DK: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#C60C30"/><rect x="11" width="4" height="24" fill="#FFF"/><rect y="10" width="36" height="4" fill="#FFF"/></svg>',
+  AT: '<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#ED2939"/><rect y="8" width="36" height="8" fill="#FFF"/><rect y="16" width="36" height="8" fill="#ED2939"/></svg>',
+  BE: '<svg viewBox="0 0 36 24"><rect width="12" height="24" fill="#111"/><rect x="12" width="12" height="24" fill="#FAE042"/><rect x="24" width="12" height="24" fill="#ED2939"/></svg>',
+  IT: '<svg viewBox="0 0 36 24"><rect width="12" height="24" fill="#009246"/><rect x="12" width="12" height="24" fill="#FFF"/><rect x="24" width="12" height="24" fill="#CE2B37"/></svg>',
+  ES: '<svg viewBox="0 0 36 24"><rect width="36" height="6" fill="#AA151B"/><rect y="6" width="36" height="12" fill="#F1BF00"/><rect y="18" width="36" height="6" fill="#AA151B"/><rect x="8" y="9" width="4" height="6" rx="1" fill="#AA151B"/></svg>',
+  PL: '<svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#FFF"/><rect y="12" width="36" height="12" fill="#DC143C"/></svg>',
+  CZ: '<svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#FFF"/><rect y="12" width="36" height="12" fill="#D7141A"/><polygon points="0,0 18,12 0,24" fill="#11457E"/></svg>',
+  RO: '<svg viewBox="0 0 36 24"><rect width="12" height="24" fill="#002B7F"/><rect x="12" width="12" height="24" fill="#FCD116"/><rect x="24" width="12" height="24" fill="#CE1126"/></svg>',
+  RS: '<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#C6363C"/><rect y="8" width="36" height="8" fill="#0C4076"/><rect y="16" width="36" height="8" fill="#FFF"/><rect x="9" y="7" width="4.5" height="7" rx="1.5" fill="#F1C40F"/></svg>',
+  IE: '<svg viewBox="0 0 36 24"><rect width="12" height="24" fill="#169B62"/><rect x="12" width="12" height="24" fill="#FFF"/><rect x="24" width="12" height="24" fill="#FF883E"/></svg>',
+  LT: '<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#FDB913"/><rect y="8" width="36" height="8" fill="#006A44"/><rect y="16" width="36" height="8" fill="#C1272D"/></svg>',
+  JP: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#FFF"/><circle cx="18" cy="12" r="6.5" fill="#BC002D"/></svg>',
+  SG: '<svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#EF3340"/><rect y="12" width="36" height="12" fill="#FFF"/><circle cx="9" cy="6" r="3.6" fill="#FFF"/><circle cx="10.4" cy="6" r="3" fill="#EF3340"/><g fill="#FFF"><circle cx="13.5" cy="4.2" r="0.7"/><circle cx="15.2" cy="5.5" r="0.7"/><circle cx="14.5" cy="7.5" r="0.7"/><circle cx="12.5" cy="7.5" r="0.7"/><circle cx="11.8" cy="5.5" r="0.7"/></g></svg>',
+  IN: '<svg viewBox="0 0 36 24"><rect width="36" height="8" fill="#FF9933"/><rect y="8" width="36" height="8" fill="#FFF"/><rect y="16" width="36" height="8" fill="#138808"/><circle cx="18" cy="12" r="2.7" fill="none" stroke="#000080" stroke-width="1.1"/></svg>',
+  AU: '<svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#012169"/><rect width="16" height="11" fill="#012169"/><path d="M0 0L16 11M16 0L0 11" stroke="#FFF" stroke-width="2"/><path d="M8 0V11M0 5.5H16" stroke="#FFF" stroke-width="3"/><path d="M8 0V11M0 5.5H16" stroke="#C8102E" stroke-width="1.6"/><g fill="#FFF"><circle cx="8" cy="17.5" r="1.8"/><circle cx="26" cy="6" r="1.2"/><circle cx="30" cy="10" r="1.1"/><circle cx="25" cy="12" r="1.2"/><circle cx="28" cy="17.5" r="1.3"/></g></svg>',
+  ID: '<svg viewBox="0 0 36 24"><rect width="36" height="12" fill="#CE1126"/><rect y="12" width="36" height="12" fill="#FFF"/></svg>'
 };
 
-function flagImg(code) {
-  const hex = FLAG_HEX[code];
-  if (!hex) return `<span class="nb-badge">${esc(code)}</span>`;
-  return `<img class="flag-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${hex}.svg" alt="${esc(code)}" onerror="this.style.display='none'" />`;
+function flagSvg(code) {
+  return INLINE_FLAGS[code] || `<span style="font-size:11px;font-weight:900;">${esc(code)}</span>`;
 }
 
 function esc(s) {
@@ -845,7 +1142,7 @@ function toast(msg, type = "ok") {
   el.className = `toast ${type}`;
   el.textContent = msg;
   stack.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
+  setTimeout(() => el.remove(), 4000);
 }
 
 function copyText(text, label = "Copied!") {
@@ -869,7 +1166,16 @@ function fallbackCopy(text, label) {
 function initTheme() {
   const saved = localStorage.getItem("pr_theme") || "light";
   document.documentElement.setAttribute("data-theme", saved);
-  document.getElementById("btnTheme").textContent = saved === "dark" ? "Light" : "Dark";
+  updateThemeButton(saved);
+}
+
+function updateThemeButton(mode) {
+  const sunSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  const moonSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const btn = document.getElementById("btnTheme");
+  if (btn) btn.innerHTML = mode === "dark" ? `${sunSvg} Light` : `${moonSvg} Dark`;
+  const mBtn = document.getElementById("btnThemeMobile");
+  if (mBtn) mBtn.innerHTML = mode === "dark" ? sunSvg : moonSvg;
 }
 
 function toggleTheme() {
@@ -877,7 +1183,7 @@ function toggleTheme() {
   const next = cur === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
   localStorage.setItem("pr_theme", next);
-  document.getElementById("btnTheme").textContent = next === "dark" ? "Light" : "Dark";
+  updateThemeButton(next);
 }
 
 async function apiGet(path) {
@@ -899,24 +1205,23 @@ async function apiPost(path, body = {}) {
 
 function setFilter(f, btn) {
   CURRENT_FILTER = f;
-  document.querySelectorAll(".filter-pills button").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".filter-seg button").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  renderTable();
+  renderCards();
 }
 
 async function loadStatus(force = false) {
+  const btn = document.getElementById("btnRefresh");
   try {
-    const btn = document.getElementById("btnRefresh");
     if (force && btn) btn.disabled = true;
     const data = await apiGet(`status${force ? "?refresh=1" : ""}`);
     STATE = data;
     renderHeader();
-    renderTable();
+    renderCards();
     if (force) toast("Dashboard refreshed.", "info");
   } catch (err) {
-    toast("Failed to connect to PsiRoute backend.", "err");
+    toast("Failed to reach PsiRoute backend.", "err");
   } finally {
-    const btn = document.getElementById("btnRefresh");
     if (btn) btn.disabled = false;
   }
 }
@@ -928,16 +1233,25 @@ function renderHeader() {
   document.getElementById("footVer").textContent = ver;
   document.getElementById("statNodes").textContent = `${STATE.active_count} / ${STATE.total_count}`;
   document.getElementById("statUsage").textContent = `${STATE.total_cpu.toFixed(1)}% / ${STATE.total_ram_mb.toFixed(1)}M`;
-  const wdEl = document.getElementById("statWatchdog");
-  wdEl.textContent = STATE.watchdog_active ? "ALWAYS ON" : "OFF";
-  wdEl.style.color = STATE.watchdog_active ? "var(--crimson)" : "var(--danger)";
-  document.getElementById("statPanels").textContent = STATE.panels && STATE.panels.length ? STATE.panels.join(" + ") : "Standalone";
+
   const pill = document.getElementById("statNodePill");
-  pill.textContent = STATE.active_count > 0 ? "RUNNING" : "IDLE";
-  pill.className = `nb-badge ${STATE.active_count > 0 ? "online" : "offline"}`;
+  pill.innerHTML = STATE.active_count > 0 ? '<span class="dot-live"></span> LIVE' : "IDLE";
+  pill.className = `nb-pill ${STATE.active_count > 0 ? "online" : "offline"}`;
+
+  const wdPill = document.getElementById("wdPill");
+  wdPill.textContent = STATE.watchdog_active ? "ON" : "OFF";
+  wdPill.className = `nb-pill ${STATE.watchdog_active ? "online" : "danger"}`;
+
+  document.getElementById("statPanels").textContent =
+    STATE.panels && STATE.panels.length ? STATE.panels.join(" + ") : "Standalone";
+
+  const offCnt = STATE.total_count - STATE.active_count;
+  document.getElementById("fltAll").textContent = `All (${STATE.total_count})`;
+  document.getElementById("fltOn").textContent = `Online (${STATE.active_count})`;
+  document.getElementById("fltOff").textContent = `Offline (${offCnt})`;
 }
 
-function renderTable() {
+function renderCards() {
   if (!STATE) return;
   const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
   let list = [...STATE.locations];
@@ -957,71 +1271,88 @@ function renderTable() {
 
   list.sort((a, b) => (b.active - a.active) || (a.id - b.id));
 
-  const tbody = document.getElementById("locBody");
+  const grid = document.getElementById("nodesGrid");
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;font-weight:800;color:var(--muted);">No matching countries found.</td></tr>`;
+    grid.innerHTML = `<div class="nb-card empty-state">No matching locations found.</div>`;
     return;
   }
 
-  tbody.innerHTML = list.map(loc => {
+  grid.innerHTML = list.map(loc => {
     const busy = BUSY_IDS.has(loc.id);
     const endpoint = `127.0.0.1:${loc.port}`;
-    const ipHtml = loc.active
-      ? `<div class="mono">${esc(loc.exit_ip || "connecting...")}</div><div class="geo-text">${esc(loc.geo || "-")}</div>`
-      : `<span style="color:var(--muted);font-weight:700;">—</span>`;
-    const usageHtml = loc.active
-      ? `<span class="mono">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</span>`
-      : `<span style="color:var(--muted);">—</span>`;
-    const uptimeHtml = loc.active
-      ? `<span class="mono">${esc(loc.uptime)}</span>`
-      : `<span style="color:var(--muted);">—</span>`;
+    const safeLabel = esc(`${loc.name} (${loc.code})`).replace(/'/g, "&#39;");
+
+    const telemetry = loc.active ? `
+      <div class="node-telemetry">
+        <div class="tele-box full">
+          <div class="tele-lbl">Exit IP / Datacenter</div>
+          <div class="tele-val">${esc(loc.exit_ip || "connecting...")}</div>
+          <div class="tele-geo">${esc(loc.geo || "-")}</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-lbl">CPU / RAM</div>
+          <div class="tele-val">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-lbl">Uptime</div>
+          <div class="tele-val">${esc(loc.uptime)}</div>
+        </div>
+      </div>
+    ` : "";
+
+    const actions = loc.active ? `
+      <div class="node-actions">
+        <button class="nb-btn danger" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, false)">
+          ${busy ? '<span class="spinner"></span>' : "Stop"}
+        </button>
+        <button class="nb-btn amber" ${busy ? "disabled" : ""} onclick="openRotateModal(${loc.id})">Rotate IP</button>
+        <button class="nb-btn sky" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">Speed Test</button>
+        <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">Change Port</button>
+      </div>
+    ` : `
+      <div class="node-actions">
+        <button class="nb-btn mint" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">
+          ${busy ? '<span class="spinner"></span>' : "Start Node"}
+        </button>
+        <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">Change Port</button>
+      </div>
+    `;
 
     return `
-      <tr class="${loc.active ? "is-active" : ""}">
-        <td>
-          <div class="country-cell">
-            ${flagImg(loc.code)}
-            <div>
-              <div class="country-name">${esc(loc.name)}</div>
-              <div class="country-meta">#${loc.id} &bull; ${esc(loc.code)}</div>
+      <article class="nb-card node-card ${loc.active ? "is-online" : ""}">
+        <div class="node-top">
+          <div class="node-id-group">
+            <div class="flag-box">${flagSvg(loc.code)}</div>
+            <div style="min-width:0;">
+              <div class="node-name">${esc(loc.name)}</div>
+              <div class="node-sub">#${loc.id} &bull; ${esc(loc.code)}</div>
             </div>
           </div>
-        </td>
-        <td>
-          <span class="nb-badge ${loc.active ? "online" : "offline"}">${loc.active ? "ONLINE" : "OFFLINE"}</span>
-        </td>
-        <td>
-          <span class="endpoint-box" title="Click to copy SOCKS5 address" onclick="copyText('${endpoint}', 'Copied ${endpoint}')">
-            ${endpoint}
+          <span class="nb-pill ${loc.active ? "online" : "offline"}">
+            ${loc.active ? '<span class="dot-live"></span> ONLINE' : "OFFLINE"}
           </span>
-        </td>
-        <td>${ipHtml}</td>
-        <td>${usageHtml}</td>
-        <td>${uptimeHtml}</td>
-        <td>
-          <div class="row-actions">
-            ${loc.active
-              ? `<button class="nb-btn sm danger" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, false)">${busy ? '<span class="spinner"></span>' : "Stop"}</button>
-                 <button class="nb-btn sm amber" ${busy ? "disabled" : ""} onclick="openRotateModal(${loc.id})">Rotate IP</button>
-                 <button class="nb-btn sm sky" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">Test</button>`
-              : `<button class="nb-btn sm mint" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">${busy ? '<span class="spinner"></span>' : "Start"}</button>`
-            }
-            <button class="nb-btn sm blush" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${esc(loc.name)} (${esc(loc.code)})')">Port</button>
-          </div>
-        </td>
-      </tr>
+        </div>
+
+        <div class="node-endpoint" title="Click to copy SOCKS5 endpoint" onclick="copyText('${endpoint}', 'Copied ${endpoint}')">
+          <span>${endpoint}</span>
+          <span class="copy-tag">Copy</span>
+        </div>
+
+        ${telemetry}
+        ${actions}
+      </article>
     `;
   }).join("");
 }
 
 async function toggleNode(id, start) {
   BUSY_IDS.add(id);
-  renderTable();
+  renderCards();
   try {
     if (start) {
       toast(`Connecting node #${id}...`, "info");
       const r = await apiPost("node/start", { ids: [id] });
-      if (r.ok) toast(`Location #${id} started & synced.`, "ok");
+      if (r.ok) toast(`Location #${id} connected & synced!`, "ok");
       else toast(r.error || "Failed to start node.", "err");
     } else {
       const r = await apiPost("node/stop", { ids: [id] });
@@ -1081,49 +1412,51 @@ async function runSpeedTest(targetId) {
   const panel = document.getElementById("speedPanel");
   const content = document.getElementById("speedContent");
   panel.classList.add("show");
-  content.innerHTML = `<div style="padding:18px;font-weight:800;display:flex;align-items:center;gap:10px;"><span class="spinner"></span> Measuring real SOCKS5 Ping, Packet Loss &amp; Cloudflare Download Speed...</div>`;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  content.innerHTML = `<div style="padding:14px 4px;font-weight:800;display:flex;align-items:center;gap:10px;"><span class="spinner"></span> Measuring real SOCKS5 Ping, Packet Loss &amp; Download Speed...</div>`;
   const btn = document.getElementById("btnSpeedAll");
   btn.disabled = true;
   try {
     const r = await apiPost("speedtest", targetId ? { id: targetId } : {});
     const rows = r.results || [];
     if (!rows.length) {
-      content.innerHTML = `<div style="padding:14px;font-weight:800;color:var(--muted);">No active locations to test. Start at least one location first.</div>`;
+      content.innerHTML = `<div style="padding:10px 4px;font-weight:800;color:var(--muted);">No active locations to test. Start at least one location first.</div>`;
       return;
     }
-    content.innerHTML = `
-      <table class="nb-table">
-        <thead>
-          <tr>
-            <th>Country</th>
-            <th>Port</th>
-            <th>Exit IP</th>
-            <th>Ping</th>
-            <th>Packet Loss</th>
-            <th>Download Speed</th>
-            <th>City / Datacenter</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.map(x => {
-            const lossClass = x.loss_pct === 0 ? "online" : (x.loss_pct < 50 ? "amber" : "danger");
-            return `
-              <tr>
-                <td><strong>${esc(x.code)}</strong> <span style="color:var(--muted);font-weight:700;">${esc(x.name)}</span></td>
-                <td class="mono">${x.port}</td>
-                <td class="mono">${esc(x.ip)}</td>
-                <td class="mono">${x.ping_ms !== null ? x.ping_ms + "ms" : "-"}</td>
-                <td><span class="nb-badge ${lossClass}">${x.loss_pct}%</span></td>
-                <td><span class="nb-badge sky">${x.dl_mbps.toFixed(1)} Mbps</span></td>
-                <td style="font-weight:700;color:var(--muted);">${esc(x.geo)}</td>
-              </tr>
-            `;
-          }).join("")}
-        </tbody>
-      </table>
-    `;
+    content.innerHTML = `<div class="speed-grid">${rows.map(x => {
+      const lossCls = x.loss_pct === 0 ? "online" : (x.loss_pct < 50 ? "amber" : "danger");
+      return `
+        <div class="speed-item">
+          <div class="speed-item-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="flag-box" style="width:30px;height:22px;">${flagSvg(x.code)}</div>
+              <div>
+                <div style="font-weight:900;font-size:13.5px;">${esc(x.name)} (${esc(x.code)})</div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);font-weight:700;">127.0.0.1:${x.port} &bull; ${esc(x.ip)}</div>
+              </div>
+            </div>
+            <span class="nb-pill ${lossCls}">${x.loss_pct}% LOSS</span>
+          </div>
+          <div class="speed-metrics">
+            <div class="speed-metric">
+              <div class="speed-metric-lbl">Ping</div>
+              <div class="speed-metric-val">${x.ping_ms !== null ? x.ping_ms + "ms" : "-"}</div>
+            </div>
+            <div class="speed-metric">
+              <div class="speed-metric-lbl">Loss</div>
+              <div class="speed-metric-val">${x.loss_pct}%</div>
+            </div>
+            <div class="speed-metric">
+              <div class="speed-metric-lbl">Speed</div>
+              <div class="speed-metric-val">${x.dl_mbps.toFixed(1)} Mbps</div>
+            </div>
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);">${esc(x.geo)}</div>
+        </div>
+      `;
+    }).join("")}</div>`;
   } catch (e) {
-    content.innerHTML = `<div style="padding:14px;font-weight:800;color:var(--danger);">Speed test failed.</div>`;
+    content.innerHTML = `<div style="padding:10px 4px;font-weight:800;color:var(--danger);">Speed test failed.</div>`;
   } finally {
     btn.disabled = false;
   }
@@ -1185,26 +1518,26 @@ async function probeNextIp() {
   ROTATE_CTX.busy = true;
   const loc = STATE?.locations?.find(x => x.id === ROTATE_CTX.id);
   document.getElementById("rotTitle").textContent = loc
-    ? `Change IP — ${loc.name} (${loc.code}) • Port ${loc.port}`
+    ? `Change IP — ${loc.name} (${loc.code}) • :${loc.port}`
     : `Change IP — #${ROTATE_CTX.id}`;
   document.getElementById("rotBody").innerHTML = `
-    <div style="display:flex;align-items:center;gap:12px;padding:24px 6px;font-weight:800;">
-      <span class="spinner" style="width:20px;height:20px;"></span>
+    <div style="display:flex;align-items:center;gap:12px;padding:20px 4px;font-weight:800;">
+      <span class="spinner" style="width:18px;height:18px;"></span>
       <div>
         <div>Probing an alternative server without disconnecting live node...</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px;">Your active IP stays 100% online until you click Apply.</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">Active IP stays 100% online until you press Apply.</div>
       </div>
     </div>
   `;
-  document.getElementById("rotFoot").innerHTML = `<button class="nb-btn" onclick="cancelRotate()">Cancel &amp; Keep Current</button>`;
+  document.getElementById("rotFoot").innerHTML = `<button class="nb-btn soft" onclick="cancelRotate()">Cancel &amp; Keep Current</button>`;
 
   try {
     const r = await apiPost("node/rotate/probe", { id: ROTATE_CTX.id, seen: ROTATE_CTX.seen });
     if (!r.ok || !r.data) {
-      document.getElementById("rotBody").innerHTML = `<div style="padding:16px;font-weight:800;color:var(--danger);">${esc(r.error || "Could not reach alternative server.")}</div>`;
+      document.getElementById("rotBody").innerHTML = `<div style="padding:12px 4px;font-weight:800;color:var(--danger);">${esc(r.error || "Could not reach alternative server.")}</div>`;
       document.getElementById("rotFoot").innerHTML = `
+        <button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>
         <button class="nb-btn amber" onclick="probeNextIp()">Retry Probe</button>
-        <button class="nb-btn" onclick="cancelRotate()">Keep Current</button>
       `;
       return;
     }
@@ -1219,27 +1552,27 @@ async function probeNextIp() {
 
     document.getElementById("rotBody").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span class="nb-badge online">LIVE NODE ACTIVE — ZERO DOWNTIME</span>
+        <span class="nb-pill online"><span class="dot-live"></span> LIVE NODE ACTIVE — ZERO DOWNTIME</span>
         <span style="font-size:12px;font-weight:800;color:var(--muted);">Checked ${ROTATE_CTX.seen.length} candidate(s)</span>
       </div>
       <div class="compare-grid">
         <div class="compare-card">
-          <span class="nb-badge offline">CURRENT SERVER</span>
+          <span class="nb-pill offline">CURRENT SERVER</span>
           <div class="compare-ip">${esc(d.current.ip)}</div>
-          <div class="compare-meta">Ping: <strong class="mono">${curPing}</strong></div>
+          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);">${curPing}</strong></div>
           <div class="compare-meta" style="margin-top:4px;">${esc(d.current.geo)}</div>
         </div>
-        <div class="compare-card new-cand">
-          <span class="nb-badge online">NEW CANDIDATE IP</span>
+        <div class="compare-card cand">
+          <span class="nb-pill online">NEW CANDIDATE</span>
           <div class="compare-ip">${esc(d.candidate.ip)}</div>
-          <div class="compare-meta">Ping: <strong class="mono">${newPing}</strong> ${faster ? '<span class="nb-badge online" style="margin-left:5px;box-shadow:none;padding:1px 6px;">FASTER</span>' : ''}</div>
+          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);">${newPing}</strong> ${faster ? '<span class="nb-pill online" style="height:20px;margin-left:5px;">FASTER</span>' : ''}</div>
           <div class="compare-meta" style="margin-top:4px;">${esc(d.candidate.geo)}</div>
         </div>
       </div>
     `;
     document.getElementById("rotFoot").innerHTML = `
-      <button class="nb-btn" onclick="cancelRotate()">Cancel &amp; Keep Current</button>
-      <button class="nb-btn amber" onclick="probeNextIp()">Try Another IP</button>
+      <button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>
+      <button class="nb-btn amber" onclick="probeNextIp()">Next IP</button>
       <button id="btnApplyRot" class="nb-btn mint" onclick="applyRotate()">Apply New IP</button>
     `;
   } catch (e) {
@@ -1299,7 +1632,7 @@ async function updateWebSetting(action) {
       return;
     }
     const targetUrl = `${location.protocol}//${location.hostname}:${r.new_port}/${r.new_path}/`;
-    toast("Updated! Redirecting to your new private URL...", "ok");
+    toast("Updated! Redirecting to new private URL...", "ok");
     document.getElementById("webUrlInput").value = targetUrl;
     setTimeout(() => { window.location.href = targetUrl; }, 2200);
   } catch (e) {
@@ -1308,7 +1641,7 @@ async function updateWebSetting(action) {
 }
 
 async function confirmUpdate() {
-  if (!confirm("Update PsiRoute to the latest version from GitHub? All ports & active nodes will be preserved.")) return;
+  if (!confirm("Update PsiRoute to the latest version from GitHub? All ports & active nodes stay intact.")) return;
   const btn = document.getElementById("btnUpdate");
   btn.disabled = true;
   btn.innerHTML = `<span class="spinner"></span> Updating...`;
