@@ -1,103 +1,107 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>PsiRoute — Control Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #FBF4F5;
-    --grid-dot: rgba(17, 11, 13, 0.055);
-    --bw: #FFFFFF;
-    --bw-soft: #F7F2F4;
-    --bw-hover: #EFE7EA;
-    --text: #110B0D;
-    --muted: #5C5054;
-    --border: #110B0D;
-    --shadow-color: #110B0D;
-    --bevel: none;
+    color-scheme: dark;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --crimson: #D92642;
-    --crimson-hover: #EA3350;
-    --main: #FF5C72;
-    --main-hover: #FF7386;
+    /* SideRail-Inspired Obsidian Dark Theme (Default) */
+    --bg: #090B0F;
+    --glow-1: rgba(244, 63, 94, 0.085);
+    --glow-2: rgba(56, 189, 248, 0.085);
+    --glow-3: rgba(163, 230, 53, 0.06);
 
-    --yellow: #FFDC58;
-    --yellow-hover: #FFE57A;
-    --yellow-soft: #FEF9DB;
+    --sidebar-bg: #0D1016;
+    --topbar-bg: rgba(13, 16, 22, 0.92);
+    --surface: #12161F;
+    --surface-2: #171C27;
+    --surface-hover: #1E2534;
+    --track: #1F2533;
 
-    --sky: #7DD3FC;
-    --sky-hover: #9BE0FE;
-    --sky-soft: #EBF7FE;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.72);
 
-    --mint: #7BF1A8;
-    --mint-hover: #97F5BB;
-    --mint-soft: #E7FCEF;
+    --text: #F5F7FB;
+    --text-sec: #A1AAB8;
+    --muted: #6C7688;
 
-    --tile-ip-bg: #FFF1F3;
-    --tile-ip-bd: #FBC7D0;
-    --tile-ip-ink: #BE123C;
+    --crimson: #F43F5E;
+    --crimson-hover: #FB5672;
+    --crimson-soft: rgba(244, 63, 94, 0.14);
 
-    --tile-cpu-bg: #ECFAFE;
-    --tile-cpu-bd: #BAE6FD;
-    --tile-cpu-ink: #0369A1;
+    --lime: #A3E635;
+    --lime-hover: #B5EE52;
+    --lime-soft: rgba(163, 230, 53, 0.14);
 
-    --tile-up-bg: #FEFCE8;
-    --tile-up-bd: #FDE68A;
-    --tile-up-ink: #A16207;
+    --sky: #38BDF8;
+    --sky-hover: #56CAFA;
+    --sky-soft: rgba(56, 189, 248, 0.14);
 
-    --radius: 8px;
-    --sh: 4px 4px 0px 0px var(--shadow-color);
-    --sh-sm: 2.5px 2.5px 0px 0px var(--shadow-color);
-    --sh-lg: 5px 5px 0px 0px var(--shadow-color);
+    --amber: #FBBF24;
+    --amber-hover: #FCCB45;
+    --amber-soft: rgba(251, 191, 36, 0.14);
 
-    --font-sans: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
+    --ep-bg: #171E2B;
+    --ep-bd: rgba(56, 189, 248, 0.24);
+    --ep-hover: #1D2636;
+
+    --sidebar-w: 236px;
+    --topbar-h: 54px;
+    --r-card: 12px;
+    --r-tile: 10px;
+    --r-btn: 8px;
   }
 
-  [data-theme="dark"] {
-    --bg: #1B1921;
-    --grid-dot: rgba(255, 255, 255, 0.04);
-    --bw: #131118;
-    --bw-soft: #1D1A24;
-    --bw-hover: #282432;
-    --text: #FAF7F8;
-    --muted: #B8B0C2;
-    --border: #050407;
-    --shadow-color: #000000;
-    --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.075);
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #F3F5F9;
+    --glow-1: rgba(244, 63, 94, 0.05);
+    --glow-2: rgba(56, 189, 248, 0.06);
+    --glow-3: rgba(132, 204, 22, 0.05);
 
-    --crimson: #D92642;
-    --crimson-hover: #EA3350;
-    --main: #FF5C72;
-    --main-hover: #FF7386;
+    --sidebar-bg: #FFFFFF;
+    --topbar-bg: rgba(255, 255, 255, 0.94);
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --surface-hover: #E2E8F0;
+    --track: #E2E8F0;
 
-    --yellow: #FFDC58;
-    --yellow-hover: #FFE57A;
-    --yellow-soft: #2B2514;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.09);
 
-    --sky: #7DD3FC;
-    --sky-hover: #9BE0FE;
-    --sky-soft: #152634;
+    --text: #0F172A;
+    --text-sec: #475569;
+    --muted: #64748B;
 
-    --mint: #7BF1A8;
-    --mint-hover: #97F5BB;
-    --mint-soft: #142B1F;
+    --crimson: #E11D48;
+    --crimson-hover: #F43F5E;
+    --crimson-soft: rgba(225, 29, 72, 0.10);
 
-    --tile-ip-bg: #2B1720;
-    --tile-ip-bd: #5A283A;
-    --tile-ip-ink: #FDA4AF;
+    --lime: #8CE022;
+    --lime-hover: #9BE838;
+    --lime-soft: rgba(132, 204, 22, 0.16);
 
-    --tile-cpu-bg: #122735;
-    --tile-cpu-bd: #1E4B66;
-    --tile-cpu-ink: #7DD3FC;
+    --sky: #0EA5E9;
+    --sky-hover: #38BDF8;
+    --sky-soft: rgba(14, 165, 233, 0.12);
 
-    --tile-up-bg: #2B2413;
-    --tile-up-bd: #59481A;
-    --tile-up-ink: #FDE047;
+    --amber: #F59E0B;
+    --amber-hover: #FBBF24;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+
+    --ep-bg: #EFF7FF;
+    --ep-bd: rgba(14, 165, 233, 0.28);
+    --ep-hover: #E2F1FF;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -105,507 +109,798 @@
 
   body {
     font-family: var(--font-sans);
-    font-weight: 700;
+    font-weight: 600;
     background-color: var(--bg);
     background-image:
-      linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
-    background-size: 30px 30px;
+      radial-gradient(640px 420px at 36% 100%, var(--glow-1), transparent 72%),
+      radial-gradient(620px 420px at 95% 92%, var(--glow-2), transparent 70%),
+      radial-gradient(500px 300px at 70% 0%, var(--glow-3), transparent 70%);
+    background-attachment: fixed;
     color: var(--text);
     min-height: 100vh;
     line-height: 1.4;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
     overflow-x: hidden;
   }
 
-  .wrap {
-    max-width: 1240px;
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* =========================================================
+     App Shell: Fixed Left Sidebar + Right Main Column
+     ========================================================= */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 80;
+    transition: transform 0.2s ease;
+  }
+
+  .sb-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sb-brand-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .sb-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--crimson);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px -2px rgba(244, 63, 94, 0.48);
+  }
+
+  .sb-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  .sb-sub {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .sb-close-mobile {
+    display: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sb-nav {
+    flex: 1;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+  }
+
+  .sb-section-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 10px 10px 4px;
+  }
+
+  .sb-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-sec);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .sb-item-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .sb-item:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .sb-item:focus { outline: none; }
+  .sb-item:focus-visible { outline: 2px solid var(--crimson); outline-offset: -2px; }
+
+  .sb-item.active {
+    background: var(--crimson);
+    color: #FFFFFF;
+    font-weight: 800;
+    box-shadow: 0 4px 14px -4px rgba(244, 63, 94, 0.55);
+  }
+
+  .sb-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-sec);
+  }
+
+  .sb-item.active .sb-count {
+    background: rgba(0, 0, 0, 0.24);
+    color: #FFFFFF;
+  }
+
+  .sb-count.lime-pill {
+    background: var(--lime);
+    color: #090B0F;
+  }
+
+  .sb-footer {
+    padding: 10px 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sb-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 33px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: var(--text-sec);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  a.sb-meta-row:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .sb-meta-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .sb-tag-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--lime);
+    color: #090B0F;
+  }
+
+  .sb-ver-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Compact Theme Switcher inside Sidebar Bottom (Matches SideRail language bar!) */
+  .sb-theme-seg {
+    margin-top: 6px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+
+  .sb-theme-opt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .sb-theme-opt:hover { color: var(--text); }
+  .sb-theme-opt:focus { outline: none; }
+  .sb-theme-opt.active {
+    background: var(--lime);
+    color: #090B0F;
+  }
+
+  .sb-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(4px);
+    z-index: 75;
+  }
+
+  .sb-backdrop.open { display: block; }
+
+  /* =========================================================
+     Right Main Column + Slim SideRail Topbar
+     ========================================================= */
+  .main-col {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    height: var(--topbar-h);
+    padding: 0 24px;
+    background: var(--topbar-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    z-index: 50;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .menu-btn {
+    display: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .top-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a.top-chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .live-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-sec);
+  }
+
+  .live-status-pill.is-live {
+    background: var(--lime);
+    border-color: transparent;
+    color: #090B0F;
+  }
+
+  .dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+
+  /* =========================================================
+     Main Content Container
+     ========================================================= */
+  .content {
+    max-width: 1220px;
+    width: 100%;
     margin: 0 auto;
-    padding: 20px 18px 44px;
+    padding: 22px 24px 44px;
   }
 
-  .nb-card {
-    background: var(--bw);
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--sh), var(--bevel);
-  }
-
-  /* Contained Hero Header Card — Matches 4 KPI Cards Below */
-  .hero-header {
+  /* Page Hero Row (Matches SideRail's Dashboard Heading + Right Controls) */
+  .page-hero {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 16px 20px;
+    flex-wrap: wrap;
     margin-bottom: 18px;
-    background-color: var(--crimson);
-    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-    background-size: 16px 16px;
-    color: #FFFFFF;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: var(--sh-lg);
   }
 
-  .brand {
+  .hero-left {
     display: flex;
     align-items: center;
     gap: 13px;
     min-width: 0;
   }
 
-  .brand-mark {
-    width: 46px;
-    height: 46px;
-    border-radius: 8px;
-    background: #FFFFFF;
-    color: var(--crimson);
-    border: 2px solid #0B090A;
-    box-shadow: 3px 3px 0px #0B090A;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 28px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    flex-wrap: wrap;
-  }
-
-  .brand-title {
-    font-size: 25px;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1;
+  .hero-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--crimson);
     color: #FFFFFF;
-  }
-
-  .brand-title span { color: #FFF0A6; }
-
-  .ver-tag {
     display: inline-flex;
     align-items: center;
-    height: 23px;
-    padding: 0 8px;
-    border: 2px solid #0B090A;
-    border-radius: 6px;
-    background: var(--yellow);
-    color: #0B090A;
-    font-family: var(--font-mono);
-    font-size: 11px;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px -4px rgba(244, 63, 94, 0.5);
+  }
+
+  .hero-title {
+    font-size: 22px;
     font-weight: 800;
-    box-shadow: 2px 2px 0px #0B090A;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--text);
   }
 
-  .brand-sub {
-    font-size: 12px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.9);
-    margin-top: 4px;
-    letter-spacing: 0.01em;
+  .hero-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 3px;
   }
 
-  .nav-icons {
+  .hero-actions {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
-  /* Precision Tactile Neobrutalist Buttons */
-  .nb-btn {
+  /* =========================================================
+     Crisp SideRail Buttons
+     ========================================================= */
+  .sr-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    height: 40px;
-    padding: 0 15px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--r-btn);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
     font-family: var(--font-sans);
+    font-size: 12.5px;
     font-weight: 700;
-    font-size: 13.5px;
-    letter-spacing: -0.01em;
     line-height: 1;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: var(--sh-sm);
     cursor: pointer;
     text-decoration: none;
-    color: var(--text);
-    background: var(--bw);
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
     white-space: nowrap;
     user-select: none;
+    transition: transform 0.1s ease;
   }
 
-  .nb-btn svg { flex-shrink: 0; }
+  .sr-btn svg { flex-shrink: 0; }
+  .sr-btn:hover:not(:disabled) { background: var(--surface-hover); }
+  .sr-btn:active:not(:disabled) { transform: scale(0.98); }
+  .sr-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .sr-btn:focus { outline: none; }
+  .sr-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 
-  .nb-btn:hover:not(:disabled) {
-    transform: translate(1.5px, 1.5px);
-    box-shadow: 1px 1px 0px 0px #0B090A;
-  }
+  .sr-btn.crimson { background: var(--crimson); border-color: transparent; color: #FFFFFF; font-weight: 800; }
+  .sr-btn.crimson:hover:not(:disabled) { background: var(--crimson-hover); }
 
-  .nb-btn:active:not(:disabled) {
-    transform: translate(2.5px, 2.5px);
-    box-shadow: 0px 0px 0px 0px #0B090A;
-  }
+  .sr-btn.lime { background: var(--lime); border-color: transparent; color: #090B0F; font-weight: 800; }
+  .sr-btn.lime:hover:not(:disabled) { background: var(--lime-hover); }
 
-  .nb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .nb-btn:focus { outline: none; }
-  .nb-btn:focus-visible { outline: 2.5px solid var(--yellow); outline-offset: 2px; }
+  .sr-btn.sky { background: var(--sky); border-color: transparent; color: #090B0F; font-weight: 800; }
+  .sr-btn.sky:hover:not(:disabled) { background: var(--sky-hover); }
 
-  .nb-btn.main { background: var(--main); color: #0B090A; }
-  .nb-btn.main:hover:not(:disabled) { background: var(--main-hover); }
-  .nb-btn.crimson { background: var(--crimson); color: #FFFFFF; }
-  .nb-btn.crimson:hover:not(:disabled) { background: var(--crimson-hover); }
-  .nb-btn.yellow { background: var(--yellow); color: #0B090A; }
-  .nb-btn.yellow:hover:not(:disabled) { background: var(--yellow-hover); }
-  .nb-btn.sky { background: var(--sky); color: #0B090A; }
-  .nb-btn.sky:hover:not(:disabled) { background: var(--sky-hover); }
-  .nb-btn.mint { background: var(--mint); color: #0B090A; }
-  .nb-btn.mint:hover:not(:disabled) { background: var(--mint-hover); }
-  .nb-btn.soft { background: var(--bw-soft); color: var(--text); }
-  .nb-btn.soft:hover:not(:disabled) { background: var(--bw-hover); }
-  .nb-btn.sm { height: 34px; padding: 0 11px; font-size: 12.5px; box-shadow: 2px 2px 0px #0B090A; }
-  .nb-btn.sm:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0px #0B090A; }
-  .nb-btn.sm:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 #0B090A; }
-  .nb-btn.icon-sq { width: 42px; height: 42px; padding: 0; }
-  .hero-header .nb-btn.icon-sq.ic-light { background: #FFFFFF; color: #0B090A; }
-  .hero-header .nb-btn.icon-sq.ic-light:hover { background: #FFF2F4; }
+  .sr-btn.amber { background: var(--amber); border-color: transparent; color: #090B0F; font-weight: 800; }
+  .sr-btn.amber:hover:not(:disabled) { background: var(--amber-hover); }
 
-  .nb-badge {
+  .sr-btn.sm { height: 30px; padding: 0 10px; font-size: 12px; }
+
+  /* Auto-Best Joined Control */
+  .ab-wrap {
+    position: relative;
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    height: 24px;
-    padding: 0 9px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    border: 2px solid #0B090A;
-    border-radius: 6px;
-    background: var(--bw-soft);
-    color: var(--text);
-    white-space: nowrap;
+    align-items: stretch;
   }
 
-  .nb-badge.online { background: var(--mint); color: #0B090A; }
-  .nb-badge.offline { background: var(--bw-soft); color: var(--muted); }
-  .nb-badge.main { background: var(--main); color: #0B090A; }
-  .nb-badge.yellow { background: var(--yellow); color: #0B090A; }
-  .nb-badge.sky { background: var(--sky); color: #0B090A; }
-
-  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #0B090A; display: inline-block; }
-
-  /* 4 KPI Cards (User's Favorite Component — Kept Sharp & Elevated) */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px;
-    margin-bottom: 18px;
-  }
-
-  .stat-card {
-    padding: 17px 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .stat-top {
-    display: flex;
+  .ab-trigger {
+    display: inline-flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-  }
-
-  .stat-label-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .stat-icon {
-    width: 34px;
-    height: 34px;
-    border: 2px solid #0B090A;
-    border-radius: 7px;
-    box-shadow: 2px 2px 0px #0B090A;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #0B090A;
-    flex-shrink: 0;
-  }
-
-  .stat-icon.mint { background: var(--mint); }
-  .stat-icon.sky { background: var(--sky); }
-  .stat-icon.yellow { background: var(--yellow); }
-  .stat-icon.main { background: var(--main); }
-
-  .stat-label {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .stat-val {
-    font-family: var(--font-mono);
-    font-size: 25px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.05;
-  }
-
-  .stat-sub {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  /* Toolbar */
-  .toolbar {
-    padding: 14px 16px;
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .tool-left {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .tool-right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 10px;
-    flex: 1;
-  }
-
-  /* Custom Neobrutalist Dropdown */
-  .nb-dd-wrap {
-    display: inline-flex;
-    align-items: stretch;
-    position: relative;
-  }
-
-  .nb-dd-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    height: 40px;
-    min-width: 118px;
-    padding: 0 12px;
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-size: 13.5px;
-    color: var(--text);
-    background: var(--bw-soft);
-    border: 2px solid #0B090A;
+    height: 36px;
+    min-width: 100px;
+    padding: 0 11px;
+    border-radius: var(--r-btn) 0 0 var(--r-btn);
+    border: 1px solid var(--border-strong);
     border-right: none;
-    border-radius: var(--radius) 0 0 var(--radius);
-    box-shadow: var(--sh-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
     cursor: pointer;
-    user-select: none;
   }
 
-  .nb-dd-trigger:hover { background: var(--bw-hover); }
+  .ab-trigger:hover { background: var(--surface-hover); }
+  .ab-trigger:focus { outline: none; }
 
-  .nb-dd-chev {
-    width: 18px;
-    height: 18px;
+  .ab-chev {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    background: var(--yellow);
-    color: #0B090A;
-    border: 1.5px solid #0B090A;
-    transition: transform 0.15s ease;
+    color: var(--muted);
+    transition: transform 0.16s ease;
   }
 
-  .nb-dd-wrap.open .nb-dd-chev { transform: rotate(180deg); }
+  .ab-wrap.open .ab-chev { transform: rotate(180deg); color: var(--text); }
 
-  .nb-dd-connect {
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
+  .ab-connect {
+    border-radius: 0 var(--r-btn) var(--r-btn) 0;
   }
 
-  .nb-dd-menu {
+  .ab-menu {
+    display: none;
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    min-width: 175px;
-    background: var(--bw);
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: var(--sh);
-    padding: 6px;
-    display: none;
+    min-width: 170px;
+    padding: 5px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6);
+    z-index: 60;
     flex-direction: column;
-    gap: 4px;
-    z-index: 250;
+    gap: 2px;
   }
 
-  .nb-dd-wrap.open .nb-dd-menu { display: flex; }
+  .ab-wrap.open .ab-menu { display: flex; }
 
-  .nb-dd-item {
+  .ab-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     padding: 8px 10px;
-    border: 2px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .nb-dd-item:hover { background: var(--bw-soft); border-color: #0B090A; }
-  .nb-dd-item.selected { background: var(--yellow); color: #0B090A; border-color: #0B090A; }
-
-  /* Filter Tabs */
-  .filter-seg {
-    display: inline-flex;
-    height: 40px;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    overflow: hidden;
-    box-shadow: var(--sh-sm);
-    background: var(--bw);
-  }
-
-  .filter-seg button {
+    border-radius: 7px;
     border: none;
-    border-right: 2px solid #0B090A;
-    background: var(--bw);
-    color: var(--text);
+    background: transparent;
+    color: var(--text-sec);
     font-family: var(--font-sans);
+    font-size: 12.5px;
     font-weight: 700;
-    font-size: 13px;
-    padding: 0 14px;
     cursor: pointer;
-    height: 100%;
+  }
+
+  .ab-item:hover { background: var(--surface-2); color: var(--text); }
+  .ab-item.selected { background: var(--crimson-soft); color: var(--crimson); font-weight: 800; }
+
+  /* =========================================================
+     SideRail Colored Top-Accent Cards (KPIs & Node Cards)
+     ========================================================= */
+  .sr-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .sr-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: transparent;
+  }
+
+  .sr-card.top-lime::before { background: var(--lime); }
+  .sr-card.top-sky::before { background: var(--sky); }
+  .sr-card.top-amber::before { background: var(--amber); }
+  .sr-card.top-crimson::before { background: var(--crimson); }
+
+  /* 4 KPI Cards — SideRail Gauge Card Layout */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card {
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .stat-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .stat-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    margin-top: 6px;
+    color: var(--text);
     white-space: nowrap;
   }
 
-  .filter-seg button:last-child { border-right: none; }
-  .filter-seg button:hover:not(.active) { background: var(--bw-soft); }
-  .filter-seg button.active { background: var(--crimson); color: #FFFFFF; }
-
-  /* Search Input */
-  .search-box {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 225px;
-    max-width: 340px;
-    height: 40px;
-    background: var(--bw);
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: var(--sh-sm);
-    overflow: hidden;
-  }
-
-  .search-box:focus-within {
-    box-shadow: 4px 4px 0px #0B090A;
-    transform: translate(-1px, -1px);
-  }
-
-  .search-lead {
-    width: 38px;
-    height: 100%;
+  /* SideRail Vibrant Solid Icon Square */
+  .sq-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--yellow);
-    border-right: 2px solid #0B090A;
-    color: #0B090A;
     flex-shrink: 0;
   }
 
-  .search-box input {
-    flex: 1;
-    min-width: 0;
+  .sq-icon.lime { background: var(--lime); color: #090B0F; }
+  .sq-icon.sky { background: var(--sky); color: #090B0F; }
+  .sq-icon.amber { background: var(--amber); color: #090B0F; }
+  .sq-icon.crimson { background: var(--crimson); color: #FFFFFF; }
+
+  .mini-bar {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .mini-bar > span {
+    display: block;
     height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .mini-bar.lime > span { background: var(--lime); }
+  .mini-bar.sky > span { background: var(--sky); }
+  .mini-bar.amber > span { background: var(--amber); }
+  .mini-bar.crimson > span { background: var(--crimson); }
+
+  .stat-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .stat-sub code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-sec);
+  }
+
+  /* Filter & Search Bar above Grid */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+  }
+
+  .filter-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .filter-pill {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-sec);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .filter-pill:hover { color: var(--text); }
+  .filter-pill.active {
+    background: var(--crimson);
+    color: #FFFFFF;
+    font-weight: 800;
+  }
+
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    flex: 1;
+    min-width: 190px;
+    max-width: 310px;
+    padding: 0 10px 0 12px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .search-wrap:focus-within { border-color: var(--sky); }
+
+  .search-wrap svg { color: var(--muted); flex-shrink: 0; }
+
+  .search-wrap input {
+    width: 100%;
+    min-width: 0;
     border: none;
     outline: none;
     background: transparent;
     color: var(--text);
-    padding: 0 12px;
     font-family: var(--font-sans);
-    font-size: 13.5px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
   }
 
-  .search-box input::placeholder { color: var(--muted); font-weight: 700; }
+  .search-wrap input::placeholder { color: var(--muted); }
 
   .search-clear {
-    width: 32px;
-    height: 100%;
-    border: none;
-    border-left: 2px solid #0B090A;
-    background: var(--main);
-    color: #0B090A;
-    cursor: pointer;
     display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: none;
+    background: var(--border-strong);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
     align-items: center;
     justify-content: center;
-    font-weight: 900;
-    font-size: 15px;
+    flex-shrink: 0;
   }
 
   .search-clear.show { display: inline-flex; }
 
-  .nb-input {
-    height: 42px;
-    padding: 0 13px;
-    font-family: var(--font-mono);
-    font-weight: 800;
-    font-size: 13.5px;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    background: var(--bw);
-    color: var(--text);
-    box-shadow: var(--sh-sm);
-    outline: none;
-  }
-
-  .nb-input:focus { background: var(--yellow-soft); }
-
-  /* Speedtest Panel */
+  /* Speed Test Results Drawer */
   .speed-panel {
-    padding: 18px;
-    margin-bottom: 18px;
     display: none;
+    padding: 16px;
+    margin-bottom: 16px;
   }
 
   .speed-panel.show { display: block; }
@@ -615,31 +910,28 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--border);
+    margin-bottom: 12px;
   }
 
   .speed-title {
-    font-size: 15px;
-    font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
+    font-size: 14.5px;
+    font-weight: 800;
   }
 
   .speed-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 12px;
   }
 
   .speed-item {
-    padding: 14px;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    background: var(--bw-soft);
-    box-shadow: var(--sh-sm);
+    padding: 13px;
+    border-radius: var(--r-tile);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
   }
 
   .speed-item-top {
@@ -654,28 +946,30 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    padding: 10px 0;
-    border-top: 1.5px solid var(--border);
-    border-bottom: 1.5px solid var(--border);
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     margin-bottom: 8px;
   }
 
   .speed-metric-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
-  .speed-metric-val { font-family: var(--font-mono); font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+  .speed-metric-val { font-family: var(--font-mono); font-size: 13px; font-weight: 800; margin-top: 2px; }
 
-  /* Country Cards — Cohesive Bento Telemetry Matching the 4 KPI Cards */
+  /* =========================================================
+     26 Country Cards + SideRail Metric Tiles
+     ========================================================= */
   .nodes-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 15px;
+    gap: 14px;
     align-items: start;
   }
 
   .node-card {
-    padding: 17px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 12px;
   }
 
   .node-top {
@@ -695,19 +989,19 @@
   .flag-box {
     width: 40px;
     height: 28px;
-    border: 2px solid #0B090A;
     border-radius: 6px;
     overflow: hidden;
     flex-shrink: 0;
-    box-shadow: 2px 2px 0px #0B090A;
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   }
 
   .flag-box svg { width: 100%; height: 100%; display: block; }
 
   .node-name {
-    font-size: 16.5px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
@@ -722,285 +1016,351 @@
     margin-top: 2px;
   }
 
-  /* Bright Crisp Endpoint Pill */
+  .sr-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 23px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .sr-badge.online { background: var(--lime); color: #090B0F; }
+  .sr-badge.offline { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+  .sr-badge.amber { background: var(--amber); color: #090B0F; }
+  .sr-badge.crimson { background: var(--crimson); color: #FFFFFF; }
+
+  /* Crisp Endpoint Bar */
   .node-endpoint {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 8px 7px 12px;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    background: var(--sky-soft);
-    color: var(--text);
+    padding: 7px 8px 7px 11px;
+    border-radius: 9px;
+    background: var(--ep-bg);
+    border: 1px solid var(--ep-bd);
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 800;
   }
 
-  .node-endpoint:hover { background: var(--yellow-soft); }
+  .node-endpoint:hover {
+    background: var(--ep-hover);
+    border-color: var(--sky);
+  }
 
   .ep-addr {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
     min-width: 0;
   }
+
+  .ep-addr svg { color: var(--sky); }
 
   .copy-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 27px;
+    height: 25px;
     padding: 0 9px;
-    border: 2px solid #0B090A;
     border-radius: 6px;
     background: var(--sky);
-    color: #0B090A;
+    color: #090B0F;
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    box-shadow: 2px 2px 0px #0B090A;
     flex-shrink: 0;
   }
 
-  /* Soft-Bordered Bento Telemetry Tiles (Same DNA as 4 KPI Cards, Zero Harsh Black Clutter!) */
-  .bento-meta {
+  /* SideRail Signature Telemetry Tiles (Exit IP & Datacenter / CPU & RAM / Uptime) */
+  .sr-meta-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.48fr 1fr;
     gap: 8px;
   }
 
-  .bento-tile {
-    padding: 9px 11px;
-    border-radius: 7px;
-    border: 1.5px solid transparent;
+  .sr-tile {
+    position: relative;
+    padding: 9px 10px;
+    border-radius: var(--r-tile);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
   }
 
-  .bento-tile.ip-tile {
-    grid-column: 1 / -1;
-    background: var(--tile-ip-bg);
-    border-color: var(--tile-ip-bd);
+  .sr-tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
   }
 
-  .bento-tile.cpu-tile {
-    background: var(--tile-cpu-bg);
-    border-color: var(--tile-cpu-bd);
-  }
+  .sr-tile.ip-tile { grid-column: 1 / -1; align-items: flex-start; padding: 10px 11px; gap: 10px; }
+  .sr-tile.ip-tile::before { background: var(--crimson); }
+  .sr-tile.cpu-tile::before { background: var(--sky); }
+  .sr-tile.up-tile::before { background: var(--amber); }
 
-  .bento-tile.up-tile {
-    background: var(--tile-up-bg);
-    border-color: var(--tile-up-bd);
-  }
-
-  .bento-head {
-    display: flex;
+  .tile-sq {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 10.5px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .tile-sq svg { width: 14px; height: 14px; }
+  .sr-tile.ip-tile .tile-sq { width: 34px; height: 34px; border-radius: 8px; background: var(--crimson); color: #FFFFFF; margin-top: 2px; }
+  .sr-tile.ip-tile .tile-sq svg { width: 16px; height: 16px; }
+  .sr-tile.cpu-tile .tile-sq { background: var(--sky); color: #090B0F; }
+  .sr-tile.up-tile .tile-sq { background: var(--amber); color: #090B0F; }
+
+  .tile-body { min-width: 0; flex: 1; }
+
+  .tile-lbl {
+    font-size: 9.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: var(--muted);
-    margin-bottom: 4px;
+    line-height: 1.1;
   }
 
-  .bento-tile.ip-tile .bento-head svg { color: var(--tile-ip-ink); }
-  .bento-tile.cpu-tile .bento-head svg { color: var(--tile-cpu-ink); }
-  .bento-tile.up-tile .bento-head svg { color: var(--tile-up-ink); }
+  .tile-val-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    min-width: 0;
+  }
 
-  .bento-val {
+  .tile-val {
     font-family: var(--font-mono);
-    font-size: 13.5px;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .bento-tile.ip-tile .bento-val { color: var(--tile-ip-ink); font-size: 14.5px; }
-  .bento-tile.cpu-tile .bento-val { color: var(--tile-cpu-ink); }
-  .bento-tile.up-tile .bento-val { color: var(--tile-up-ink); }
+  .sr-tile.ip-tile .tile-val { font-size: 14.5px; }
 
-  .bento-sub {
-    font-size: 11.5px;
-    font-weight: 700;
+  .tile-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
     color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tile-copy-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+  .tile-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-sec);
     margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Equal 2x2 Action Buttons with Crisp Lucide Stroke Icons */
   .node-actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-    margin-top: auto;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
 
-  .node-actions .nb-btn {
+  .node-actions .sr-btn {
     width: 100%;
-    height: 38px;
+    height: 35px;
     padding: 0 10px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .empty-state {
     grid-column: 1 / -1;
-    padding: 40px 20px;
     text-align: center;
+    padding: 46px 18px;
     font-size: 14px;
     font-weight: 700;
     color: var(--muted);
   }
 
-  /* Footer */
-  .footer {
-    margin-top: 22px;
-    padding: 15px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .footer-brand { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-
-  /* Modals */
+  /* =========================================================
+     Modals
+     ========================================================= */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(11, 9, 10, 0.62);
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 16px;
-    z-index: 1000;
+    z-index: 100;
   }
 
   .modal-backdrop.open { display: flex; }
 
   .modal {
     width: 100%;
-    max-width: 540px;
-    max-height: 92vh;
-    overflow-y: auto;
-    background: var(--bw);
-    border: 2.5px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: 7px 7px 0px #0B090A;
+    max-width: 550px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
   }
 
   .modal-head {
-    padding: 14px 18px;
-    background: var(--yellow);
-    color: #0B090A;
-    border-bottom: 2.5px solid #0B090A;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
   }
 
-  .modal-head.sky-head { background: var(--sky); }
-  .modal-head.main-head { background: var(--main); }
-
   .modal-title {
-    font-size: 15.5px;
-    font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 800;
   }
 
   .modal-close {
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-    border: 2px solid #0B090A;
-    background: #FFFFFF;
-    color: #0B090A;
-    box-shadow: 2px 2px 0px #0B090A;
-    font-weight: 900;
-    font-size: 16px;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 18px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 
-  .modal-close:hover { background: var(--main); }
+  .modal-close:hover { background: var(--surface-hover); }
 
-  .modal-body { padding: 18px; }
+  .modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
 
   .modal-foot {
-    padding: 14px 18px;
-    border-top: 2px solid #0B090A;
-    background: var(--bw-soft);
+    padding: 13px 18px;
+    border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    gap: 8px;
     flex-wrap: wrap;
-    gap: 9px;
   }
 
   .compare-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    margin-top: 14px;
   }
 
   .compare-card {
+    position: relative;
     padding: 14px;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: var(--sh-sm);
-    background: var(--bw-soft);
+    border-radius: var(--r-tile);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
   }
 
-  .compare-card.cand { background: var(--mint-soft); }
+  .compare-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border-strong);
+  }
+
+  .compare-card.cand::before { background: var(--lime); }
 
   .compare-ip {
     font-family: var(--font-mono);
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
-    margin: 9px 0 5px;
+    margin: 10px 0 5px;
     word-break: break-all;
   }
 
-  .compare-meta { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .compare-meta { font-size: 12.5px; font-weight: 600; color: var(--text-sec); }
 
-  .field-row { margin-bottom: 16px; }
+  .field-row { display: flex; flex-direction: column; gap: 6px; }
   .field-label {
-    display: block;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     color: var(--muted);
-    margin-bottom: 7px;
   }
+
+  .sr-input {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .sr-input:focus { border-color: var(--sky); }
+
+  .input-inline { display: flex; gap: 8px; }
+  .input-inline .sr-input { flex: 1; min-width: 0; }
 
   .secret-bar {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 6px 6px 6px 12px;
-    background: var(--sky-soft);
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: var(--sh-sm);
+    border-radius: 9px;
+    background: var(--ep-bg);
+    border: 1px solid var(--ep-bd);
   }
 
   .secret-bar input {
@@ -1012,23 +1372,30 @@
     color: var(--text);
     font-family: var(--font-mono);
     font-size: 12.5px;
-    font-weight: 800;
+    font-weight: 700;
   }
-
-  .input-inline { display: flex; gap: 8px; }
-  .input-inline input { flex: 1; min-width: 0; }
 
   .info-note {
-    padding: 12px 14px;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    background: var(--yellow-soft);
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--text);
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sec);
+    line-height: 1.5;
   }
 
-  /* Toasts */
+  .info-note code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--crimson-soft);
+    color: var(--crimson);
+  }
+
+  /* Toast Stack */
   .toast-stack {
     position: fixed;
     right: 16px;
@@ -1036,273 +1403,368 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    z-index: 1500;
-    max-width: calc(100vw - 32px);
-    width: 340px;
+    z-index: 200;
+    max-width: 350px;
   }
 
   .toast {
-    padding: 12px 15px;
-    border: 2px solid #0B090A;
-    border-radius: var(--radius);
-    box-shadow: var(--sh);
-    font-weight: 700;
-    font-size: 13px;
-    background: var(--bw);
+    padding: 11px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
     color: var(--text);
-    animation: toastIn 0.14s ease;
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 9px;
   }
 
-  .toast.ok { background: var(--mint); color: #0B090A; }
-  .toast.err { background: var(--main); color: #0B090A; }
-  .toast.info { background: var(--yellow); color: #0B090A; }
-
-  @keyframes toastIn {
-    from { transform: translateY(8px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+  .toast::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
   }
+
+  .toast.ok::before { background: var(--lime); }
+  .toast.err::before { background: var(--crimson); }
+  .toast.info::before { background: var(--sky); }
 
   .spinner {
-    display: inline-block;
     width: 14px;
     height: 14px;
-    border: 2.5px solid currentColor;
+    border: 2.2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
+    display: inline-block;
     animation: spin 0.65s linear infinite;
     flex-shrink: 0;
   }
 
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* Tablet */
-  @media (max-width: 1060px) {
+  /* =========================================================
+     Responsive Breakpoints
+     ========================================================= */
+  @media (max-width: 1180px) {
     .nodes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  /* Mobile */
+  @media (max-width: 920px) {
+    .sidebar { transform: translateX(-100%); box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55); }
+    .sidebar.open { transform: translateX(0); }
+    .sb-close-mobile { display: inline-flex; }
+    .main-col { margin-left: 0; }
+    .menu-btn { display: inline-flex; }
+    .topbar { padding: 0 14px; }
+    .content { padding: 16px 14px 36px; }
+  }
+
   @media (max-width: 640px) {
-    .wrap { padding: 12px 12px 34px; }
-    .hero-header { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; margin-bottom: 14px; }
-    .nav-icons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; }
-    .nav-icons .nb-btn.icon-sq { width: 100%; height: 40px; }
-    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .stat-card { padding: 12px; gap: 9px; }
-    .stat-top { gap: 4px; }
-    .stat-label-group { gap: 6px; }
-    .stat-icon { width: 26px; height: 26px; }
-    .stat-icon svg { width: 14px; height: 14px; }
-    .stat-label { font-size: 9.5px; letter-spacing: 0.02em; white-space: normal; line-height: 1.15; }
-    .stat-card .nb-badge { height: 20px; padding: 0 6px; font-size: 9.5px; }
-    .stat-val { font-size: 19px; }
-    .stat-sub { font-size: 11px; }
-    .toolbar { padding: 12px; gap: 10px; margin-bottom: 14px; }
-    .tool-left { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
-    .nb-dd-wrap { display: grid; grid-template-columns: 116px 1fr; width: 100%; }
-    .nb-dd-trigger { min-width: 0; width: 100%; }
-    .tool-left > .nb-btn { width: 100%; }
-    .tool-right { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; }
-    .filter-seg { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .filter-seg button { padding: 0 6px; font-size: 12px; }
-    .search-box { min-width: 0; max-width: none; width: 100%; }
+    .top-chip.hide-xs { display: none; }
+    .hide-xs { display: none; }
+    .top-chip { padding: 0 8px; font-size: 11px; }
+    .live-status-pill { padding: 0 9px; font-size: 11px; height: 28px; gap: 5px; }
+    .topbar-right .sr-btn .btn-lbl-xs { display: none; }
+    .topbar-right .sr-btn { padding: 0 9px; height: 28px; }
+    .page-hero { flex-direction: column; align-items: stretch; gap: 12px; }
+    .hero-actions { display: grid; grid-template-columns: 1fr; width: 100%; }
+    .ab-wrap { display: grid; grid-template-columns: 108px 1fr; width: 100%; }
+    .ab-trigger { min-width: 0; width: 100%; }
+    .hero-actions > .sr-btn { width: 100%; }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat-card { padding: 13px 12px 11px; gap: 8px; }
+    .stat-val { font-size: 17px; }
+    .sq-icon { width: 28px; height: 28px; border-radius: 7px; }
+    .sq-icon svg { width: 14px; height: 14px; }
+    .stat-label { font-size: 10px; }
+    .filter-bar { padding: 10px; gap: 8px; }
+    .filter-pills { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .filter-pill { padding: 0 6px; font-size: 11.5px; }
+    .search-wrap { max-width: none; min-width: 0; width: 100%; }
     .nodes-grid { grid-template-columns: 1fr; gap: 12px; }
-    .node-card { padding: 15px; }
+    .node-card { padding: 14px; }
     .compare-grid { grid-template-columns: 1fr; }
     .modal-foot { flex-direction: column-reverse; align-items: stretch; }
-    .modal-foot .nb-btn { width: 100%; }
-    .footer { flex-direction: column; align-items: flex-start; }
-    .footer-links { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
-    .footer-links .nb-btn { width: 100%; }
+    .modal-foot .sr-btn { width: 100%; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app-shell">
 
-  <header class="hero-header">
-    <div class="brand">
-      <div class="brand-mark">P</div>
-      <div style="min-width:0;">
-        <div class="brand-row">
-          <div class="brand-title">Psi<span>Route</span></div>
-          <span id="verPill" class="ver-tag">v1.1.0</span>
-        </div>
-        <div class="brand-sub">Pure Psiphon Multi-Location SOCKS5</div>
-      </div>
-    </div>
-
-    <div class="nav-icons">
-      <a class="nb-btn icon-sq ic-light" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener" title="GitHub Repository" aria-label="GitHub Repository">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-      </a>
-      <a class="nb-btn icon-sq sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener" title="Telegram Channel" aria-label="Telegram Channel">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
-      </a>
-      <button id="btnUpdate" class="nb-btn icon-sq yellow" onclick="confirmUpdate()" title="Update PsiRoute" aria-label="Update PsiRoute">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      </button>
-      <button class="nb-btn icon-sq ic-light" onclick="openWebSettings()" title="Private Panel Link &amp; Port" aria-label="Panel Link">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-      </button>
-      <button id="btnTheme" class="nb-btn icon-sq ic-light" onclick="toggleTheme()" title="Toggle Dark / Light Mode" aria-label="Toggle Theme"></button>
-    </div>
-  </header>
-
-  <section class="stats-grid">
-    <div class="nb-card stat-card">
-      <div class="stat-top">
-        <div class="stat-label-group">
-          <span class="stat-icon mint">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          </span>
-          <span class="stat-label">Active Nodes</span>
-        </div>
-        <span id="statNodePill" class="nb-badge offline">IDLE</span>
-      </div>
-      <div>
-        <div class="stat-val" id="statNodes">0 / 26</div>
-        <div class="stat-sub">Loopback 127.0.0.1 SOCKS5</div>
-      </div>
-    </div>
-
-    <div class="nb-card stat-card">
-      <div class="stat-top">
-        <div class="stat-label-group">
-          <span class="stat-icon sky">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-          </span>
-          <span class="stat-label">CPU &amp; RAM</span>
+  <!-- Left Sidebar Navigation (SideRail Architecture) -->
+  <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+    <div class="sb-brand">
+      <div class="sb-brand-left">
+        <div class="sb-mark">P</div>
+        <div style="min-width:0;">
+          <div class="sb-title">PsiRoute</div>
+          <div class="sb-sub">ICUBABY</div>
         </div>
       </div>
-      <div>
-        <div class="stat-val" id="statUsage">0.0% / 0.0M</div>
-        <div class="stat-sub">Pure psiphon-tunnel-core</div>
-      </div>
+      <button type="button" class="sb-close-mobile" onclick="closeSidebar()" aria-label="Close Menu">&times;</button>
     </div>
 
-    <div class="nb-card stat-card">
-      <div class="stat-top">
-        <div class="stat-label-group">
-          <span class="stat-icon yellow">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-          </span>
-          <span class="stat-label">Watchdog</span>
-        </div>
-        <span id="wdPill" class="nb-badge online">ON</span>
-      </div>
-      <div>
-        <div class="stat-val" id="statWatchdog">Auto-Heal</div>
-        <div class="stat-sub">Checks tunnels every 90s</div>
-      </div>
-    </div>
-
-    <div class="nb-card stat-card">
-      <div class="stat-top">
-        <div class="stat-label-group">
-          <span class="stat-icon main">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </span>
-          <span class="stat-label">Panel Sync</span>
-        </div>
-      </div>
-      <div>
-        <div class="stat-val" id="statPanels" style="font-size:21px;">Standalone</div>
-        <div class="stat-sub">Tag: <code>PsiRoute-&lt;CODE&gt;</code></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="nb-card toolbar">
-    <div class="tool-left">
-      <div id="autoBestDD" class="nb-dd-wrap">
-        <button type="button" id="ddTrigger" class="nb-dd-trigger" onclick="toggleAutoBestDD(event)" aria-haspopup="listbox" aria-expanded="false">
-          <span id="ddLabel">2 Nodes</span>
-          <span class="nb-dd-chev">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </span>
-        </button>
-        <div id="ddMenu" class="nb-dd-menu" role="listbox">
-          <button type="button" class="nb-dd-item" data-val="1" onclick="selectAutoBest(1)"><span>1 Top Node</span><span class="dd-chk"></span></button>
-          <button type="button" class="nb-dd-item selected" data-val="2" onclick="selectAutoBest(2)"><span>2 Top Nodes</span><span class="dd-chk">&#10003;</span></button>
-          <button type="button" class="nb-dd-item" data-val="3" onclick="selectAutoBest(3)"><span>3 Top Nodes</span><span class="dd-chk"></span></button>
-          <button type="button" class="nb-dd-item" data-val="4" onclick="selectAutoBest(4)"><span>4 Top Nodes</span><span class="dd-chk"></span></button>
-          <button type="button" class="nb-dd-item" data-val="5" onclick="selectAutoBest(5)"><span>5 Top Nodes</span><span class="dd-chk"></span></button>
-        </div>
-        <button id="btnAutoBest" class="nb-btn crimson nb-dd-connect" onclick="runAutoBest()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
-          Auto-Best Connect
-        </button>
-      </div>
-      <button id="btnStopAll" class="nb-btn soft" onclick="stopAllNodes()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
-        Stop All
-      </button>
-    </div>
-
-    <div class="tool-right">
-      <div class="filter-seg">
-        <button id="fltAll" class="active" onclick="setFilter('all', this)">All (26)</button>
-        <button id="fltOn" onclick="setFilter('active', this)">Online (0)</button>
-        <button id="fltOff" onclick="setFilter('stopped', this)">Offline (26)</button>
-      </div>
-      <div class="search-box">
-        <span class="search-lead">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <nav class="sb-nav">
+      <button id="navAll" class="sb-item active" onclick="navFilter('all')">
+        <span class="sb-item-left">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
         </span>
-        <input id="searchBox" type="text" placeholder="Search country, IP..." oninput="onSearchInput()" />
-        <button id="searchClear" type="button" class="search-clear" onclick="clearSearch()" title="Clear search">&times;</button>
-      </div>
-      <button id="btnRefresh" class="nb-btn yellow" onclick="loadStatus(true)" title="Refresh status">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-        Refresh
+        <span id="sbAllCnt" class="sb-count">26</span>
       </button>
-    </div>
-  </section>
 
-  <section id="speedPanel" class="nb-card speed-panel">
-    <div class="speed-head">
-      <div class="speed-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-        Speed, Ping &amp; Packet Loss
-      </div>
-      <button class="nb-btn sm soft" onclick="closeSpeedPanel()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        Close
+      <button id="navOn" class="sb-item" onclick="navFilter('active')">
+        <span class="sb-item-left">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Online Nodes
+        </span>
+        <span id="sbOnCnt" class="sb-count lime-pill">0</span>
       </button>
-    </div>
-    <div id="speedContent"></div>
-  </section>
 
-  <main id="nodesGrid" class="nodes-grid">
-    <div class="nb-card empty-state">Loading PsiRoute locations...</div>
-  </main>
+      <button id="navOff" class="sb-item" onclick="navFilter('stopped')">
+        <span class="sb-item-left">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          Offline Nodes
+        </span>
+        <span id="sbOffCnt" class="sb-count">26</span>
+      </button>
 
-  <footer class="nb-card footer">
-    <div class="footer-brand">
-      <strong>PsiRoute</strong>
-      <span id="footVer" class="ver-tag">v1.1.0</span>
-      <span style="color:var(--muted);">&copy; 2026 icubaby</span>
-    </div>
-    <div class="footer-links">
-      <a class="nb-btn sm soft" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-        GitHub
+      <div class="sb-section-lbl">Management</div>
+
+      <button class="sb-item" onclick="closeSidebar(); openWebSettings()">
+        <span class="sb-item-left">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Panel Link
+        </span>
+      </button>
+
+      <button id="btnUpdate" class="sb-item" onclick="closeSidebar(); confirmUpdate()">
+        <span class="sb-item-left">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Update PsiRoute
+        </span>
+      </button>
+    </nav>
+
+    <div class="sb-footer">
+      <a class="sb-meta-row" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
+        <span class="sb-meta-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          GitHub
+        </span>
+        <span class="sb-tag-badge">Repo</span>
       </a>
-      <a class="nb-btn sm sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
-        t.me/xdicubaby
+      <a class="sb-meta-row" href="https://t.me/xdicubaby" target="_blank" rel="noopener">
+        <span class="sb-meta-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+          Telegram
+        </span>
+        <span class="sb-ver-val">@xdicubaby</span>
       </a>
+      <div class="sb-meta-row">
+        <span class="sb-meta-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+          Version
+        </span>
+        <span id="sbVer" class="sb-ver-val">v1.1.0</span>
+      </div>
+
+      <div class="sb-theme-seg" role="group" aria-label="Theme Switcher">
+        <button id="thmDark" type="button" class="sb-theme-opt active" onclick="setTheme('dark')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          Dark
+        </button>
+        <button id="thmLight" type="button" class="sb-theme-opt" onclick="setTheme('light')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          Light
+        </button>
+      </div>
     </div>
-  </footer>
+  </aside>
+
+  <div id="sbBackdrop" class="sb-backdrop" onclick="closeSidebar()"></div>
+
+  <!-- Main Workspace -->
+  <div class="main-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-btn" onclick="openSidebar()" aria-label="Open Navigation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <a class="top-chip" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          <span class="hide-xs">icubaby/</span>PsiRoute
+        </a>
+        <span class="top-chip hide-xs">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+          <span id="verPill">v1.1.0</span>
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <span id="topLivePill" class="live-status-pill">
+          <span class="dot-live"></span>
+          <span id="topLiveText">Psiphon · idle</span>
+        </span>
+        <button id="btnRefresh" class="sr-btn sm" onclick="loadStatus(true)" title="Refresh status">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span class="btn-lbl-xs">Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Page Hero Heading + Quick Controls -->
+      <section class="page-hero">
+        <div class="hero-left">
+          <div class="hero-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <div>
+            <h1 class="hero-title">Dashboard</h1>
+            <div class="hero-sub">Pure Psiphon multi-location SOCKS5 tunnels &amp; live telemetry</div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <div id="autoBestDD" class="ab-wrap">
+            <button type="button" id="ddTrigger" class="ab-trigger" onclick="toggleAutoBestDD(event)" aria-haspopup="listbox" aria-expanded="false">
+              <span id="ddLabel">2 Nodes</span>
+              <span class="ab-chev">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+            <div id="ddMenu" class="ab-menu" role="listbox">
+              <button type="button" class="ab-item" data-val="1" onclick="selectAutoBest(1)"><span>1 Top Node</span><span class="dd-chk"></span></button>
+              <button type="button" class="ab-item selected" data-val="2" onclick="selectAutoBest(2)"><span>2 Top Nodes</span><span class="dd-chk">&#10003;</span></button>
+              <button type="button" class="ab-item" data-val="3" onclick="selectAutoBest(3)"><span>3 Top Nodes</span><span class="dd-chk"></span></button>
+              <button type="button" class="ab-item" data-val="4" onclick="selectAutoBest(4)"><span>4 Top Nodes</span><span class="dd-chk"></span></button>
+              <button type="button" class="ab-item" data-val="5" onclick="selectAutoBest(5)"><span>5 Top Nodes</span><span class="dd-chk"></span></button>
+            </div>
+            <button id="btnAutoBest" class="sr-btn crimson ab-connect" onclick="runAutoBest()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+              Auto-Best Connect
+            </button>
+          </div>
+
+          <button id="btnStopAll" class="sr-btn" onclick="stopAllNodes()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+            Stop All
+          </button>
+        </div>
+      </section>
+
+      <!-- 4 SideRail KPI Gauge Cards -->
+      <section class="stats-grid">
+        <div class="sr-card top-lime stat-card">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">Active Nodes</div>
+              <div class="stat-val" id="statNodes">0 / 26</div>
+            </div>
+            <span class="sq-icon lime">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+          </div>
+          <div class="mini-bar lime"><span id="barNodes" style="width:0%;"></span></div>
+          <div class="stat-sub"><span>127.0.0.1 SOCKS5</span><span id="statNodeTag">IDLE</span></div>
+        </div>
+
+        <div class="sr-card top-sky stat-card">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">CPU &amp; RAM</div>
+              <div class="stat-val" id="statUsage">0.0% / 0.0M</div>
+            </div>
+            <span class="sq-icon sky">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            </span>
+          </div>
+          <div class="mini-bar sky"><span id="barUsage" style="width:6%;"></span></div>
+          <div class="stat-sub"><span>Pure psiphon-tunnel-core</span></div>
+        </div>
+
+        <div class="sr-card top-amber stat-card">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">Watchdog</div>
+              <div class="stat-val" id="statWatchdog">Auto-Heal</div>
+            </div>
+            <span class="sq-icon amber">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </span>
+          </div>
+          <div class="mini-bar amber"><span id="barWatchdog" style="width:100%;"></span></div>
+          <div class="stat-sub"><span>Checks tunnels every 90s</span><span id="wdStatus">ON</span></div>
+        </div>
+
+        <div class="sr-card top-crimson stat-card">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">Panel Sync</div>
+              <div class="stat-val" id="statPanels" style="font-size:21px;">Standalone</div>
+            </div>
+            <span class="sq-icon crimson">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </span>
+          </div>
+          <div class="mini-bar crimson"><span id="barPanels" style="width:100%;"></span></div>
+          <div class="stat-sub"><span>Tag: <code>PsiRoute-&lt;CODE&gt;</code></span></div>
+        </div>
+      </section>
+
+      <!-- Filter + Search Bar -->
+      <section class="filter-bar">
+        <div class="filter-pills">
+          <button id="fltAll" class="filter-pill active" onclick="navFilter('all')">All (26)</button>
+          <button id="fltOn" class="filter-pill" onclick="navFilter('active')">Online (0)</button>
+          <button id="fltOff" class="filter-pill" onclick="navFilter('stopped')">Offline (26)</button>
+        </div>
+
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchBox" type="text" placeholder="Search country, port or IP..." oninput="onSearchInput()" />
+          <button id="searchClear" type="button" class="search-clear" onclick="clearSearch()" title="Clear search">&times;</button>
+        </div>
+      </section>
+
+      <!-- Speed Test Results Drawer -->
+      <section id="speedPanel" class="sr-card top-sky speed-panel">
+        <div class="speed-head">
+          <div class="speed-title">
+            <span class="sq-icon sky" style="width:28px;height:28px;border-radius:7px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            </span>
+            Speed, Ping &amp; Packet Loss
+          </div>
+          <button class="sr-btn sm" onclick="closeSpeedPanel()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            Close
+          </button>
+        </div>
+        <div id="speedContent"></div>
+      </section>
+
+      <!-- Country Nodes Grid -->
+      <section id="nodesGrid" class="nodes-grid">
+        <div class="sr-card empty-state">Loading PsiRoute locations...</div>
+      </section>
+    </main>
+  </div>
 </div>
 
 <!-- Rotate IP Modal -->
 <div id="rotateModal" class="modal-backdrop">
-  <div class="modal">
+  <div class="sr-card top-amber modal">
     <div class="modal-head">
       <div class="modal-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        <span class="sq-icon amber" style="width:28px;height:28px;border-radius:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </span>
         <span id="rotTitle">Change IP (Zero-Downtime)</span>
       </div>
       <button class="modal-close" onclick="cancelRotate()" aria-label="Close">&times;</button>
@@ -1314,10 +1776,12 @@
 
 <!-- Edit Port Modal -->
 <div id="portModal" class="modal-backdrop">
-  <div class="modal" style="max-width:450px;">
-    <div class="modal-head main-head">
+  <div class="sr-card top-crimson modal" style="max-width:440px;">
+    <div class="modal-head">
       <div class="modal-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+        <span class="sq-icon crimson" style="width:28px;height:28px;border-radius:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+        </span>
         <span id="portTitle">Change Local SOCKS5 Port</span>
       </div>
       <button class="modal-close" onclick="closeModal('portModal')" aria-label="Close">&times;</button>
@@ -1325,16 +1789,16 @@
     <div class="modal-body">
       <div class="field-row">
         <label class="field-label" for="portInput">New Local Port (40000 - 59000)</label>
-        <input id="portInput" class="nb-input" type="number" min="40000" max="59000" style="width:100%;" />
+        <input id="portInput" class="sr-input" type="number" min="40000" max="59000" style="width:100%;" />
       </div>
       <div class="info-note">
         Checks conflicts against server, PsiRoute &amp; HideRoute ports, restarts active node, and updates synced VPN panels automatically.
       </div>
     </div>
     <div class="modal-foot">
-      <button class="nb-btn soft" onclick="closeModal('portModal')">Cancel</button>
-      <button id="btnSavePort" class="nb-btn mint" onclick="savePort()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <button class="sr-btn" onclick="closeModal('portModal')">Cancel</button>
+      <button id="btnSavePort" class="sr-btn lime" onclick="savePort()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         Save Port
       </button>
     </div>
@@ -1343,10 +1807,12 @@
 
 <!-- Web Panel Settings Modal -->
 <div id="webModal" class="modal-backdrop">
-  <div class="modal" style="max-width:530px;">
-    <div class="modal-head sky-head">
+  <div class="sr-card top-sky modal" style="max-width:520px;">
+    <div class="modal-head">
       <div class="modal-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span class="sq-icon sky" style="width:28px;height:28px;border-radius:7px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        </span>
         Private Web Panel Link
       </div>
       <button class="modal-close" onclick="closeModal('webModal')" aria-label="Close">&times;</button>
@@ -1356,8 +1822,8 @@
         <label class="field-label" for="webUrlInput">Unique Private Panel URL (No Password Required)</label>
         <div class="secret-bar">
           <input id="webUrlInput" type="text" readonly />
-          <button class="nb-btn sm sky" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <button class="sr-btn sm sky" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
             Copy
           </button>
         </div>
@@ -1365,9 +1831,9 @@
       <div class="field-row">
         <label class="field-label" for="webPortInput">Change Panel Port (1024 - 65000, blank = random)</label>
         <div class="input-inline">
-          <input id="webPortInput" class="nb-input" type="number" min="1024" max="65000" placeholder="Leave blank for random free port" />
-          <button id="btnWebPort" class="nb-btn soft" onclick="updateWebSetting('port')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <input id="webPortInput" class="sr-input" type="number" min="1024" max="65000" placeholder="Leave blank for random free port" />
+          <button id="btnWebPort" class="sr-btn" onclick="updateWebSetting('port')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             Apply Port
           </button>
         </div>
@@ -1377,12 +1843,12 @@
       </div>
     </div>
     <div class="modal-foot">
-      <button id="btnRegenUrl" class="nb-btn yellow" onclick="updateWebSetting('regenerate')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+      <button id="btnRegenUrl" class="sr-btn amber" onclick="updateWebSetting('regenerate')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         Regenerate Link
       </button>
-      <button class="nb-btn mint" onclick="closeModal('webModal')">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <button class="sr-btn lime" onclick="closeModal('webModal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         Done
       </button>
     </div>
@@ -1403,17 +1869,17 @@ let EDIT_PORT_ID = null;
 let ROTATE_CTX = { id: null, seen: [], token: null, busy: false };
 
 const ICONS = {
-  power: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>',
-  stop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
-  rotate: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
-  gauge: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
-  port: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>',
+  power: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>',
+  stop: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
+  rotate: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+  gauge: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+  port: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>',
   copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
-  term: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>',
-  pin: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
-  activity: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>',
-  clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+  term: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  cpu: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+  clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 };
 
 const INLINE_FLAGS = {
@@ -1446,7 +1912,7 @@ const INLINE_FLAGS = {
 };
 
 function flagSvg(code) {
-  return INLINE_FLAGS[code] || `<span style="font-size:11px;font-weight:900;">${esc(code)}</span>`;
+  return INLINE_FLAGS[code] || `<span style="font-size:11px;font-weight:800;">${esc(code)}</span>`;
 }
 
 function esc(s) {
@@ -1480,25 +1946,26 @@ function fallbackCopy(text, label) {
   toast(label, "ok");
 }
 
+function openSidebar() {
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("sbBackdrop").classList.add("open");
+}
+
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sbBackdrop").classList.remove("open");
+}
+
+function setTheme(mode) {
+  document.documentElement.setAttribute("data-theme", mode);
+  localStorage.setItem("pr_theme", mode);
+  document.getElementById("thmDark").classList.toggle("active", mode === "dark");
+  document.getElementById("thmLight").classList.toggle("active", mode === "light");
+}
+
 function initTheme() {
-  const saved = localStorage.getItem("pr_theme") || "light";
-  document.documentElement.setAttribute("data-theme", saved);
-  updateThemeButton(saved);
-}
-
-function updateThemeButton(mode) {
-  const sunSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
-  const moonSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-  const btn = document.getElementById("btnTheme");
-  if (btn) btn.innerHTML = mode === "dark" ? sunSvg : moonSvg;
-}
-
-function toggleTheme() {
-  const cur = document.documentElement.getAttribute("data-theme") || "light";
-  const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", next);
-  localStorage.setItem("pr_theme", next);
-  updateThemeButton(next);
+  const saved = localStorage.getItem("pr_theme") || "dark";
+  setTheme(saved);
 }
 
 function toggleAutoBestDD(ev) {
@@ -1511,7 +1978,7 @@ function toggleAutoBestDD(ev) {
 function selectAutoBest(n) {
   AUTO_BEST_COUNT = n;
   document.getElementById("ddLabel").textContent = n === 1 ? "1 Node" : `${n} Nodes`;
-  document.querySelectorAll("#ddMenu .nb-dd-item").forEach(el => {
+  document.querySelectorAll("#ddMenu .ab-item").forEach(el => {
     const active = Number(el.dataset.val) === n;
     el.classList.toggle("selected", active);
     el.querySelector(".dd-chk").innerHTML = active ? "&#10003;" : "";
@@ -1532,6 +1999,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     const dd = document.getElementById("autoBestDD");
     if (dd) dd.classList.remove("open");
+    closeSidebar();
   }
 });
 
@@ -1546,6 +2014,18 @@ function clearSearch() {
   input.value = "";
   document.getElementById("searchClear").classList.remove("show");
   input.focus();
+  renderCards();
+}
+
+function navFilter(f) {
+  CURRENT_FILTER = f;
+  document.getElementById("navAll").classList.toggle("active", f === "all");
+  document.getElementById("navOn").classList.toggle("active", f === "active");
+  document.getElementById("navOff").classList.toggle("active", f === "stopped");
+  document.getElementById("fltAll").classList.toggle("active", f === "all");
+  document.getElementById("fltOn").classList.toggle("active", f === "active");
+  document.getElementById("fltOff").classList.toggle("active", f === "stopped");
+  closeSidebar();
   renderCards();
 }
 
@@ -1564,13 +2044,6 @@ async function apiPost(path, body = {}) {
     body: JSON.stringify(body)
   });
   return await res.json();
-}
-
-function setFilter(f, btn) {
-  CURRENT_FILTER = f;
-  document.querySelectorAll(".filter-seg button").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderCards();
 }
 
 async function loadStatus(force = false) {
@@ -1593,25 +2066,40 @@ function renderHeader() {
   if (!STATE) return;
   const ver = `v${STATE.version}`;
   document.getElementById("verPill").textContent = ver;
-  document.getElementById("footVer").textContent = ver;
-  document.getElementById("statNodes").textContent = `${STATE.active_count} / ${STATE.total_count}`;
-  document.getElementById("statUsage").textContent = `${STATE.total_cpu.toFixed(1)}% / ${STATE.total_ram_mb.toFixed(1)}M`;
-
-  const pill = document.getElementById("statNodePill");
-  pill.innerHTML = STATE.active_count > 0 ? '<span class="dot-live"></span> LIVE' : "IDLE";
-  pill.className = `nb-badge ${STATE.active_count > 0 ? "online" : "offline"}`;
-
-  const wdPill = document.getElementById("wdPill");
-  wdPill.textContent = STATE.watchdog_active ? "ON" : "OFF";
-  wdPill.className = `nb-badge ${STATE.watchdog_active ? "online" : "main"}`;
-
-  document.getElementById("statPanels").textContent =
-    STATE.panels && STATE.panels.length ? STATE.panels.join(" + ") : "Standalone";
+  document.getElementById("sbVer").textContent = ver;
 
   const offCnt = STATE.total_count - STATE.active_count;
+  document.getElementById("sbAllCnt").textContent = STATE.total_count;
+  document.getElementById("sbOnCnt").textContent = STATE.active_count;
+  document.getElementById("sbOffCnt").textContent = offCnt;
+
   document.getElementById("fltAll").textContent = `All (${STATE.total_count})`;
   document.getElementById("fltOn").textContent = `Online (${STATE.active_count})`;
   document.getElementById("fltOff").textContent = `Offline (${offCnt})`;
+
+  document.getElementById("statNodes").textContent = `${STATE.active_count} / ${STATE.total_count}`;
+  document.getElementById("statUsage").textContent = `${STATE.total_cpu.toFixed(1)}% / ${STATE.total_ram_mb.toFixed(1)}M`;
+
+  const nodePct = STATE.total_count > 0 ? Math.min(100, Math.round((STATE.active_count / STATE.total_count) * 100)) : 0;
+  document.getElementById("barNodes").style.width = `${STATE.active_count > 0 ? Math.max(10, nodePct) : 0}%`;
+  document.getElementById("statNodeTag").textContent = STATE.active_count > 0 ? "LIVE" : "IDLE";
+
+  const ramPct = Math.min(100, Math.max(4, Math.round((STATE.total_ram_mb / 256) * 100)));
+  document.getElementById("barUsage").style.width = `${STATE.active_count > 0 ? ramPct : 0}%`;
+
+  const topPill = document.getElementById("topLivePill");
+  const topText = document.getElementById("topLiveText");
+  topPill.classList.toggle("is-live", STATE.active_count > 0);
+  topText.innerHTML = STATE.active_count > 0
+    ? `<span class="hide-xs">Psiphon &middot; </span>${STATE.active_count} running`
+    : `<span class="hide-xs">Psiphon &middot; </span>idle`;
+
+  document.getElementById("wdStatus").textContent = STATE.watchdog_active ? "ON" : "OFF";
+  document.getElementById("barWatchdog").style.width = STATE.watchdog_active ? "100%" : "0%";
+
+  const hasPanels = STATE.panels && STATE.panels.length > 0;
+  document.getElementById("statPanels").textContent = hasPanels ? STATE.panels.join(" + ") : "Standalone";
+  document.getElementById("barPanels").style.width = hasPanels ? "100%" : "25%";
 }
 
 function renderCards() {
@@ -1636,7 +2124,7 @@ function renderCards() {
 
   const grid = document.getElementById("nodesGrid");
   if (!list.length) {
-    grid.innerHTML = `<div class="nb-card empty-state">No matching locations found.</div>`;
+    grid.innerHTML = `<div class="sr-card empty-state">No matching locations found.</div>`;
     return;
   }
 
@@ -1644,53 +2132,72 @@ function renderCards() {
     const busy = BUSY_IDS.has(loc.id);
     const endpoint = `127.0.0.1:${loc.port}`;
     const safeLabel = esc(`${loc.name} (${loc.code})`).replace(/'/g, "&#39;");
+    const safeIp = esc(loc.exit_ip || "").replace(/'/g, "&#39;");
 
     const telemetry = loc.active ? `
-      <div class="bento-meta">
-        <div class="bento-tile ip-tile">
-          <div class="bento-head">${ICONS.pin} Exit IP &amp; Datacenter</div>
-          <div class="bento-val">${esc(loc.exit_ip || "connecting...")}</div>
-          <div class="bento-sub">${esc(loc.geo || "-")}</div>
+      <div class="sr-meta-grid">
+        <div class="sr-tile ip-tile">
+          <span class="tile-sq">${ICONS.pin}</span>
+          <div class="tile-body">
+            <div class="tile-lbl">Exit IP &amp; Datacenter</div>
+            <div class="tile-val-row">
+              <span class="tile-val">${esc(loc.exit_ip || "connecting...")}</span>
+              ${loc.exit_ip ? `<button type="button" class="tile-copy-btn" title="Copy Exit IP" onclick="copyText('${safeIp}', 'Copied IP ${safeIp}')">${ICONS.copy}</button>` : ""}
+            </div>
+            <div class="tile-sub">${esc(loc.geo || "-")}</div>
+          </div>
         </div>
-        <div class="bento-tile cpu-tile">
-          <div class="bento-head">${ICONS.activity} CPU / RAM</div>
-          <div class="bento-val">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</div>
+
+        <div class="sr-tile cpu-tile">
+          <span class="tile-sq">${ICONS.cpu}</span>
+          <div class="tile-body">
+            <div class="tile-lbl">CPU / RAM</div>
+            <div class="tile-val-row">
+              <span class="tile-val">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</span>
+            </div>
+          </div>
         </div>
-        <div class="bento-tile up-tile">
-          <div class="bento-head">${ICONS.clock} Uptime</div>
-          <div class="bento-val">${esc(loc.uptime)}</div>
+
+        <div class="sr-tile up-tile">
+          <span class="tile-sq">${ICONS.clock}</span>
+          <div class="tile-body">
+            <div class="tile-lbl">Uptime</div>
+            <div class="tile-val-row">
+              <span class="tile-val">${esc(loc.uptime)}</span>
+            </div>
+          </div>
         </div>
       </div>
     ` : "";
 
     const actions = loc.active ? `
       <div class="node-actions">
-        <button class="nb-btn main" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, false)">
+        <button class="sr-btn crimson" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, false)">
           ${busy ? '<span class="spinner"></span>' : `${ICONS.stop} Stop`}
         </button>
-        <button class="nb-btn yellow" ${busy ? "disabled" : ""} onclick="openRotateModal(${loc.id})">
+        <button class="sr-btn amber" ${busy ? "disabled" : ""} onclick="openRotateModal(${loc.id})">
           ${ICONS.rotate} Rotate IP
         </button>
-        <button class="nb-btn sky" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">
+        <button class="sr-btn sky" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">
           ${ICONS.gauge} Speed Test
         </button>
-        <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">
+        <button class="sr-btn" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">
           ${ICONS.port} Port
         </button>
       </div>
     ` : `
       <div class="node-actions">
-        <button class="nb-btn mint" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">
+        <button class="sr-btn lime" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">
           ${busy ? '<span class="spinner"></span>' : `${ICONS.power} Start Node`}
         </button>
-        <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">
+        <button class="sr-btn" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">
           ${ICONS.port} Change Port
         </button>
       </div>
     `;
 
     return `
-      <article class="nb-card node-card ${loc.active ? "is-online" : ""}">
+      <article class="sr-card ${loc.active ? "top-lime" : ""} node-card">
         <div class="node-top">
           <div class="node-id-group">
             <div class="flag-box">${flagSvg(loc.code)}</div>
@@ -1699,7 +2206,7 @@ function renderCards() {
               <div class="node-sub">#${String(loc.id).padStart(2, "0")} &middot; ${esc(loc.code)}</div>
             </div>
           </div>
-          <span class="nb-badge ${loc.active ? "online" : "offline"}">
+          <span class="sr-badge ${loc.active ? "online" : "offline"}">
             ${loc.active ? '<span class="dot-live"></span> ONLINE' : "OFFLINE"}
           </span>
         </div>
@@ -1793,18 +2300,18 @@ async function runSpeedTest(targetId) {
       return;
     }
     content.innerHTML = `<div class="speed-grid">${rows.map(x => {
-      const lossCls = x.loss_pct === 0 ? "online" : (x.loss_pct < 50 ? "yellow" : "main");
+      const lossCls = x.loss_pct === 0 ? "online" : (x.loss_pct < 50 ? "amber" : "crimson");
       return `
         <div class="speed-item">
           <div class="speed-item-top">
             <div style="display:flex;align-items:center;gap:8px;">
               <div class="flag-box" style="width:32px;height:22px;">${flagSvg(x.code)}</div>
               <div>
-                <div style="font-weight:700;font-size:14px;">${esc(x.name)} (${esc(x.code)})</div>
-                <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--muted);font-weight:700;">127.0.0.1:${x.port} &middot; ${esc(x.ip)}</div>
+                <div style="font-weight:800;font-size:13.5px;">${esc(x.name)} (${esc(x.code)})</div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);font-weight:700;">127.0.0.1:${x.port} &middot; ${esc(x.ip)}</div>
               </div>
             </div>
-            <span class="nb-badge ${lossCls}">${x.loss_pct}% LOSS</span>
+            <span class="sr-badge ${lossCls}">${x.loss_pct}% LOSS</span>
           </div>
           <div class="speed-metrics">
             <div>
@@ -1820,12 +2327,12 @@ async function runSpeedTest(targetId) {
               <div class="speed-metric-val">${x.dl_mbps.toFixed(1)} Mbps</div>
             </div>
           </div>
-          <div style="font-size:12px;font-weight:700;color:var(--muted);">${esc(x.geo)}</div>
+          <div style="font-size:12px;font-weight:600;color:var(--muted);">${esc(x.geo)}</div>
         </div>
       `;
     }).join("")}</div>`;
   } catch (e) {
-    content.innerHTML = `<div style="padding:10px 4px;font-weight:700;color:var(--main);">Speed test failed.</div>`;
+    content.innerHTML = `<div style="padding:10px 4px;font-weight:700;color:var(--crimson);">Speed test failed.</div>`;
   }
 }
 
@@ -1889,7 +2396,7 @@ async function probeNextIp() {
     ? `Change IP — ${loc.name} (${loc.code}) :${loc.port}`
     : `Change IP — #${ROTATE_CTX.id}`;
   document.getElementById("rotBody").innerHTML = `
-    <div style="display:flex;align-items:center;gap:12px;padding:20px 4px;font-weight:700;">
+    <div style="display:flex;align-items:center;gap:12px;padding:18px 4px;font-weight:700;">
       <span class="spinner" style="width:18px;height:18px;"></span>
       <div>
         <div>Probing an alternative server without disconnecting live node...</div>
@@ -1897,15 +2404,15 @@ async function probeNextIp() {
       </div>
     </div>
   `;
-  document.getElementById("rotFoot").innerHTML = `<button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>`;
+  document.getElementById("rotFoot").innerHTML = `<button class="sr-btn" onclick="cancelRotate()">Keep Current</button>`;
 
   try {
     const r = await apiPost("node/rotate/probe", { id: ROTATE_CTX.id, seen: ROTATE_CTX.seen });
     if (!r.ok || !r.data) {
-      document.getElementById("rotBody").innerHTML = `<div style="padding:12px 4px;font-weight:700;color:var(--main);">${esc(r.error || "Could not reach alternative server.")}</div>`;
+      document.getElementById("rotBody").innerHTML = `<div style="padding:12px 4px;font-weight:700;color:var(--crimson);">${esc(r.error || "Could not reach alternative server.")}</div>`;
       document.getElementById("rotFoot").innerHTML = `
-        <button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>
-        <button class="nb-btn yellow" onclick="probeNextIp()">${ICONS.rotate} Retry Probe</button>
+        <button class="sr-btn" onclick="cancelRotate()">Keep Current</button>
+        <button class="sr-btn amber" onclick="probeNextIp()">${ICONS.rotate} Retry Probe</button>
       `;
       return;
     }
@@ -1920,28 +2427,28 @@ async function probeNextIp() {
 
     document.getElementById("rotBody").innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span class="nb-badge online"><span class="dot-live"></span> LIVE NODE ACTIVE — ZERO DOWNTIME</span>
+        <span class="sr-badge online"><span class="dot-live"></span> LIVE NODE ACTIVE — ZERO DOWNTIME</span>
         <span style="font-size:12px;font-weight:700;color:var(--muted);">Checked ${ROTATE_CTX.seen.length} candidate(s)</span>
       </div>
       <div class="compare-grid">
         <div class="compare-card">
-          <span class="nb-badge offline">CURRENT SERVER</span>
+          <span class="sr-badge offline">CURRENT SERVER</span>
           <div class="compare-ip">${esc(d.current.ip)}</div>
-          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);">${curPing}</strong></div>
+          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);color:var(--text);">${curPing}</strong></div>
           <div class="compare-meta" style="margin-top:4px;">${esc(d.current.geo)}</div>
         </div>
         <div class="compare-card cand">
-          <span class="nb-badge online">NEW CANDIDATE</span>
+          <span class="sr-badge online">NEW CANDIDATE</span>
           <div class="compare-ip">${esc(d.candidate.ip)}</div>
-          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);">${newPing}</strong> ${faster ? '<span class="nb-badge online" style="height:20px;margin-left:5px;">FASTER</span>' : ''}</div>
+          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);color:var(--text);">${newPing}</strong> ${faster ? '<span class="sr-badge online" style="height:19px;margin-left:5px;">FASTER</span>' : ''}</div>
           <div class="compare-meta" style="margin-top:4px;">${esc(d.candidate.geo)}</div>
         </div>
       </div>
     `;
     document.getElementById("rotFoot").innerHTML = `
-      <button class="nb-btn soft" onclick="cancelRotate()">Keep Current</button>
-      <button class="nb-btn yellow" onclick="probeNextIp()">${ICONS.rotate} Next IP</button>
-      <button id="btnApplyRot" class="nb-btn mint" onclick="applyRotate()">${ICONS.check} Apply New IP</button>
+      <button class="sr-btn" onclick="cancelRotate()">Keep Current</button>
+      <button class="sr-btn amber" onclick="probeNextIp()">${ICONS.rotate} Next IP</button>
+      <button id="btnApplyRot" class="sr-btn lime" onclick="applyRotate()">${ICONS.check} Apply New IP</button>
     `;
   } catch (e) {
     toast("Probe request failed.", "err");
@@ -2013,7 +2520,7 @@ async function confirmUpdate() {
   const btn = document.getElementById("btnUpdate");
   const origHtml = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = `<span class="spinner"></span>`;
+  btn.innerHTML = `<span class="sb-item-left"><span class="spinner"></span> Updating...</span>`;
   try {
     const r = await apiPost("update", {});
     if (r.ok) {

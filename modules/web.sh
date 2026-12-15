@@ -107,7 +107,7 @@ get_web_panel_url() {
 install_web_systemd_service() {
     cat > /etc/systemd/system/psiroute-web.service <<EOF
 [Unit]
-Description=PsiRoute Neobrutalist Web Panel
+Description=PsiRoute Web Panel
 After=network-online.target
 Wants=network-online.target
 

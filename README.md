@@ -22,7 +22,7 @@
 
 <br/>
 
-**A bold, ultra-lightweight multi-location pure Psiphon SOCKS5 gateway + Neobrutalist Web Panel — zero accounts, 26 live-verified countries, built for any proxy panel or Linux server.**
+**A bold, ultra-lightweight multi-location pure Psiphon SOCKS5 gateway + Sidebar Web Panel — zero accounts, 26 live-verified countries, built for any proxy panel or Linux server.**
 
 *No login required. Official pure Psiphon core. Unlimited traffic (~10–15 Mbps per tunnel). Unique private Web Panel per VPS.*
 
@@ -110,7 +110,7 @@ Automatically detects **3x-ui / x-ui**, **Marzban**, **PasarGuard**, and **Marzn
 </tr>
 <tr>
 <td valign="top"><b>[8] Web Panel</b></td>
-<td>Neobrutalist crimson Web UI (Light/Dark) with a unique random port &amp; 16-char secret URL per VPS (stealth <code>404</code> on invalid paths).</td>
+<td>Modern left-sidebar Web Panel (Dark/Light) with a unique random port &amp; 16-char secret URL per VPS (stealth <code>404</code> on invalid paths).</td>
 </tr>
 <tr>
 <td valign="top"><b>[9] Update PsiRoute</b></td>
@@ -218,7 +218,7 @@ PsiRoute/
 │   └── web.sh               Unique random port/path Web Panel manager
 ├── web/
 │   ├── server.py            Zero-dependency Python stdlib REST API & stealth router
-│   └── index.html           Neobrutalist crimson Web Panel (Light/Dark mode)
+│   └── index.html           Sidebar Web Panel (Dark/Light mode)
 ├── scripts/
 │   └── install.sh           One-click Ubuntu / Debian installer
 ├── LICENSE                  Strict Proprietary License (All Rights Reserved)
