@@ -25,19 +25,88 @@ EOF
     systemctl daemon-reload
 }
 
+print_start_results_table() {
+    local -n rows_ref=$1
+    local connected_cnt="$2"
+
+    echo ""
+    echo -e "  ${C4}╭────┬──────┬────────────────┬─────────────────┬─────────────────┬────────────────╮${NC}"
+    printf "  ${C4}│${NC} ${BOLD}${C1}%-2s${NC} ${C4}│${NC} ${BOLD}${C1}%-4s${NC} ${C4}│${NC} ${BOLD}${C1}%-14s${NC} ${C4}│${NC} ${BOLD}${C1}%-15s${NC} ${C4}│${NC} ${BOLD}${C1}%-15s${NC} ${C4}│${NC} ${BOLD}${C1}%-14s${NC} ${C4}│${NC}\n" \
+        "ID" "CODE" "COUNTRY" "ENDPOINT" "EXIT IP" "PANEL SYNC"
+    echo -e "  ${C4}├────┼──────┼────────────────┼─────────────────┼─────────────────┼────────────────┤${NC}"
+
+    local row
+    for row in "${rows_ref[@]}"; do
+        local r_id r_code r_name r_port r_ip r_sync r_state
+        IFS='|' read -r r_id r_code r_name r_port r_ip r_sync r_state <<< "${row}"
+        local ip_col="${BGREEN}" sync_col="${TEAL}"
+        case "${r_state}" in
+            boot)    ip_col="${YELLOW}" ;;
+            already) ip_col="${AMBER}" ;;
+            fail)    ip_col="${BRED}" ;;
+        esac
+        [[ "${r_sync}" == "Standalone" || "${r_sync}" == "-" ]] && sync_col="${GRAY}"
+        printf "  ${C4}│${NC} ${C6}%-2s${NC} ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-14s${NC} ${C4}│${NC} ${C6}%-15s${NC} ${C4}│${NC} ${ip_col}%-15s${NC} ${C4}│${NC} ${sync_col}%-14s${NC} ${C4}│${NC}\n" \
+            "${r_id:0:2}" "${r_code:0:4}" "${r_name:0:14}" "127.0.0.1:${r_port}" "${r_ip:0:15}" "${r_sync:0:14}"
+    done
+
+    local wd_text="OFF" wd_col="${BRED}"
+    if systemctl is-active --quiet psiroute-watchdog.timer 2>/dev/null; then
+        wd_text="ON"
+        wd_col="${BGREEN}"
+    fi
+    local conn_str="${connected_cnt} node(s)"
+    echo -e "  ${C4}├────┴──────┴────────────────┴─────────────────┴─────────────────┴────────────────┤${NC}"
+    printf "  ${C4}│${NC}  ${C1}Connected:${NC} ${BGREEN}%-11s${NC} ${C4}│${NC}  ${C1}Outbound Tag:${NC} ${C6}%-15s${NC} ${C4}│${NC}  ${C1}Watchdog:${NC} ${wd_col}%-3s${NC}       ${C4}│${NC}\n" \
+        "${conn_str}" "PsiRoute-<CODE>" "${wd_text}"
+    echo -e "  ${C4}╰─────────────────────────────────────────────────────────────────────────────────╯${NC}"
+}
+
+print_stop_results_table() {
+    local -n srows_ref=$1
+    local stopped_cnt="$2"
+
+    echo ""
+    echo -e "  ${C4}╭────┬──────┬────────────────┬─────────────────┬─────────────────┬────────────────╮${NC}"
+    printf "  ${C4}│${NC} ${BOLD}${C1}%-2s${NC} ${C4}│${NC} ${BOLD}${C1}%-4s${NC} ${C4}│${NC} ${BOLD}${C1}%-14s${NC} ${C4}│${NC} ${BOLD}${C1}%-15s${NC} ${C4}│${NC} ${BOLD}${C1}%-15s${NC} ${C4}│${NC} ${BOLD}${C1}%-14s${NC} ${C4}│${NC}\n" \
+        "ID" "CODE" "COUNTRY" "ENDPOINT" "STATE" "PANEL SYNC"
+    echo -e "  ${C4}├────┼──────┼────────────────┼─────────────────┼─────────────────┼────────────────┤${NC}"
+
+    local row
+    for row in "${srows_ref[@]}"; do
+        local r_id r_code r_name r_port r_state r_sync
+        IFS='|' read -r r_id r_code r_name r_port r_state r_sync <<< "${row}"
+        local sync_col="${TEAL}"
+        [[ "${r_sync}" == "Standalone" || "${r_sync}" == "-" ]] && sync_col="${GRAY}"
+        printf "  ${C4}│${NC} ${C6}%-2s${NC} ${C4}│${NC} ${C1}%-4s${NC} ${C4}│${NC} ${C6}%-14s${NC} ${C4}│${NC} ${GRAY}%-15s${NC} ${C4}│${NC} ${BRED}%-15s${NC} ${C4}│${NC} ${sync_col}%-14s${NC} ${C4}│${NC}\n" \
+            "${r_id:0:2}" "${r_code:0:4}" "${r_name:0:14}" "127.0.0.1:${r_port}" "${r_state:0:15}" "${r_sync:0:14}"
+    done
+
+    local stop_str="${stopped_cnt} node(s) stopped"
+    echo -e "  ${C4}├────┴──────┴────────────────┴─────────────────┴─────────────────┴────────────────┤${NC}"
+    printf "  ${C4}│${NC}  ${C1}Summary:${NC} ${C6}%-69s${NC} ${C4}│${NC}\n" "${stop_str}"
+    echo -e "  ${C4}╰─────────────────────────────────────────────────────────────────────────────────╯${NC}"
+}
+
+LAST_START_ROW=""
+
 start_location() {
     local id="$1"
     local reload_flag="${2:-reload}"
+    local quiet_ui="${3:-verbose}"
+    LAST_START_ROW=""
+
     local loc_line
     loc_line=$(get_location_by_id "${id}")
     if [[ -z "${loc_line}" ]]; then
-        log_err "Location ID #${id} does not exist."
+        [[ "${quiet_ui}" != "quiet" ]] && log_err "Location ID #${id} does not exist."
         return 1
     fi
     IFS='|' read -r _ code name port <<< "${loc_line}"
 
     if systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
-        log_warn "Location #${id} (${code}) is already running on 127.0.0.1:${port}."
+        LAST_START_ROW="${id}|${code}|${name}|${port}|ALREADY ON|-|already"
+        [[ "${quiet_ui}" != "quiet" ]] && log_warn "Location #${id} (${code}) is already running on 127.0.0.1:${port}."
         return 0
     fi
 
@@ -47,7 +116,7 @@ start_location() {
     systemctl --no-ask-password enable "psiroute@${id}.service" >/dev/null 2>&1
     systemctl --no-ask-password start "psiroute@${id}.service"
 
-    log_info "Connecting #${id} (${name})..."
+    printf "  ${C1}[..]${NC} ${C6}Connecting #%-2s (%s) on 127.0.0.1:%s...${NC}\r" "${id}" "${name}" "${port}"
     local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
     local waited=0
     local exit_ip=""
@@ -55,8 +124,10 @@ start_location() {
         sleep 2
         waited=$((waited + 2))
         if ! systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
+            printf "\r\033[K"
+            LAST_START_ROW="${id}|${code}|${name}|${port}|FAILED|-|fail"
             log_err "Node #${id} (${code}) failed to start. Recent log:"
-            tail -n 15 "${log_file}" 2>/dev/null || true
+            tail -n 10 "${log_file}" 2>/dev/null || true
             return 1
         fi
         if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null; then
@@ -67,26 +138,41 @@ start_location() {
             [[ -n "${exit_ip}" ]] && break
         fi
     done
+    printf "\r\033[K"
+
+    panel_sync_upsert "${code}" "${port}" "${reload_flag}" "quiet"
+    local sync_cell="${LAST_PANEL_SYNC_LABEL}"
+    [[ "${sync_cell}" != "Standalone" ]] && sync_cell="${sync_cell} (OK)"
 
     if [[ -n "${exit_ip}" ]]; then
-        log_ok "Connected #${id} (${name})  |  socks5://127.0.0.1:${port}  |  IP: ${exit_ip}"
+        LAST_START_ROW="${id}|${code}|${name}|${port}|${exit_ip}|${sync_cell}|ok"
     else
-        log_ok "Started #${id} (${name})  |  socks5://127.0.0.1:${port}  |  Bootstrapping tunnel..."
+        LAST_START_ROW="${id}|${code}|${name}|${port}|bootstrapping..|${sync_cell}|boot"
     fi
-    panel_sync_upsert "${code}" "${port}" "${reload_flag}"
 }
+
+LAST_STOP_ROW=""
 
 stop_location() {
     local id="$1"
     local reload_flag="${2:-reload}"
-    local code
-    code=$(get_location_field "${id}" 2)
-    [[ -z "${code}" ]] && { log_err "Location ID #${id} not found."; return 1; }
+    local quiet_ui="${3:-verbose}"
+    LAST_STOP_ROW=""
+
+    local loc_line
+    loc_line=$(get_location_by_id "${id}")
+    if [[ -z "${loc_line}" ]]; then
+        [[ "${quiet_ui}" != "quiet" ]] && log_err "Location ID #${id} not found."
+        return 1
+    fi
+    IFS='|' read -r _ code name port <<< "${loc_line}"
 
     systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
     systemctl --no-ask-password disable "psiroute@${id}.service" >/dev/null 2>&1 || true
-    log_ok "Stopped #${id} (${code})."
-    panel_sync_remove "${code}" "${reload_flag}"
+    panel_sync_remove "${code}" "${reload_flag}" "quiet"
+    local sync_cell="${LAST_PANEL_SYNC_LABEL}"
+    [[ "${sync_cell}" != "Standalone" ]] && sync_cell="${sync_cell} (Del)"
+    LAST_STOP_ROW="${id}|${code}|${name}|${port}|STOPPED|${sync_cell}"
 }
 
 stop_all_locations() {
@@ -96,18 +182,39 @@ stop_all_locations() {
         log_warn "No active locations are running."
         return 0
     fi
-    log_info "Stopping all active PsiRoute locations..."
+    local stop_rows=()
+    local count=0
+    local id loc_line code name port
     for id in ${running_ids}; do
+        loc_line=$(get_location_by_id "${id}")
         systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
         systemctl --no-ask-password disable "psiroute@${id}.service" >/dev/null 2>&1 || true
+        if [[ -n "${loc_line}" ]]; then
+            IFS='|' read -r _ code name port <<< "${loc_line}"
+            stop_rows+=("${id}|${code}|${name}|${port}|STOPPED|")
+            ((count++))
+        fi
     done
-    panel_sync_remove_all
-    log_ok "All locations stopped."
+    panel_sync_remove_all "quiet"
+    local sync_cell="${LAST_PANEL_SYNC_LABEL}"
+    [[ "${sync_cell}" != "Standalone" ]] && sync_cell="${sync_cell} (Del)"
+    local final_rows=()
+    local r
+    for r in "${stop_rows[@]}"; do
+        final_rows+=("${r}${sync_cell}")
+    done
+    print_stop_results_table final_rows "${count}"
 }
 
 auto_best_connect() {
     print_banner
     print_section_header "Auto-Best Quick Connect"
+
+    echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+    echo -e "  ${C4}│${NC}  ${C1}Priority Pool :${NC}  ${C6}DE  |  NL  |  US  |  GB  |  FR  |  CH  |  SE  | AT${NC} ${C4}│${NC}"
+    echo -e "  ${C4}│${NC}  ${C1}Engine        :${NC}  ${GRAY}Pure Psiphon  |  127.0.0.1 SOCKS5  |  ~10M RAM${NC}     ${C4}│${NC}"
+    echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
+    echo ""
 
     read -rp "$(echo -e "  ${C1}>${NC} ${C6}How many locations do you want to start? (1-5, default: 2):${NC} ")" count
     count="${count:-2}"
@@ -118,24 +225,29 @@ auto_best_connect() {
 
     local candidates=(1 2 3 4 5 7 8 12)
     local started=0
+    local start_rows=()
     echo ""
     for id in "${candidates[@]}"; do
         (( started >= count )) && break
         if systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
             continue
         fi
-        if start_location "${id}" "no-reload"; then
+        if start_location "${id}" "no-reload" "quiet"; then
             ((started++))
+            [[ -n "${LAST_START_ROW}" ]] && start_rows+=("${LAST_START_ROW}")
+        elif [[ -n "${LAST_START_ROW}" ]]; then
+            start_rows+=("${LAST_START_ROW}")
         fi
     done
 
     if (( started > 0 )); then
         panel_sync_reload_all
-        echo ""
-        log_ok "Connected ${started} top Psiphon location(s) successfully."
+    fi
+
+    if (( ${#start_rows[@]} > 0 )); then
+        print_start_results_table start_rows "${started}"
     else
-        echo ""
-        log_err "Could not connect new locations. Check Status Dashboard."
+        log_warn "All top priority locations are already running."
     fi
 }
 
@@ -234,7 +346,7 @@ start_locations_prompt() {
     print_section_header "Start Location(s)"
     list_locations_compact
     echo ""
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s)${NC} ${GRAY}(e.g. 1 or 1,2,5 or 1.4.8)${NC}: ")" input
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s)${NC} ${GRAY}(e.g. 1 or 1,2,5 or 1-3)${NC}: ")" input
     [[ -z "${input}" ]] && return 0
     echo ""
     local ids
@@ -244,12 +356,17 @@ start_locations_prompt() {
         return 0
     fi
     local started=0
+    local start_rows=()
     for id in "${ids[@]}"; do
-        if start_location "${id}" "no-reload"; then
-            ((started++))
+        if start_location "${id}" "no-reload" "quiet"; then
+            [[ -n "${LAST_START_ROW}" ]] && start_rows+=("${LAST_START_ROW}")
+            [[ "${LAST_START_ROW}" != *"|already" ]] && ((started++))
+        elif [[ -n "${LAST_START_ROW}" ]]; then
+            start_rows+=("${LAST_START_ROW}")
         fi
     done
     (( started > 0 )) && panel_sync_reload_all
+    (( ${#start_rows[@]} > 0 )) && print_start_results_table start_rows "${started}"
 }
 
 stop_locations_prompt() {
@@ -292,12 +409,15 @@ stop_locations_prompt() {
         return 0
     fi
     local stopped=0
+    local stop_rows=()
     for id in "${ids[@]}"; do
-        if stop_location "${id}" "no-reload"; then
+        if stop_location "${id}" "no-reload" "quiet"; then
             ((stopped++))
+            [[ -n "${LAST_STOP_ROW}" ]] && stop_rows+=("${LAST_STOP_ROW}")
         fi
     done
     (( stopped > 0 )) && panel_sync_reload_all
+    (( ${#stop_rows[@]} > 0 )) && print_stop_results_table stop_rows "${stopped}"
 }
 
 change_port_prompt() {
@@ -306,20 +426,37 @@ change_port_prompt() {
     list_locations_compact
     echo ""
     read -rp "$(echo -e "  ${C1}>${NC} ${C6}Location ID:${NC} ")" id
-    [[ -z "$(get_location_by_id "${id}")" ]] && { log_err "Invalid ID."; return 1; }
+    local loc_line
+    loc_line=$(get_location_by_id "${id}")
+    [[ -z "${loc_line}" ]] && { log_err "Invalid ID."; return 1; }
+    IFS='|' read -r _ code name old_port <<< "${loc_line}"
+
     read -rp "$(echo -e "  ${C1}>${NC} ${C6}New Port [${PORT_MIN}-${PORT_MAX}]:${NC} ")" new_port
     validate_port "${new_port}" || return 1
 
-    local code
-    code=$(get_location_field "${id}" 2)
     update_location_field "${id}" 4 "${new_port}"
+    local status_msg="Saved (node stopped)"
     if systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
         systemctl --no-ask-password restart "psiroute@${id}.service"
-        log_ok "Port updated to 127.0.0.1:${new_port} and service restarted."
-        panel_sync_upsert "${code}" "${new_port}"
-    else
-        log_ok "Port updated to 127.0.0.1:${new_port}."
+        panel_sync_upsert "${code}" "${new_port}" "reload" "quiet"
+        if [[ "${LAST_PANEL_SYNC_LABEL}" != "Standalone" ]]; then
+            status_msg="Restarted | ${LAST_PANEL_SYNC_LABEL} OK"
+        else
+            status_msg="Service restarted"
+        fi
     fi
+
+    local card_title="Port Updated  |  ${name} (${code})"
+    echo ""
+    echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+    printf "  ${C4}│${NC}  ${BOLD}${C6}%-66s${NC}  ${C4}│${NC}\n" "${card_title:0:66}"
+    echo -e "  ${C4}├──────────────┬────────────────────────┬──────────────────────────────┤${NC}"
+    printf "  ${C4}│${NC}  ${BOLD}${C1}%-11s${NC} ${C4}│${NC}  ${BOLD}${C1}%-21s${NC} ${C4}│${NC}  ${BOLD}${C1}%-27s${NC} ${C4}│${NC}\n" \
+        "OLD PORT" "NEW ENDPOINT" "STATUS"
+    echo -e "  ${C4}├──────────────┼────────────────────────┼──────────────────────────────┤${NC}"
+    printf "  ${C4}│${NC}  ${GRAY}%-11s${NC} ${C4}│${NC}  ${BGREEN}%-21s${NC} ${C4}│${NC}  ${TEAL}%-27s${NC} ${C4}│${NC}\n" \
+        "${old_port}" "127.0.0.1:${new_port}" "${status_msg:0:27}"
+    echo -e "  ${C4}╰──────────────┴────────────────────────┴──────────────────────────────╯${NC}"
 }
 
 write_probe_config() {
@@ -337,7 +474,9 @@ write_probe_config() {
   "EgressRegion": "${code}",
   "LocalSocksProxyPort": ${s_port},
   "LocalHttpProxyPort": ${h_port},
-  "UseIndistinguishableTLS": true
+  "UseIndistinguishableTLS": true,
+  "ConnectionWorkerPoolSize": 4,
+  "ConnectionWorkerPoolMaxSize": 4
 }
 EOF
 }
@@ -407,7 +546,7 @@ rotate_location_ip() {
             [[ -n "${cached_list}" && -f "${cached_list}" ]] && cp -f "${cached_list}" "${probe_dir}/data/remote_server_list" 2>/dev/null || true
             write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}"
 
-            "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
+            GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
             probe_pid=$!
 
             local waited=0
@@ -508,8 +647,14 @@ rotate_location_ip() {
                 if [[ -n "${final_ip}" ]]; then
                     local final_ping final_geo
                     final_ping=$(measure_ping_ms "${port}")
-                    final_geo=$(fetch_geo_info "${final_ip}" 32)
-                    log_ok "Active IP switched -> ${final_ip}  |  Ping: ${final_ping}  |  ${final_geo}"
+                    final_geo=$(fetch_geo_info "${final_ip}" 25)
+                    echo ""
+                    echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+                    printf "  ${C4}│${NC}  ${BGREEN}%-66s${NC}  ${C4}│${NC}\n" "Switched Successfully  |  ${name} (${code})  |  Port ${port}"
+                    echo -e "  ${C4}├────────────┬──────────────────┬─────────┬────────────────────────────┤${NC}"
+                    printf "  ${C4}│${NC}  ${BGREEN}%-9s${NC} ${C4}│${NC}  ${WHITE}%-15s${NC} ${C4}│${NC}  ${TEAL}%-6s${NC} ${C4}│${NC}  ${C6}%-25s${NC} ${C4}│${NC}\n" \
+                        "ACTIVE" "${final_ip:0:15}" "${final_ping:0:6}" "${final_geo:0:25}"
+                    echo -e "  ${C4}╰────────────┴──────────────────┴─────────┴────────────────────────────╯${NC}"
                 else
                     log_ok "Switched ${name} (${code}) to new server profile (bootstrapping...)."
                 fi

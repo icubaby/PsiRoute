@@ -138,7 +138,10 @@ update_psiroute() {
         done
     fi
 
-    log_ok "PsiRoute updated successfully! All ports and active nodes preserved."
+    echo ""
+    echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+    echo -e "  ${C4}│${NC}  ${BGREEN}[OK]${NC} ${C6}PsiRoute updated successfully! Ports & active nodes kept.${NC}      ${C4}│${NC}"
+    echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
     sleep 1
     exec /usr/local/bin/pr
 }

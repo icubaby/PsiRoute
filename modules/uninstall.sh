@@ -3,8 +3,14 @@
 uninstall_psiroute() {
     print_banner
     print_section_header "Uninstall PsiRoute"
-    echo -e "  ${BRED}WARNING:${NC} ${C6}This will stop all active nodes, remove systemd units,"
-    echo -e "  downloaded Psiphon core binary, configs, logs, and the 'pr' command.${NC}\n"
+    echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+    echo -e "  ${C4}│${NC}  ${BRED}WARNING: Complete PsiRoute Removal${NC}                                  ${C4}│${NC}"
+    echo -e "  ${C4}├──────────────────────────────────────────────────────────────────────┤${NC}"
+    echo -e "  ${C4}│${NC}  ${C6}- Stops and disables all active psiroute@* services & watchdog${NC}      ${C4}│${NC}"
+    echo -e "  ${C4}│${NC}  ${C6}- Removes PsiRoute-* outbounds from detected VPN panels${NC}             ${C4}│${NC}"
+    echo -e "  ${C4}│${NC}  ${C6}- Deletes psiphon-core binary, configs, cache, logs & 'pr' command${NC}  ${C4}│${NC}"
+    echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
+    echo ""
 
     read -rp "$(echo -e "  ${C1}>${NC} ${C6}Type ${WHITE}YES${C6} to confirm complete removal:${NC} ")" confirm
     if [[ "${confirm,,}" != "yes" && "${confirm,,}" != "y" ]]; then
@@ -12,10 +18,11 @@ uninstall_psiroute() {
         return 0
     fi
 
+    echo ""
     log_info "Stopping all PsiRoute services..."
     systemctl --no-ask-password stop 'psiroute@*' psiroute-watchdog.timer psiroute-watchdog.service 2>/dev/null || true
     systemctl --no-ask-password disable 'psiroute@*' psiroute-watchdog.timer 2>/dev/null || true
-    panel_sync_remove_all
+    panel_sync_remove_all "quiet"
 
     log_info "Removing systemd unit files..."
     rm -f /etc/systemd/system/psiroute@.service \
@@ -30,6 +37,9 @@ uninstall_psiroute() {
     rm -rf "${PSIROUTE_CONF_DIR}" "${PSIROUTE_STATE_DIR}" \
            "${PSIROUTE_LOG_DIR}" "${PSIROUTE_DIR}"
 
-    echo -e "\n  ${BGREEN}[OK]${NC} ${C6}PsiRoute and all downloaded files have been completely removed.${NC}"
+    echo ""
+    echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
+    echo -e "  ${C4}│${NC}  ${BGREEN}[OK]${NC} ${C6}PsiRoute and all downloaded files have been cleanly removed.${NC}   ${C4}│${NC}"
+    echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
     exit 0
 }

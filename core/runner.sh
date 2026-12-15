@@ -35,9 +35,21 @@ write_psiphon_config() {
   "EgressRegion": "${code}",
   "LocalSocksProxyPort": ${port},
   "LocalHttpProxyPort": ${http_port},
-  "UseIndistinguishableTLS": true
+  "UseIndistinguishableTLS": true,
+  "ConnectionWorkerPoolSize": 4,
+  "ConnectionWorkerPoolMaxSize": 4
 }
 EOF
+}
+
+seed_cached_server_list() {
+    if [[ ! -f "${DATA_DIR}/remote_server_list" ]]; then
+        local cached
+        cached=$(find "${PSIROUTE_STATE_DIR}" -maxdepth 3 -type f -name 'remote_server_list' 2>/dev/null | head -n 1 || true)
+        if [[ -n "${cached}" && -f "${cached}" ]]; then
+            cp -f "${cached}" "${DATA_DIR}/remote_server_list" 2>/dev/null || true
+        fi
+    fi
 }
 
 start_node() {
@@ -56,12 +68,13 @@ start_node() {
     fi
 
     mkdir -p "${DATA_DIR}"
+    seed_cached_server_list
     write_psiphon_config "${code}" "${port}"
 
     echo "[$(date)] Starting PsiRoute #${LOC_ID} (${code} - ${name}) on 127.0.0.1:${port}" > "${LOG_FILE}"
     echo "$$" > "${PID_FILE}"
 
-    exec "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1
+    exec env GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1
 }
 
 case "${ACTION}" in
