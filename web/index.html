@@ -10,7 +10,7 @@
 <style>
   :root {
     color-scheme: dark;
-    --font-sans: "Space Grotesk", "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-sans: "Space Grotesk", "Plus Jakarta Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
 
     /* Neobrutalism.dev — Soft Matte Dark Graphite */
@@ -678,12 +678,17 @@
 
   .stat-val {
     font-family: var(--font-mono);
-    font-size: 22.5px;
+    font-size: 21.5px;
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1.15;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
+
+  html[lang="ru"] .stat-val { font-size: 19.5px; letter-spacing: -0.03em; }
+  html[lang="ru"] .node-actions .nb-btn { font-size: 12px; padding: 0 7px; gap: 5px; }
 
   .stat-sub {
     font-size: 12px;
@@ -703,17 +708,18 @@
   }
 
   /* =========================================================
-     Filter Tabs + Full-Width InputGroup Search Row (Exact User Placement!)
+     Filter Tabs + Tall Full-Width InputGroup Search Row
      ========================================================= */
   .filter-search-row {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
 
   .nb-tab-strip {
     display: inline-flex;
+    height: 48px;
     border: 2px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
@@ -723,13 +729,13 @@
   }
 
   .nb-tab-btn {
-    height: 40px;
+    height: 100%;
     padding: 0 18px;
     border: none;
     background: var(--bw);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
@@ -739,19 +745,19 @@
   .nb-tab-btn:hover { background: var(--bw-hover); }
   .nb-tab-btn.active { background: var(--sky); color: #120D0F; }
 
-  /* Full-width Neobrutalism.dev InputGroup Search Bar filling the right space */
+  /* Tall Full-Width Neobrutalism.dev InputGroup Search Bar */
   .nb-input-group {
     display: flex;
     align-items: center;
-    height: 40px;
+    height: 48px;
     flex: 1;
     min-width: 0;
     border: 2px solid var(--border);
     border-radius: var(--radius);
     background: var(--bw);
     box-shadow: var(--sh-sm);
-    padding: 0 10px 0 12px;
-    gap: 9px;
+    padding: 0 12px 0 14px;
+    gap: 10px;
   }
 
   .nb-input-group:focus-within {
@@ -768,12 +774,13 @@
   .nb-input-group input {
     flex: 1;
     min-width: 0;
+    height: 100%;
     border: none;
     outline: none;
     background: transparent;
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
   }
 
@@ -783,14 +790,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 24px;
-    padding: 0 7px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0 8px;
     border: 2px solid var(--border);
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--bw-soft);
     color: var(--text);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     flex-shrink: 0;
   }
@@ -799,13 +807,13 @@
     display: none;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     border: 2px solid var(--border);
-    border-radius: 4px;
+    border-radius: 5px;
     background: var(--main);
     color: #120D0F;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 800;
     cursor: pointer;
     flex-shrink: 0;
@@ -1417,12 +1425,13 @@
     .stat-icon svg { width: 14px; height: 14px; }
     .stat-label { font-size: 9.5px; letter-spacing: 0.02em; white-space: normal; line-height: 1.15; }
     .stat-card .nb-badge { height: 20px; padding: 0 6px; font-size: 9.5px; }
-    .stat-val { font-size: 18px; }
+    .stat-val { font-size: 17px; }
+    html[lang="ru"] .stat-val { font-size: 15.5px; }
     .stat-sub { font-size: 11px; }
     .filter-search-row { flex-direction: column; align-items: stretch; gap: 10px; }
-    .nb-tab-strip { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .nb-tab-btn { padding: 0 6px; font-size: 12.5px; }
-    .nb-input-group { width: 100%; }
+    .nb-tab-strip { width: 100%; height: 46px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .nb-tab-btn { height: 100%; padding: 0 6px; font-size: 12.5px; }
+    .nb-input-group { flex: none; width: 100%; height: 48px; min-height: 48px; }
     .nodes-grid { grid-template-columns: 1fr; gap: 12px; }
     .compare-grid { grid-template-columns: 1fr; }
     .modal-foot { flex-direction: column-reverse; align-items: stretch; }
@@ -1615,7 +1624,7 @@
           </div>
           <div>
             <div class="stat-val" id="statUsage">0.0% / 0.0M</div>
-            <div class="stat-sub">Pure psiphon-tunnel-core</div>
+            <div class="stat-sub" data-i18n="kpi_core_sub">Pure psiphon-tunnel-core</div>
           </div>
         </div>
 
@@ -1661,7 +1670,7 @@
 
         <div class="nb-input-group" role="search">
           <span class="nb-ig-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </span>
           <input id="searchBox" type="text" placeholder="Search country, port or IP..." oninput="onSearchInput()" />
           <button id="searchClear" type="button" class="search-clear" onclick="clearSearch()" title="Clear search">&times;</button>
@@ -1813,6 +1822,31 @@ let BUSY_IDS = new Set();
 let EDIT_PORT_ID = null;
 let ROTATE_CTX = { id: null, seen: [], token: null, busy: false };
 
+const COUNTRY_I18N = {
+  ru: {
+    DE: "\u0413\u0435\u0440\u043c\u0430\u043d\u0438\u044f", NL: "\u041d\u0438\u0434\u0435\u0440\u043b\u0430\u043d\u0434\u044b", US: "\u0421\u0428\u0410", GB: "\u0411\u0440\u0438\u0442\u0430\u043d\u0438\u044f",
+    FR: "\u0424\u0440\u0430\u043d\u0446\u0438\u044f", CA: "\u041a\u0430\u043d\u0430\u0434\u0430", CH: "\u0428\u0432\u0435\u0439\u0446\u0430\u0440\u0438\u044f", SE: "\u0428\u0432\u0435\u0446\u0438\u044f",
+    FI: "\u0424\u0438\u043d\u043b\u044f\u043d\u0434\u0438\u044f", NO: "\u041d\u043e\u0440\u0432\u0435\u0433\u0438\u044f", DK: "\u0414\u0430\u043d\u0438\u044f", AT: "\u0410\u0432\u0441\u0442\u0440\u0438\u044f",
+    BE: "\u0411\u0435\u043b\u044c\u0433\u0438\u044f", IT: "\u0418\u0442\u0430\u043b\u0438\u044f", ES: "\u0418\u0441\u043f\u0430\u043d\u0438\u044f", PL: "\u041f\u043e\u043b\u044c\u0448\u0430",
+    CZ: "\u0427\u0435\u0445\u0438\u044f", RO: "\u0420\u0443\u043c\u044b\u043d\u0438\u044f", RS: "\u0421\u0435\u0440\u0431\u0438\u044f", IE: "\u0418\u0440\u043b\u0430\u043d\u0434\u0438\u044f",
+    LT: "\u041b\u0438\u0442\u0432\u0430", JP: "\u042f\u043f\u043e\u043d\u0438\u044f", SG: "\u0421\u0438\u043d\u0433\u0430\u043f\u0443\u0440", IN: "\u0418\u043d\u0434\u0438\u044f",
+    AU: "\u0410\u0432\u0441\u0442\u0440\u0430\u043b\u0438\u044f", ID: "\u0418\u043d\u0434\u043e\u043d\u0435\u0437\u0438\u044f"
+  },
+  zh: {
+    DE: "\u5fb7\u56fd", NL: "\u8377\u5170", US: "\u7f8e\u56fd", GB: "\u82f1\u56fd",
+    FR: "\u6cd5\u56fd", CA: "\u52a0\u62ff\u5927", CH: "\u745e\u58eb", SE: "\u745e\u5178",
+    FI: "\u82ac\u5170", NO: "\u632a\u5a01", DK: "\u4e39\u9ea6", AT: "\u5965\u5730\u5229",
+    BE: "\u6bd4\u5229\u65f6", IT: "\u610f\u5927\u5229", ES: "\u897f\u73ed\u7259", PL: "\u6ce2\u5170",
+    CZ: "\u6377\u514b", RO: "\u7f57\u9a6c\u5c3c\u4e9a", RS: "\u585e\u5c14\u7ef4\u4e9a", IE: "\u7231\u5c14\u5170",
+    LT: "\u7acb\u9676\u5b9b", JP: "\u65e5\u672c", SG: "\u65b0\u52a0\u5761", IN: "\u5370\u5ea6",
+    AU: "\u6fb3\u5927\u5229\u4e9a", ID: "\u5370\u5ea6\u5c3c\u897f\u4e9a"
+  }
+};
+
+function locName(loc) {
+  return (COUNTRY_I18N[CURRENT_LANG] && COUNTRY_I18N[CURRENT_LANG][loc.code]) || loc.name;
+}
+
 const I18N = {
   en: {
     sec_locations: "Locations",
@@ -1831,26 +1865,41 @@ const I18N = {
     dd_3: "3 Top Nodes",
     dd_4: "4 Top Nodes",
     dd_5: "5 Top Nodes",
-    node_singular: "Node",
-    node_plural: "Nodes",
+    dd_btn_1: "1 Node",
+    dd_btn_2: "2 Nodes",
+    dd_btn_3: "3 Nodes",
+    dd_btn_4: "4 Nodes",
+    dd_btn_5: "5 Nodes",
     btn_autobest: "Auto-Best Connect",
     btn_stop_all: "Stop All",
     kpi_nodes: "Active Nodes",
     kpi_nodes_sub: "Loopback 127.0.0.1 SOCKS5",
     kpi_usage: "CPU & RAM",
+    kpi_core_sub: "Pure psiphon-tunnel-core",
     kpi_watchdog: "Watchdog",
     kpi_autoheal: "Auto-Heal",
     kpi_watchdog_sub: "Checks tunnels every 90s",
     kpi_sync: "Panel Sync",
+    kpi_standalone: "Standalone",
     kpi_tag: "Tag:",
+    wd_on: "ON",
+    wd_off: "OFF",
     tab_all: "All",
     tab_online: "Online",
     tab_offline: "Offline",
     search_ph: "Search country, port or IP...",
     speed_title: "Speed, Ping & Packet Loss",
+    speed_measuring: "Measuring real SOCKS5 Ping, Packet Loss & Download Speed...",
+    speed_none: "No active locations to test.",
+    speed_fail: "Speed test failed.",
+    speed_ping: "Ping",
+    speed_loss: "Loss",
+    speed_dl: "Speed",
+    speed_loss_tag: "LOSS",
     btn_close: "Close",
     loading: "Loading PsiRoute locations...",
     empty: "No matching locations found.",
+    connecting: "connecting...",
     online: "ONLINE",
     offline: "OFFLINE",
     live: "LIVE",
@@ -1903,8 +1952,23 @@ const I18N = {
     rot_new: "NEW CANDIDATE",
     rot_faster: "FASTER",
     rot_zero: "LIVE NODE ACTIVE — ZERO DOWNTIME",
+    rot_fail: "Could not reach alternative server.",
+    toast_copied: "Copied",
     toast_url_copied: "Panel URL copied!",
-    toast_no_active: "No active nodes are running."
+    toast_no_active: "No active nodes are running.",
+    toast_backend_err: "Failed to reach PsiRoute backend.",
+    toast_connecting: "Connecting node #{id}...",
+    toast_connected: "Location #{id} connected & synced!",
+    toast_stopped: "Location #{id} stopped.",
+    toast_all_stopped: "All locations stopped.",
+    toast_ab_ok: "Connected {n} top location(s)!",
+    toast_ab_already: "Top locations already running.",
+    toast_port_range: "Port must be between 40000 and 59000.",
+    toast_port_ok: "Port updated!",
+    toast_switched: "Switched to {ip} ({geo})!",
+    toast_upd_ok: "Updated! Reloading panel...",
+    toast_redirect: "Updated! Redirecting to new private URL...",
+    toast_req_fail: "Request failed."
   },
   ru: {
     sec_locations: "\u041b\u043e\u043a\u0430\u0446\u0438\u0438",
@@ -1913,39 +1977,54 @@ const I18N = {
     nav_offline: "\u041e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044b\u0435",
     sec_management: "\u0423\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u0435",
     nav_panel_link: "\u0421\u0441\u044b\u043b\u043a\u0430 \u043f\u0430\u043d\u0435\u043b\u0438",
-    nav_update: "\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c PsiRoute",
+    nav_update: "\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c",
     theme_dark: "\u0422\u0451\u043c\u043d\u0430\u044f",
     theme_light: "\u0421\u0432\u0435\u0442\u043b\u0430\u044f",
     hero_title: "\u041f\u0430\u043d\u0435\u043b\u044c PsiRoute",
-    hero_sub: "\u041c\u0443\u043b\u044c\u0442\u0438-\u043b\u043e\u043a\u0430\u0446\u0438\u043e\u043d\u043d\u044b\u0435 Psiphon SOCKS5 \u0442\u0443\u043d\u043d\u0435\u043b\u0438 \u0438 \u0430\u0432\u0442\u043e-\u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f",
+    hero_sub: "Psiphon SOCKS5 \u0442\u0443\u043d\u043d\u0435\u043b\u0438 \u0438 \u0430\u0432\u0442\u043e-\u0441\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f VPN-\u043f\u0430\u043d\u0435\u043b\u0435\u0439",
     dd_1: "1 \u0442\u043e\u043f-\u0443\u0437\u0435\u043b",
     dd_2: "2 \u0442\u043e\u043f-\u0443\u0437\u043b\u0430",
     dd_3: "3 \u0442\u043e\u043f-\u0443\u0437\u043b\u0430",
     dd_4: "4 \u0442\u043e\u043f-\u0443\u0437\u043b\u0430",
     dd_5: "5 \u0442\u043e\u043f-\u0443\u0437\u043b\u043e\u0432",
-    node_singular: "\u0423\u0437\u0435\u043b",
-    node_plural: "\u0423\u0437\u043b\u0430",
-    btn_autobest: "\u0410\u0432\u0442\u043e-\u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435",
-    btn_stop_all: "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0432\u0441\u0435",
-    kpi_nodes: "\u0410\u043a\u0442\u0438\u0432\u043d\u044b\u0435 \u0443\u0437\u043b\u044b",
+    dd_btn_1: "1 \u0423\u0437\u0435\u043b",
+    dd_btn_2: "2 \u0423\u0437\u043b\u0430",
+    dd_btn_3: "3 \u0423\u0437\u043b\u0430",
+    dd_btn_4: "4 \u0423\u0437\u043b\u0430",
+    dd_btn_5: "5 \u0423\u0437\u043b\u043e\u0432",
+    btn_autobest: "\u0410\u0432\u0442\u043e-\u0432\u044b\u0431\u043e\u0440",
+    btn_stop_all: "\u0421\u0442\u043e\u043f \u0432\u0441\u0435",
+    kpi_nodes: "\u0423\u0437\u043b\u044b",
     kpi_nodes_sub: "\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u044b\u0435 127.0.0.1 SOCKS5",
     kpi_usage: "CPU \u0438 RAM",
+    kpi_core_sub: "\u0427\u0438\u0441\u0442\u044b\u0439 psiphon-tunnel-core",
     kpi_watchdog: "\u0421\u0442\u043e\u0440\u043e\u0436",
-    kpi_autoheal: "\u0410\u0432\u0442\u043e-\u043b\u0435\u0447\u0435\u043d\u0438\u0435",
-    kpi_watchdog_sub: "\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u043a\u0430\u0436\u0434\u044b\u0435 90 \u0441\u0435\u043a",
-    kpi_sync: "\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0430\u0446\u0438\u044f",
+    kpi_autoheal: "\u0410\u0432\u0442\u043e-\u0437\u0430\u0449\u0438\u0442\u0430",
+    kpi_watchdog_sub: "\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0440\u0430\u0437 \u0432 90 \u0441\u0435\u043a",
+    kpi_sync: "\u041f\u0430\u043d\u0435\u043b\u0438 VPN",
+    kpi_standalone: "\u0410\u0432\u0442\u043e\u043d\u043e\u043c\u043d\u043e",
     kpi_tag: "\u0422\u0435\u0433:",
+    wd_on: "\u0412\u041a\u041b",
+    wd_off: "\u0412\u042b\u041a\u041b",
     tab_all: "\u0412\u0441\u0435",
     tab_online: "\u041e\u043d\u043b\u0430\u0439\u043d",
-    tab_offline: "\u041e\u0444\u0444\u043b\u0430\u0439\u043d",
+    tab_offline: "\u041e\u0444\u043b\u0430\u0439\u043d",
     search_ph: "\u041f\u043e\u0438\u0441\u043a \u0441\u0442\u0440\u0430\u043d\u044b, \u043f\u043e\u0440\u0442\u0430 \u0438\u043b\u0438 IP...",
     speed_title: "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c, \u043f\u0438\u043d\u0433 \u0438 \u043f\u043e\u0442\u0435\u0440\u0438",
+    speed_measuring: "\u0418\u0437\u043c\u0435\u0440\u044f\u0435\u043c \u043f\u0438\u043d\u0433, \u043f\u043e\u0442\u0435\u0440\u0438 \u0438 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c SOCKS5...",
+    speed_none: "\u041d\u0435\u0442 \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u0443\u0437\u043b\u043e\u0432 \u0434\u043b\u044f \u0442\u0435\u0441\u0442\u0430.",
+    speed_fail: "\u041e\u0448\u0438\u0431\u043a\u0430 \u0442\u0435\u0441\u0442\u0430 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438.",
+    speed_ping: "\u041f\u0438\u043d\u0433",
+    speed_loss: "\u041f\u043e\u0442\u0435\u0440\u0438",
+    speed_dl: "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c",
+    speed_loss_tag: "\u041f\u041e\u0422\u0415\u0420\u042c",
     btn_close: "\u0417\u0430\u043a\u0440\u044b\u0442\u044c",
     loading: "\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u0439 PsiRoute...",
     empty: "\u041b\u043e\u043a\u0430\u0446\u0438\u0438 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u044b.",
+    connecting: "\u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435...",
     online: "\u041e\u041d\u041b\u0410\u0419\u041d",
-    offline: "\u041e\u0424\u0424\u041b\u0410\u0419\u041d",
-    live: "\u0410\u041a\u0422\u0418\u0412\u0415\u041d",
+    offline: "\u041e\u0424\u041b\u0410\u0419\u041d",
+    live: "\u0412\u041a\u041b",
     idle: "\u041f\u0420\u041e\u0421\u0422\u041e\u0419",
     exit_ip: "Exit IP \u0438 \u0434\u0430\u0442\u0430\u0446\u0435\u043d\u0442\u0440",
     cpu_ram: "CPU / RAM",
@@ -1954,9 +2033,9 @@ const I18N = {
     btn_start: "\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c",
     btn_stop: "\u0421\u0442\u043e\u043f",
     btn_rotate: "\u0421\u043c\u0435\u043d\u0438\u0442\u044c IP",
-    btn_speed: "\u0422\u0435\u0441\u0442 \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u0438",
+    btn_speed: "\u0421\u043a\u043e\u0440\u043e\u0441\u0442\u044c",
     btn_port: "\u041f\u043e\u0440\u0442",
-    btn_change_port: "\u0418\u0437\u043c\u0435\u043d\u0438\u0442\u044c \u043f\u043e\u0440\u0442",
+    btn_change_port: "\u0421\u043c\u0435\u043d\u0430 \u043f\u043e\u0440\u0442\u0430",
     btn_cancel: "\u041e\u0442\u043c\u0435\u043d\u0430",
     btn_save_port: "\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c",
     btn_done: "\u0413\u043e\u0442\u043e\u0432\u043e",
@@ -1974,13 +2053,13 @@ const I18N = {
     upd_p1: "\u0412\u0441\u0435 \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0435 \u0443\u0437\u043b\u044b \u0438 \u0432\u0430\u0448\u0438 \u043f\u043e\u0440\u0442\u044b \u043e\u0441\u0442\u0430\u043d\u0443\u0442\u0441\u044f \u0431\u0435\u0437 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0439.",
     upd_p2: "\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u043f\u0430\u043d\u0435\u043b\u0438 VPN \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0442\u0441\u044f.",
     upd_p3: "\u0412\u0435\u0431-\u043f\u0430\u043d\u0435\u043b\u044c \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438 \u043f\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f.",
-    upd_btn: "\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c \u0441\u0435\u0439\u0447\u0430\u0441",
+    upd_btn: "\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c",
     upd_running: "\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0435...",
     stopall_title: "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0432\u0441\u0435 \u0443\u0437\u043b\u044b",
     stopall_lead: "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0432\u0441\u0435 {n} \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u043b\u043e\u043a\u0430\u0446\u0438\u0439 PsiRoute?",
     stopall_p1: "\u0412\u0441\u0435 \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0435 SOCKS5-\u043f\u043e\u0440\u0442\u044b \u0431\u0443\u0434\u0443\u0442 \u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u043e \u043e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u044b.",
     stopall_p2: "\u0421\u0438\u043d\u0445\u0440\u043e\u043d\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 outbound-\u0443\u0437\u043b\u044b \u0432 VPN-\u043f\u0430\u043d\u0435\u043b\u044f\u0445 \u0431\u0443\u0434\u0443\u0442 \u0443\u0434\u0430\u043b\u0435\u043d\u044b.",
-    stopall_btn: "\u041e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u0432\u0441\u0435",
+    stopall_btn: "\u0421\u0442\u043e\u043f \u0432\u0441\u0435",
     regen_title: "\u0421\u043e\u0437\u0434\u0430\u0442\u044c \u043d\u043e\u0432\u0443\u044e \u0441\u0441\u044b\u043b\u043a\u0443",
     regen_lead: "\u0421\u0433\u0435\u043d\u0435\u0440\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043d\u043e\u0432\u044b\u0439 16-\u0441\u0438\u043c\u0432\u043e\u043b\u044c\u043d\u044b\u0439 \u0441\u0435\u043a\u0440\u0435\u0442\u043d\u044b\u0439 URL?",
     regen_p1: "\u0421\u0442\u0430\u0440\u0430\u044f \u0441\u0441\u044b\u043b\u043a\u0430 \u0441\u0440\u0430\u0437\u0443 \u043f\u0435\u0440\u0435\u0441\u0442\u0430\u043d\u0435\u0442 \u0440\u0430\u0431\u043e\u0442\u0430\u0442\u044c (404).",
@@ -1990,13 +2069,28 @@ const I18N = {
     rot_probing_sub: "\u0422\u0435\u043a\u0443\u0449\u0438\u0439 IP \u043e\u0441\u0442\u0430\u0451\u0442\u0441\u044f \u043e\u043d\u043b\u0430\u0439\u043d \u0434\u043e \u043d\u0430\u0436\u0430\u0442\u0438\u044f \u00ab\u041f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c\u00bb.",
     rot_keep: "\u041e\u0441\u0442\u0430\u0432\u0438\u0442\u044c",
     rot_next: "\u0421\u043b\u0435\u0434. IP",
-    rot_apply: "\u041f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c IP",
+    rot_apply: "\u041f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c",
     rot_cur: "\u0422\u0415\u041a\u0423\u0429\u0418\u0419",
     rot_new: "\u041d\u041e\u0412\u042b\u0419 IP",
     rot_faster: "\u0411\u042b\u0421\u0422\u0420\u0415\u0415",
     rot_zero: "\u0423\u0417\u0415\u041b \u0410\u041a\u0422\u0418\u0412\u0415\u041d \u2014 \u0411\u0415\u0417 \u041f\u0420\u041e\u0421\u0422\u041e\u042f",
+    rot_fail: "\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043d\u0430\u0439\u0442\u0438 \u0434\u0440\u0443\u0433\u043e\u0439 \u0441\u0435\u0440\u0432\u0435\u0440.",
+    toast_copied: "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e",
     toast_url_copied: "\u0421\u0441\u044b\u043b\u043a\u0430 \u043f\u0430\u043d\u0435\u043b\u0438 \u0441\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0430!",
-    toast_no_active: "\u041d\u0435\u0442 \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u0443\u0437\u043b\u043e\u0432."
+    toast_no_active: "\u041d\u0435\u0442 \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u0443\u0437\u043b\u043e\u0432.",
+    toast_backend_err: "\u041d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0435\u0440\u043e\u043c PsiRoute.",
+    toast_connecting: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u0443\u0437\u043b\u0430 #{id}...",
+    toast_connected: "\u041b\u043e\u043a\u0430\u0446\u0438\u044f #{id} \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0430!",
+    toast_stopped: "\u041b\u043e\u043a\u0430\u0446\u0438\u044f #{id} \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430.",
+    toast_all_stopped: "\u0412\u0441\u0435 \u043b\u043e\u043a\u0430\u0446\u0438\u0438 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u044b.",
+    toast_ab_ok: "\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043e \u043b\u0443\u0447\u0448\u0438\u0445 \u0443\u0437\u043b\u043e\u0432: {n}",
+    toast_ab_already: "\u041b\u0443\u0447\u0448\u0438\u0435 \u0443\u0437\u043b\u044b \u0443\u0436\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u044b.",
+    toast_port_range: "\u041f\u043e\u0440\u0442 \u0434\u043e\u043b\u0436\u0435\u043d \u0431\u044b\u0442\u044c \u043e\u0442 40000 \u0434\u043e 59000.",
+    toast_port_ok: "\u041f\u043e\u0440\u0442 \u043e\u0431\u043d\u043e\u0432\u043b\u0451\u043d!",
+    toast_switched: "IP \u0438\u0437\u043c\u0435\u043d\u0451\u043d \u043d\u0430 {ip} ({geo})!",
+    toast_upd_ok: "\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e! \u041f\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0430...",
+    toast_redirect: "\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e! \u041f\u0435\u0440\u0435\u0445\u043e\u0434 \u043d\u0430 \u043d\u043e\u0432\u044b\u0439 URL...",
+    toast_req_fail: "\u041e\u0448\u0438\u0431\u043a\u0430 \u0437\u0430\u043f\u0440\u043e\u0441\u0430."
   },
   zh: {
     sec_locations: "\u8282\u70b9\u4f4d\u7f6e",
@@ -2005,7 +2099,7 @@ const I18N = {
     nav_offline: "\u79bb\u7ebf\u8282\u70b9",
     sec_management: "\u7cfb\u7edf\u7ba1\u7406",
     nav_panel_link: "\u9762\u677f\u94fe\u63a5",
-    nav_update: "\u66f4\u65b0 PsiRoute",
+    nav_update: "\u66f4\u65b0\u9762\u677f",
     theme_dark: "\u6df1\u8272",
     theme_light: "\u6d45\u8272",
     hero_title: "PsiRoute \u63a7\u5236\u9762\u677f",
@@ -2015,29 +2109,44 @@ const I18N = {
     dd_3: "3 \u4e2a\u4f18\u9009\u8282\u70b9",
     dd_4: "4 \u4e2a\u4f18\u9009\u8282\u70b9",
     dd_5: "5 \u4e2a\u4f18\u9009\u8282\u70b9",
-    node_singular: "\u8282\u70b9",
-    node_plural: "\u8282\u70b9",
-    btn_autobest: "\u667a\u80fd\u4f18\u9009\u8fde\u63a5",
+    dd_btn_1: "1 \u4e2a\u8282\u70b9",
+    dd_btn_2: "2 \u4e2a\u8282\u70b9",
+    dd_btn_3: "3 \u4e2a\u8282\u70b9",
+    dd_btn_4: "4 \u4e2a\u8282\u70b9",
+    dd_btn_5: "5 \u4e2a\u8282\u70b9",
+    btn_autobest: "\u4e00\u952e\u4f18\u9009\u8fde\u63a5",
     btn_stop_all: "\u5168\u90e8\u505c\u6b62",
-    kpi_nodes: "\u8fd0\u884c\u8282\u70b9",
+    kpi_nodes: "\u5728\u7ebf\u8282\u70b9",
     kpi_nodes_sub: "\u672c\u5730 127.0.0.1 SOCKS5",
     kpi_usage: "CPU / \u5185\u5b58",
-    kpi_watchdog: "\u770b\u95e8\u72d7",
-    kpi_autoheal: "\u81ea\u52a8\u6062\u590d",
+    kpi_core_sub: "\u7eaf\u51c0 psiphon-tunnel-core",
+    kpi_watchdog: "\u5b88\u62a4\u8fdb\u7a0b",
+    kpi_autoheal: "\u81ea\u52a8\u5b88\u62a4",
     kpi_watchdog_sub: "\u6bcf 90 \u79d2\u68c0\u67e5\u96a7\u9053",
     kpi_sync: "\u9762\u677f\u540c\u6b65",
+    kpi_standalone: "\u72ec\u7acb\u6a21\u5f0f",
     kpi_tag: "\u6807\u7b7e:",
+    wd_on: "\u5f00\u542f",
+    wd_off: "\u5173\u95ed",
     tab_all: "\u5168\u90e8",
     tab_online: "\u5728\u7ebf",
     tab_offline: "\u79bb\u7ebf",
     search_ph: "\u641c\u7d22\u56fd\u5bb6\u3001\u7aef\u53e3\u6216 IP...",
     speed_title: "\u901f\u5ea6\u3001\u5ef6\u8fdf\u4e0e\u4e22\u5305\u6d4b\u8bd5",
+    speed_measuring: "\u6b63\u5728\u6d4b\u91cf SOCKS5 \u5ef6\u8fdf\u3001\u4e22\u5305\u4e0e\u4e0b\u8f7d\u901f\u5ea6...",
+    speed_none: "\u6ca1\u6709\u53ef\u6d4b\u8bd5\u7684\u5728\u7ebf\u8282\u70b9\u3002",
+    speed_fail: "\u6d4b\u901f\u5931\u8d25\u3002",
+    speed_ping: "\u5ef6\u8fdf",
+    speed_loss: "\u4e22\u5305",
+    speed_dl: "\u901f\u5ea6",
+    speed_loss_tag: "\u4e22\u5305",
     btn_close: "\u5173\u95ed",
     loading: "\u6b63\u5728\u52a0\u8f7d PsiRoute \u8282\u70b9...",
     empty: "\u672a\u627e\u5230\u5339\u914d\u7684\u8282\u70b9\u3002",
+    connecting: "\u8fde\u63a5\u4e2d...",
     online: "\u5728\u7ebf",
     offline: "\u79bb\u7ebf",
-    live: "\u8fd0\u884c\u4e2d",
+    live: "\u8fd0\u884c",
     idle: "\u7a7a\u95f2",
     exit_ip: "\u51fa\u53e3 IP \u4e0e\u673a\u623f",
     cpu_ram: "CPU / \u5185\u5b58",
@@ -2087,8 +2196,23 @@ const I18N = {
     rot_new: "\u5019\u9009\u65b0 IP",
     rot_faster: "\u66f4\u5feb",
     rot_zero: "\u8282\u70b9\u5728\u7ebf \u2014 \u96f6\u4e2d\u65ad\u5207\u6362",
+    rot_fail: "\u65e0\u6cd5\u8fde\u63a5\u5230\u5907\u9009\u670d\u52a1\u5668\u3002",
+    toast_copied: "\u5df2\u590d\u5236",
     toast_url_copied: "\u9762\u677f\u94fe\u63a5\u5df2\u590d\u5236!",
-    toast_no_active: "\u5f53\u524d\u6ca1\u6709\u8fd0\u884c\u4e2d\u7684\u8282\u70b9\u3002"
+    toast_no_active: "\u5f53\u524d\u6ca1\u6709\u8fd0\u884c\u4e2d\u7684\u8282\u70b9\u3002",
+    toast_backend_err: "\u65e0\u6cd5\u8fde\u63a5 PsiRoute \u540e\u7aef\u3002",
+    toast_connecting: "\u6b63\u5728\u8fde\u63a5\u8282\u70b9 #{id}...",
+    toast_connected: "\u8282\u70b9 #{id} \u5df2\u8fde\u63a5\u5e76\u540c\u6b65!",
+    toast_stopped: "\u8282\u70b9 #{id} \u5df2\u505c\u6b62\u3002",
+    toast_all_stopped: "\u5df2\u505c\u6b62\u5168\u90e8\u8282\u70b9\u3002",
+    toast_ab_ok: "\u5df2\u8fde\u63a5 {n} \u4e2a\u4f18\u9009\u8282\u70b9!",
+    toast_ab_already: "\u4f18\u9009\u8282\u70b9\u5df2\u5728\u8fd0\u884c\u4e2d\u3002",
+    toast_port_range: "\u7aef\u53e3\u5fc5\u987b\u5728 40000 \u5230 59000 \u4e4b\u95f4\u3002",
+    toast_port_ok: "\u7aef\u53e3\u5df2\u66f4\u65b0!",
+    toast_switched: "\u5df2\u5207\u6362\u81f3 {ip} ({geo})!",
+    toast_upd_ok: "\u66f4\u65b0\u5b8c\u6210\uff0c\u6b63\u5728\u5237\u65b0\u9762\u677f...",
+    toast_redirect: "\u5df2\u66f4\u65b0\uff0c\u6b63\u5728\u8df3\u8f6c\u5230\u65b0\u79c1\u6709\u5730\u5740...",
+    toast_req_fail: "\u8bf7\u6c42\u5931\u8d25\u3002"
   }
 };
 
@@ -2224,9 +2348,7 @@ function applyTranslations() {
 function updateAutoBestLabel() {
   const lbl = document.getElementById("ddLabel");
   if (!lbl) return;
-  lbl.textContent = AUTO_BEST_COUNT === 1
-    ? `1 ${t("node_singular")}`
-    : `${AUTO_BEST_COUNT} ${t("node_plural")}`;
+  lbl.textContent = t(`dd_btn_${AUTO_BEST_COUNT}`);
 }
 
 function initPrefs() {
@@ -2360,7 +2482,7 @@ async function loadStatus(force = false) {
     renderHeader();
     renderCards();
   } catch (err) {
-    toast("Failed to reach PsiRoute backend.", "err");
+    toast(t("toast_backend_err"), "err");
   }
 }
 
@@ -2387,11 +2509,11 @@ function renderHeader() {
   pill.className = `nb-badge ${STATE.active_count > 0 ? "online" : "offline"}`;
 
   const wdPill = document.getElementById("wdPill");
-  wdPill.textContent = STATE.watchdog_active ? "ON" : "OFF";
+  wdPill.textContent = STATE.watchdog_active ? t("wd_on") : t("wd_off");
   wdPill.className = `nb-badge ${STATE.watchdog_active ? "online" : "main"}`;
 
   document.getElementById("statPanels").textContent =
-    STATE.panels && STATE.panels.length ? STATE.panels.join(" + ") : "Standalone";
+    STATE.panels && STATE.panels.length ? STATE.panels.join(" + ") : t("kpi_standalone");
 }
 
 function renderCards() {
@@ -2404,6 +2526,7 @@ function renderCards() {
   if (q) {
     list = list.filter(x =>
       x.name.toLowerCase().includes(q) ||
+      locName(x).toLowerCase().includes(q) ||
       x.code.toLowerCase().includes(q) ||
       String(x.port).includes(q) ||
       String(x.id) === q ||
@@ -2423,16 +2546,18 @@ function renderCards() {
   grid.innerHTML = list.map(loc => {
     const busy = BUSY_IDS.has(loc.id);
     const endpoint = `127.0.0.1:${loc.port}`;
-    const safeLabel = esc(`${loc.name} (${loc.code})`).replace(/'/g, "&#39;");
+    const displayName = locName(loc);
+    const safeLabel = esc(`${displayName} (${loc.code})`).replace(/'/g, "&#39;");
     const safeIp = esc(loc.exit_ip || "").replace(/'/g, "&#39;");
+    const copiedPrefix = esc(t("toast_copied")).replace(/'/g, "&#39;");
 
     const telemetry = loc.active ? `
       <div class="nb-spec-grid">
         <div class="spec-cell ip-cell">
           <div class="spec-head">${ICONS.pin} ${esc(t("exit_ip"))}</div>
           <div class="spec-val-row">
-            <span class="spec-val">${esc(loc.exit_ip || "connecting...")}</span>
-            ${loc.exit_ip ? `<button type="button" class="spec-copy" title="Copy Exit IP" onclick="copyText('${safeIp}', 'Copied IP ${safeIp}')">${ICONS.copy}</button>` : ""}
+            <span class="spec-val">${esc(loc.exit_ip || t("connecting"))}</span>
+            ${loc.exit_ip ? `<button type="button" class="spec-copy" title="Copy Exit IP" onclick="copyText('${safeIp}', '${copiedPrefix}: ${safeIp}')">${ICONS.copy}</button>` : ""}
           </div>
           <div class="spec-sub">${esc(loc.geo || "-")}</div>
         </div>
@@ -2479,7 +2604,7 @@ function renderCards() {
           <div class="node-id-group">
             <div class="flag-box">${flagSvg(loc.code)}</div>
             <div style="min-width:0;">
-              <div class="node-name">${esc(loc.name)}</div>
+              <div class="node-name">${esc(displayName)}</div>
               <div class="node-sub">#${String(loc.id).padStart(2, "0")} &middot; ${esc(loc.code)}</div>
             </div>
           </div>
@@ -2489,7 +2614,7 @@ function renderCards() {
         </div>
 
         <div class="node-body">
-          <div class="ep-group" title="Click to copy SOCKS5 endpoint" onclick="copyText('${endpoint}', 'Copied ${endpoint}')">
+          <div class="ep-group" title="Click to copy SOCKS5 endpoint" onclick="copyText('${endpoint}', '${copiedPrefix}: ${endpoint}')">
             <span class="ep-addr">${ICONS.term} ${endpoint}</span>
             <span class="ep-addon">${ICONS.copy} ${esc(t("btn_copy"))}</span>
           </div>
@@ -2551,16 +2676,16 @@ function openUpdateModal() {
       try {
         const r = await apiPost("update", {});
         if (r.ok) {
-          toast(r.message || "Updated! Reloading panel...", "ok");
+          toast(r.message || t("toast_upd_ok"), "ok");
           closeModal("actionModal");
           setTimeout(() => location.reload(), 3200);
         } else {
-          toast(r.message || "Update failed.", "err");
+          toast(r.message || t("toast_req_fail"), "err");
           btn.disabled = false;
           btn.innerHTML = orig;
         }
       } catch (e) {
-        toast("Update request failed.", "err");
+        toast(t("toast_req_fail"), "err");
         btn.disabled = false;
         btn.innerHTML = orig;
       }
@@ -2590,10 +2715,10 @@ function openStopAllModal() {
       btn.innerHTML = `<span class="spinner"></span> ...`;
       try {
         const r = await apiPost("node/stop", { all: true });
-        if (r.ok) toast("All locations stopped.", "ok");
+        if (r.ok) toast(t("toast_all_stopped"), "ok");
         closeModal("actionModal");
       } catch (e) {
-        toast("Failed to stop nodes.", "err");
+        toast(t("toast_req_fail"), "err");
       } finally {
         await loadStatus(false);
       }
@@ -2629,17 +2754,17 @@ async function toggleNode(id, start) {
   renderCards();
   try {
     if (start) {
-      toast(`Connecting node #${id}...`, "info");
+      toast(t("toast_connecting").replace("{id}", String(id)), "info");
       const r = await apiPost("node/start", { ids: [id] });
-      if (r.ok) toast(`Location #${id} connected & synced!`, "ok");
-      else toast(r.error || "Failed to start node.", "err");
+      if (r.ok) toast(t("toast_connected").replace("{id}", String(id)), "ok");
+      else toast(r.error || t("toast_req_fail"), "err");
     } else {
       const r = await apiPost("node/stop", { ids: [id] });
-      if (r.ok) toast(`Location #${id} stopped.`, "ok");
-      else toast(r.error || "Failed to stop node.", "err");
+      if (r.ok) toast(t("toast_stopped").replace("{id}", String(id)), "ok");
+      else toast(r.error || t("toast_req_fail"), "err");
     }
   } catch (e) {
-    toast("Request failed.", "err");
+    toast(t("toast_req_fail"), "err");
   } finally {
     BUSY_IDS.delete(id);
     await loadStatus(false);
@@ -2655,12 +2780,12 @@ async function runAutoBest() {
     const r = await apiPost("autobest", { count: AUTO_BEST_COUNT });
     if (r.ok) {
       const okCnt = (r.results || []).filter(x => x.ok).length;
-      toast(okCnt > 0 ? `Connected ${okCnt} top location(s)!` : "Top locations already running.", "ok");
+      toast(okCnt > 0 ? t("toast_ab_ok").replace("{n}", String(okCnt)) : t("toast_ab_already"), "ok");
     } else {
-      toast(r.error || "Auto-Best failed.", "err");
+      toast(r.error || t("toast_req_fail"), "err");
     }
   } catch (e) {
-    toast("Auto-Best request failed.", "err");
+    toast(t("toast_req_fail"), "err");
   } finally {
     btn.disabled = false;
     btn.innerHTML = origHtml;
@@ -2673,12 +2798,12 @@ async function runSpeedTest(targetId) {
   const content = document.getElementById("speedContent");
   panel.classList.add("show");
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  content.innerHTML = `<div style="padding:12px 2px;font-weight:800;display:flex;align-items:center;gap:10px;"><span class="spinner"></span> Measuring real SOCKS5 Ping, Packet Loss &amp; Download Speed...</div>`;
+  content.innerHTML = `<div style="padding:12px 2px;font-weight:800;display:flex;align-items:center;gap:10px;"><span class="spinner"></span> ${esc(t("speed_measuring"))}</div>`;
   try {
     const r = await apiPost("speedtest", targetId ? { id: targetId } : {});
     const rows = r.results || [];
     if (!rows.length) {
-      content.innerHTML = `<div style="padding:10px 2px;font-weight:800;color:var(--muted);">No active locations to test.</div>`;
+      content.innerHTML = `<div style="padding:10px 2px;font-weight:800;color:var(--muted);">${esc(t("speed_none"))}</div>`;
       return;
     }
     content.innerHTML = `<div class="speed-grid">${rows.map(x => {
@@ -2689,23 +2814,23 @@ async function runSpeedTest(targetId) {
             <div style="display:flex;align-items:center;gap:8px;">
               <div class="flag-box" style="width:32px;height:22px;">${flagSvg(x.code)}</div>
               <div>
-                <div style="font-weight:800;font-size:14.5px;">${esc(x.name)} (${esc(x.code)})</div>
+                <div style="font-weight:800;font-size:14.5px;">${esc(locName(x))} (${esc(x.code)})</div>
                 <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);font-weight:800;">127.0.0.1:${x.port} &middot; ${esc(x.ip)}</div>
               </div>
             </div>
-            <span class="nb-badge ${lossCls}">${x.loss_pct}% LOSS</span>
+            <span class="nb-badge ${lossCls}">${x.loss_pct}% ${esc(t("speed_loss_tag"))}</span>
           </div>
           <div class="speed-metrics">
             <div>
-              <div class="speed-metric-lbl">Ping</div>
+              <div class="speed-metric-lbl">${esc(t("speed_ping"))}</div>
               <div class="speed-metric-val">${x.ping_ms !== null ? x.ping_ms + "ms" : "-"}</div>
             </div>
             <div>
-              <div class="speed-metric-lbl">Loss</div>
+              <div class="speed-metric-lbl">${esc(t("speed_loss"))}</div>
               <div class="speed-metric-val">${x.loss_pct}%</div>
             </div>
             <div>
-              <div class="speed-metric-lbl">Speed</div>
+              <div class="speed-metric-lbl">${esc(t("speed_dl"))}</div>
               <div class="speed-metric-val">${x.dl_mbps.toFixed(1)} Mbps</div>
             </div>
           </div>
@@ -2714,7 +2839,7 @@ async function runSpeedTest(targetId) {
       `;
     }).join("")}</div>`;
   } catch (e) {
-    content.innerHTML = `<div style="padding:10px 2px;font-weight:800;color:var(--main);">Speed test failed.</div>`;
+    content.innerHTML = `<div style="padding:10px 2px;font-weight:800;color:var(--main);">${esc(t("speed_fail"))}</div>`;
   }
 }
 
@@ -2740,7 +2865,7 @@ function openPortModal(id, currentPort, label) {
 async function savePort() {
   const newPort = parseInt(document.getElementById("portInput").value, 10);
   if (!newPort || newPort < 40000 || newPort > 59000) {
-    toast("Port must be between 40000 and 59000.", "err");
+    toast(t("toast_port_range"), "err");
     return;
   }
   const btn = document.getElementById("btnSavePort");
@@ -2750,14 +2875,14 @@ async function savePort() {
   try {
     const r = await apiPost("node/port", { id: EDIT_PORT_ID, port: newPort });
     if (r.ok) {
-      toast(r.message || "Port updated!", "ok");
+      toast(r.message || t("toast_port_ok"), "ok");
       closeModal("portModal");
       await loadStatus(false);
     } else {
-      toast(r.message || r.error || "Could not update port.", "err");
+      toast(r.message || r.error || t("toast_req_fail"), "err");
     }
   } catch (e) {
-    toast("Port update failed.", "err");
+    toast(t("toast_req_fail"), "err");
   } finally {
     btn.disabled = false;
     btn.innerHTML = origHtml;
@@ -2775,7 +2900,7 @@ async function probeNextIp() {
   ROTATE_CTX.busy = true;
   const loc = STATE?.locations?.find(x => x.id === ROTATE_CTX.id);
   document.getElementById("rotTitle").textContent = loc
-    ? `${t("btn_rotate")} — ${loc.name} (${loc.code}) :${loc.port}`
+    ? `${t("btn_rotate")} — ${locName(loc)} (${loc.code}) :${loc.port}`
     : `${t("btn_rotate")} — #${ROTATE_CTX.id}`;
   document.getElementById("rotBody").innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;padding:18px 4px;font-weight:800;">
@@ -2791,7 +2916,7 @@ async function probeNextIp() {
   try {
     const r = await apiPost("node/rotate/probe", { id: ROTATE_CTX.id, seen: ROTATE_CTX.seen });
     if (!r.ok || !r.data) {
-      document.getElementById("rotBody").innerHTML = `<div style="padding:12px 4px;font-weight:800;color:var(--main);">${esc(r.error || "Could not reach alternative server.")}</div>`;
+      document.getElementById("rotBody").innerHTML = `<div style="padding:12px 4px;font-weight:800;color:var(--main);">${esc(r.error || t("rot_fail"))}</div>`;
       document.getElementById("rotFoot").innerHTML = `
         <button class="nb-btn soft" onclick="cancelRotate()">${esc(t("rot_keep"))}</button>
         <button class="nb-btn yellow" onclick="probeNextIp()">${ICONS.rotate} ${esc(t("rot_next"))}</button>
@@ -2816,13 +2941,13 @@ async function probeNextIp() {
         <div class="compare-card">
           <span class="nb-badge offline">${esc(t("rot_cur"))}</span>
           <div class="compare-ip">${esc(d.current.ip)}</div>
-          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);color:var(--text);">${curPing}</strong></div>
+          <div class="compare-meta">${esc(t("speed_ping"))}: <strong style="font-family:var(--font-mono);color:var(--text);">${curPing}</strong></div>
           <div class="compare-meta" style="margin-top:4px;">${esc(d.current.geo)}</div>
         </div>
         <div class="compare-card cand">
           <span class="nb-badge online">${esc(t("rot_new"))}</span>
           <div class="compare-ip">${esc(d.candidate.ip)}</div>
-          <div class="compare-meta">Ping: <strong style="font-family:var(--font-mono);color:var(--text);">${newPing}</strong> ${faster ? `<span class="nb-badge online" style="height:19px;margin-left:5px;">${esc(t("rot_faster"))}</span>` : ""}</div>
+          <div class="compare-meta">${esc(t("speed_ping"))}: <strong style="font-family:var(--font-mono);color:var(--text);">${newPing}</strong> ${faster ? `<span class="nb-badge online" style="height:19px;margin-left:5px;">${esc(t("rot_faster"))}</span>` : ""}</div>
           <div class="compare-meta" style="margin-top:4px;">${esc(d.candidate.geo)}</div>
         </div>
       </div>
@@ -2833,7 +2958,7 @@ async function probeNextIp() {
       <button id="btnApplyRot" class="nb-btn mint" onclick="applyRotate()">${ICONS.check} ${esc(t("rot_apply"))}</button>
     `;
   } catch (e) {
-    toast("Probe request failed.", "err");
+    toast(t("toast_req_fail"), "err");
   } finally {
     ROTATE_CTX.busy = false;
   }
@@ -2848,14 +2973,14 @@ async function applyRotate() {
   try {
     const r = await apiPost("node/rotate/apply", { id: ROTATE_CTX.id, token: ROTATE_CTX.token });
     if (r.ok) {
-      toast(`Switched to ${r.data.ip} (${r.data.geo})!`, "ok");
+      toast(t("toast_switched").replace("{ip}", r.data.ip).replace("{geo}", r.data.geo), "ok");
       closeModal("rotateModal");
       await loadStatus(false);
     } else {
-      toast(r.error || "Failed to apply new IP.", "err");
+      toast(r.error || t("toast_req_fail"), "err");
     }
   } catch (e) {
-    toast("Switch failed.", "err");
+    toast(t("toast_req_fail"), "err");
   }
 }
 
@@ -2883,15 +3008,15 @@ async function updateWebSetting(action) {
   try {
     const r = await apiPost("web/settings", body);
     if (!r.ok) {
-      toast(r.message || "Update failed.", "err");
+      toast(r.message || t("toast_req_fail"), "err");
       return;
     }
     const targetUrl = `${location.protocol}//${location.hostname}:${r.new_port}/${r.new_path}/`;
-    toast("Updated! Redirecting to new private URL...", "ok");
+    toast(t("toast_redirect"), "ok");
     document.getElementById("webUrlInput").value = targetUrl;
     setTimeout(() => { window.location.href = targetUrl; }, 2200);
   } catch (e) {
-    toast("Could not update Web Panel settings.", "err");
+    toast(t("toast_req_fail"), "err");
   }
 }
 
