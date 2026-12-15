@@ -9,69 +9,95 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #FDECEF;
-    --grid-dot: rgba(0, 0, 0, 0.065);
+    --bg: #FBF4F5;
+    --grid-dot: rgba(17, 11, 13, 0.055);
     --bw: #FFFFFF;
-    --bw-soft: #F7F4F5;
-    --bw-hover: #EFEAEB;
-    --text: #0B090A;
-    --muted: #524A4D;
-    --border: #000000;
-    --shadow-color: #000000;
+    --bw-soft: #F7F2F4;
+    --bw-hover: #EFE7EA;
+    --text: #110B0D;
+    --muted: #5C5054;
+    --border: #110B0D;
+    --shadow-color: #110B0D;
     --bevel: none;
 
-    --main: #FF5768;
-    --main-hover: #FF6E7D;
-    --main-soft: #FFE4E7;
+    --crimson: #D92642;
+    --crimson-hover: #EA3350;
+    --main: #FF5C72;
+    --main-hover: #FF7386;
 
     --yellow: #FFDC58;
-    --yellow-hover: #FFE47A;
-    --yellow-soft: #FFF7D6;
+    --yellow-hover: #FFE57A;
+    --yellow-soft: #FEF9DB;
 
     --sky: #7DD3FC;
     --sky-hover: #9BE0FE;
-    --sky-soft: #E6F6FE;
+    --sky-soft: #EBF7FE;
 
     --mint: #7BF1A8;
-    --mint-hover: #98F6BC;
-    --mint-soft: #E4FCEF;
+    --mint-hover: #97F5BB;
+    --mint-soft: #E7FCEF;
 
-    --radius: 5px;
+    --tile-ip-bg: #FFF1F3;
+    --tile-ip-bd: #FBC7D0;
+    --tile-ip-ink: #BE123C;
+
+    --tile-cpu-bg: #ECFAFE;
+    --tile-cpu-bd: #BAE6FD;
+    --tile-cpu-ink: #0369A1;
+
+    --tile-up-bg: #FEFCE8;
+    --tile-up-bd: #FDE68A;
+    --tile-up-ink: #A16207;
+
+    --radius: 8px;
     --sh: 4px 4px 0px 0px var(--shadow-color);
-    --sh-sm: 3px 3px 0px 0px var(--shadow-color);
-    --sh-lg: 6px 6px 0px 0px var(--shadow-color);
+    --sh-sm: 2.5px 2.5px 0px 0px var(--shadow-color);
+    --sh-lg: 5px 5px 0px 0px var(--shadow-color);
 
     --font-sans: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, monospace;
   }
 
   [data-theme="dark"] {
-    --bg: #232129;
-    --grid-dot: rgba(255, 255, 255, 0.045);
-    --bw: #15131A;
-    --bw-soft: #1E1C25;
-    --bw-hover: #292633;
-    --text: #F9F7F8;
-    --muted: #A9A2B0;
-    --border: #000000;
+    --bg: #1B1921;
+    --grid-dot: rgba(255, 255, 255, 0.04);
+    --bw: #131118;
+    --bw-soft: #1D1A24;
+    --bw-hover: #282432;
+    --text: #FAF7F8;
+    --muted: #B8B0C2;
+    --border: #050407;
     --shadow-color: #000000;
-    --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.075);
 
-    --main: #FF5768;
-    --main-hover: #FF6E7D;
-    --main-soft: #2E1920;
+    --crimson: #D92642;
+    --crimson-hover: #EA3350;
+    --main: #FF5C72;
+    --main-hover: #FF7386;
 
     --yellow: #FFDC58;
-    --yellow-hover: #FFE47A;
-    --yellow-soft: #2C2616;
+    --yellow-hover: #FFE57A;
+    --yellow-soft: #2B2514;
 
     --sky: #7DD3FC;
     --sky-hover: #9BE0FE;
-    --sky-soft: #172733;
+    --sky-soft: #152634;
 
     --mint: #7BF1A8;
-    --mint-hover: #98F6BC;
-    --mint-soft: #162B20;
+    --mint-hover: #97F5BB;
+    --mint-soft: #142B1F;
+
+    --tile-ip-bg: #2B1720;
+    --tile-ip-bd: #5A283A;
+    --tile-ip-ink: #FDA4AF;
+
+    --tile-cpu-bg: #122735;
+    --tile-cpu-bd: #1E4B66;
+    --tile-cpu-ink: #7DD3FC;
+
+    --tile-up-bg: #2B2413;
+    --tile-up-bd: #59481A;
+    --tile-up-ink: #FDE047;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -84,7 +110,7 @@
     background-image:
       linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-size: 30px 30px;
     color: var(--text);
     min-height: 100vh;
     line-height: 1.4;
@@ -92,101 +118,10 @@
     overflow-x: hidden;
   }
 
-  /* Full-width sticky neobrutalism.dev navbar */
-  .navbar {
-    position: sticky;
-    top: 0;
-    z-index: 300;
-    background: var(--bw);
-    border-bottom: 2.5px solid var(--border);
-    box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.12);
-  }
-
-  .navbar-inner {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    text-decoration: none;
-    color: var(--text);
-  }
-
-  .brand-mark {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius);
-    background: var(--main);
-    color: #000000;
-    border: 2px solid #000000;
-    box-shadow: 3px 3px 0px #000000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 24px;
-    line-height: 1;
-    flex-shrink: 0;
-  }
-
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .brand-title {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-
-  .brand-title span { color: var(--main); }
-
-  .ver-tag {
-    display: inline-flex;
-    align-items: center;
-    height: 22px;
-    padding: 0 7px;
-    border: 2px solid #000000;
-    border-radius: var(--radius);
-    background: var(--yellow);
-    color: #000000;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 800;
-    box-shadow: 2px 2px 0px #000000;
-  }
-
-  .brand-sub {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .nav-icons {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  /* Main Container */
   .wrap {
     max-width: 1240px;
     margin: 0 auto;
-    padding: 22px 20px 44px;
+    padding: 20px 18px 44px;
   }
 
   .nb-card {
@@ -196,7 +131,95 @@
     box-shadow: var(--sh), var(--bevel);
   }
 
-  /* Authentic neobrutalism.dev Buttons */
+  /* Contained Hero Header Card — Matches 4 KPI Cards Below */
+  .hero-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    background-color: var(--crimson);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: #FFFFFF;
+    border: 2px solid #0B090A;
+    border-radius: var(--radius);
+    box-shadow: var(--sh-lg);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--crimson);
+    border: 2px solid #0B090A;
+    box-shadow: 3px 3px 0px #0B090A;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #FFFFFF;
+  }
+
+  .brand-title span { color: #FFF0A6; }
+
+  .ver-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 23px;
+    padding: 0 8px;
+    border: 2px solid #0B090A;
+    border-radius: 6px;
+    background: var(--yellow);
+    color: #0B090A;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 2px 2px 0px #0B090A;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 4px;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Precision Tactile Neobrutalist Buttons */
   .nb-btn {
     display: inline-flex;
     align-items: center;
@@ -209,7 +232,7 @@
     font-size: 13.5px;
     letter-spacing: -0.01em;
     line-height: 1;
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     box-shadow: var(--sh-sm);
     cursor: pointer;
@@ -224,31 +247,37 @@
   .nb-btn svg { flex-shrink: 0; }
 
   .nb-btn:hover:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0px 0px #000000;
+    transform: translate(1.5px, 1.5px);
+    box-shadow: 1px 1px 0px 0px #0B090A;
   }
 
   .nb-btn:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0px 0px 0px 0px #000000;
+    transform: translate(2.5px, 2.5px);
+    box-shadow: 0px 0px 0px 0px #0B090A;
   }
 
   .nb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .nb-btn:focus { outline: none; }
+  .nb-btn:focus-visible { outline: 2.5px solid var(--yellow); outline-offset: 2px; }
 
-  .nb-btn.main { background: var(--main); color: #000000; }
+  .nb-btn.main { background: var(--main); color: #0B090A; }
   .nb-btn.main:hover:not(:disabled) { background: var(--main-hover); }
-  .nb-btn.yellow { background: var(--yellow); color: #000000; }
+  .nb-btn.crimson { background: var(--crimson); color: #FFFFFF; }
+  .nb-btn.crimson:hover:not(:disabled) { background: var(--crimson-hover); }
+  .nb-btn.yellow { background: var(--yellow); color: #0B090A; }
   .nb-btn.yellow:hover:not(:disabled) { background: var(--yellow-hover); }
-  .nb-btn.sky { background: var(--sky); color: #000000; }
+  .nb-btn.sky { background: var(--sky); color: #0B090A; }
   .nb-btn.sky:hover:not(:disabled) { background: var(--sky-hover); }
-  .nb-btn.mint { background: var(--mint); color: #000000; }
+  .nb-btn.mint { background: var(--mint); color: #0B090A; }
   .nb-btn.mint:hover:not(:disabled) { background: var(--mint-hover); }
   .nb-btn.soft { background: var(--bw-soft); color: var(--text); }
   .nb-btn.soft:hover:not(:disabled) { background: var(--bw-hover); }
-  .nb-btn.sm { height: 34px; padding: 0 11px; font-size: 12.5px; box-shadow: 2px 2px 0px #000000; }
-  .nb-btn.sm:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0px #000000; }
-  .nb-btn.sm:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 #000000; }
-  .nb-btn.icon-sq { width: 40px; height: 40px; padding: 0; }
+  .nb-btn.sm { height: 34px; padding: 0 11px; font-size: 12.5px; box-shadow: 2px 2px 0px #0B090A; }
+  .nb-btn.sm:hover:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0px #0B090A; }
+  .nb-btn.sm:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 #0B090A; }
+  .nb-btn.icon-sq { width: 42px; height: 42px; padding: 0; }
+  .hero-header .nb-btn.icon-sq.ic-light { background: #FFFFFF; color: #0B090A; }
+  .hero-header .nb-btn.icon-sq.ic-light:hover { background: #FFF2F4; }
 
   .nb-badge {
     display: inline-flex;
@@ -261,31 +290,31 @@
     font-weight: 800;
     letter-spacing: 0.03em;
     text-transform: uppercase;
-    border: 2px solid #000000;
-    border-radius: var(--radius);
+    border: 2px solid #0B090A;
+    border-radius: 6px;
     background: var(--bw-soft);
     color: var(--text);
     white-space: nowrap;
   }
 
-  .nb-badge.online { background: var(--mint); color: #000000; }
+  .nb-badge.online { background: var(--mint); color: #0B090A; }
   .nb-badge.offline { background: var(--bw-soft); color: var(--muted); }
-  .nb-badge.main { background: var(--main); color: #000000; }
-  .nb-badge.yellow { background: var(--yellow); color: #000000; }
-  .nb-badge.sky { background: var(--sky); color: #000000; }
+  .nb-badge.main { background: var(--main); color: #0B090A; }
+  .nb-badge.yellow { background: var(--yellow); color: #0B090A; }
+  .nb-badge.sky { background: var(--sky); color: #0B090A; }
 
-  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #000000; display: inline-block; }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #0B090A; display: inline-block; }
 
-  /* KPI Row — Spacious, Clean, Zero Cramping */
+  /* 4 KPI Cards (User's Favorite Component — Kept Sharp & Elevated) */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 15px;
+    margin-bottom: 18px;
   }
 
   .stat-card {
-    padding: 18px;
+    padding: 17px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -309,13 +338,13 @@
   .stat-icon {
     width: 34px;
     height: 34px;
-    border: 2px solid #000000;
-    border-radius: var(--radius);
-    box-shadow: 2px 2px 0px #000000;
+    border: 2px solid #0B090A;
+    border-radius: 7px;
+    box-shadow: 2px 2px 0px #0B090A;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #000000;
+    color: #0B090A;
     flex-shrink: 0;
   }
 
@@ -335,7 +364,7 @@
 
   .stat-val {
     font-family: var(--font-mono);
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1.05;
@@ -347,10 +376,10 @@
     color: var(--muted);
   }
 
-  /* Sleek Toolbar */
+  /* Toolbar */
   .toolbar {
     padding: 14px 16px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -394,7 +423,7 @@
     font-size: 13.5px;
     color: var(--text);
     background: var(--bw-soft);
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-right: none;
     border-radius: var(--radius) 0 0 var(--radius);
     box-shadow: var(--sh-sm);
@@ -410,10 +439,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 3px;
+    border-radius: 4px;
     background: var(--yellow);
-    color: #000000;
-    border: 1.5px solid #000000;
+    color: #0B090A;
+    border: 1.5px solid #0B090A;
     transition: transform 0.15s ease;
   }
 
@@ -430,7 +459,7 @@
     left: 0;
     min-width: 175px;
     background: var(--bw);
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     box-shadow: var(--sh);
     padding: 6px;
@@ -449,7 +478,7 @@
     width: 100%;
     padding: 8px 10px;
     border: 2px solid transparent;
-    border-radius: 4px;
+    border-radius: 6px;
     background: transparent;
     color: var(--text);
     font-family: var(--font-sans);
@@ -459,22 +488,14 @@
     text-align: left;
   }
 
-  .nb-dd-item:hover {
-    background: var(--bw-soft);
-    border-color: #000000;
-  }
+  .nb-dd-item:hover { background: var(--bw-soft); border-color: #0B090A; }
+  .nb-dd-item.selected { background: var(--yellow); color: #0B090A; border-color: #0B090A; }
 
-  .nb-dd-item.selected {
-    background: var(--yellow);
-    color: #000000;
-    border-color: #000000;
-  }
-
-  /* Filter Segmented Control */
+  /* Filter Tabs */
   .filter-seg {
     display: inline-flex;
     height: 40px;
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     overflow: hidden;
     box-shadow: var(--sh-sm);
@@ -483,7 +504,7 @@
 
   .filter-seg button {
     border: none;
-    border-right: 2px solid #000000;
+    border-right: 2px solid #0B090A;
     background: var(--bw);
     color: var(--text);
     font-family: var(--font-sans);
@@ -497,9 +518,9 @@
 
   .filter-seg button:last-child { border-right: none; }
   .filter-seg button:hover:not(.active) { background: var(--bw-soft); }
-  .filter-seg button.active { background: var(--main); color: #000000; }
+  .filter-seg button.active { background: var(--crimson); color: #FFFFFF; }
 
-  /* Bold Editorial Search Input */
+  /* Search Input */
   .search-box {
     display: flex;
     align-items: center;
@@ -508,14 +529,14 @@
     max-width: 340px;
     height: 40px;
     background: var(--bw);
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     box-shadow: var(--sh-sm);
     overflow: hidden;
   }
 
   .search-box:focus-within {
-    box-shadow: 4px 4px 0px #000000;
+    box-shadow: 4px 4px 0px #0B090A;
     transform: translate(-1px, -1px);
   }
 
@@ -526,8 +547,8 @@
     align-items: center;
     justify-content: center;
     background: var(--yellow);
-    border-right: 2px solid #000000;
-    color: #000000;
+    border-right: 2px solid #0B090A;
+    color: #0B090A;
     flex-shrink: 0;
   }
 
@@ -545,18 +566,15 @@
     font-weight: 700;
   }
 
-  .search-box input::placeholder {
-    color: var(--muted);
-    font-weight: 700;
-  }
+  .search-box input::placeholder { color: var(--muted); font-weight: 700; }
 
   .search-clear {
     width: 32px;
     height: 100%;
     border: none;
-    border-left: 2px solid #000000;
+    border-left: 2px solid #0B090A;
     background: var(--main);
-    color: #000000;
+    color: #0B090A;
     cursor: pointer;
     display: none;
     align-items: center;
@@ -573,7 +591,7 @@
     font-family: var(--font-mono);
     font-weight: 800;
     font-size: 13.5px;
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     background: var(--bw);
     color: var(--text);
@@ -586,7 +604,7 @@
   /* Speedtest Panel */
   .speed-panel {
     padding: 18px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     display: none;
   }
 
@@ -618,7 +636,7 @@
 
   .speed-item {
     padding: 14px;
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     background: var(--bw-soft);
     box-shadow: var(--sh-sm);
@@ -645,23 +663,19 @@
   .speed-metric-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
   .speed-metric-val { font-family: var(--font-mono); font-size: 13.5px; font-weight: 800; margin-top: 2px; }
 
-  /* Country Card Grid — Clean Editorial Neobrutalism (No Box-in-Box Clutter!) */
+  /* Country Cards — Cohesive Bento Telemetry Matching the 4 KPI Cards */
   .nodes-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 15px;
     align-items: start;
   }
 
   .node-card {
-    padding: 18px;
+    padding: 17px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-  }
-
-  .node-card.is-online {
-    box-shadow: 5px 5px 0px 0px #000000, var(--bevel);
+    gap: 13px;
   }
 
   .node-top {
@@ -681,11 +695,11 @@
   .flag-box {
     width: 40px;
     height: 28px;
-    border: 2px solid #000000;
-    border-radius: 4px;
+    border: 2px solid #0B090A;
+    border-radius: 6px;
     overflow: hidden;
     flex-shrink: 0;
-    box-shadow: 2px 2px 0px #000000;
+    box-shadow: 2px 2px 0px #0B090A;
   }
 
   .flag-box svg { width: 100%; height: 100%; display: block; }
@@ -708,14 +722,14 @@
     margin-top: 2px;
   }
 
-  /* Bright Crisp Port Strip */
+  /* Bright Crisp Endpoint Pill */
   .node-endpoint {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 8px 8px 12px;
-    border: 2px solid #000000;
+    padding: 7px 8px 7px 12px;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     background: var(--sky-soft);
     color: var(--text);
@@ -723,7 +737,6 @@
     font-family: var(--font-mono);
     font-size: 14px;
     font-weight: 800;
-    transition: transform 0.08s ease;
   }
 
   .node-endpoint:hover { background: var(--yellow-soft); }
@@ -739,81 +752,91 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 26px;
+    height: 27px;
     padding: 0 9px;
-    border: 2px solid #000000;
-    border-radius: 4px;
+    border: 2px solid #0B090A;
+    border-radius: 6px;
     background: var(--sky);
-    color: #000000;
+    color: #0B090A;
     font-family: var(--font-sans);
     font-size: 11px;
     font-weight: 800;
     text-transform: uppercase;
-    box-shadow: 2px 2px 0px #000000;
+    box-shadow: 2px 2px 0px #0B090A;
     flex-shrink: 0;
   }
 
-  /* Clean Typographic Telemetry (No stacked bordered boxes!) */
-  .node-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 12px;
-    border-top: 2px dashed var(--border);
-  }
-
-  [data-theme="dark"] .node-meta {
-    border-top-color: #34303D;
-  }
-
-  .meta-ip-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+  /* Soft-Bordered Bento Telemetry Tiles (Same DNA as 4 KPI Cards, Zero Harsh Black Clutter!) */
+  .bento-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
-  .meta-lbl {
+  .bento-tile {
+    padding: 9px 11px;
+    border-radius: 7px;
+    border: 1.5px solid transparent;
+    min-width: 0;
+  }
+
+  .bento-tile.ip-tile {
+    grid-column: 1 / -1;
+    background: var(--tile-ip-bg);
+    border-color: var(--tile-ip-bd);
+  }
+
+  .bento-tile.cpu-tile {
+    background: var(--tile-cpu-bg);
+    border-color: var(--tile-cpu-bd);
+  }
+
+  .bento-tile.up-tile {
+    background: var(--tile-up-bg);
+    border-color: var(--tile-up-bd);
+  }
+
+  .bento-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: 10.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: var(--muted);
+    margin-bottom: 4px;
   }
 
-  .meta-ip {
+  .bento-tile.ip-tile .bento-head svg { color: var(--tile-ip-ink); }
+  .bento-tile.cpu-tile .bento-head svg { color: var(--tile-cpu-ink); }
+  .bento-tile.up-tile .bento-head svg { color: var(--tile-up-ink); }
+
+  .bento-val {
     font-family: var(--font-mono);
-    font-size: 14.5px;
+    font-size: 13.5px;
     font-weight: 800;
-    color: var(--text);
-  }
-
-  .meta-geo {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
+    letter-spacing: -0.02em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .meta-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 9px 11px;
-    border-radius: var(--radius);
-    background: var(--bw-soft);
-  }
+  .bento-tile.ip-tile .bento-val { color: var(--tile-ip-ink); font-size: 14.5px; }
+  .bento-tile.cpu-tile .bento-val { color: var(--tile-cpu-ink); }
+  .bento-tile.up-tile .bento-val { color: var(--tile-up-ink); }
 
-  .meta-stat-val {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 800;
+  .bento-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
     margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  /* Disciplined 2x2 Action Buttons */
+  /* Equal 2x2 Action Buttons with Crisp Lucide Stroke Icons */
   .node-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -839,7 +862,7 @@
 
   /* Footer */
   .footer {
-    margin-top: 24px;
+    margin-top: 22px;
     padding: 15px 18px;
     display: flex;
     align-items: center;
@@ -857,7 +880,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(11, 9, 10, 0.62);
     display: none;
     align-items: center;
     justify-content: center;
@@ -873,16 +896,16 @@
     max-height: 92vh;
     overflow-y: auto;
     background: var(--bw);
-    border: 2.5px solid #000000;
+    border: 2.5px solid #0B090A;
     border-radius: var(--radius);
-    box-shadow: 7px 7px 0px #000000;
+    box-shadow: 7px 7px 0px #0B090A;
   }
 
   .modal-head {
     padding: 14px 18px;
     background: var(--yellow);
-    color: #000000;
-    border-bottom: 2.5px solid #000000;
+    color: #0B090A;
+    border-bottom: 2.5px solid #0B090A;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -903,11 +926,11 @@
   .modal-close {
     width: 32px;
     height: 32px;
-    border-radius: var(--radius);
-    border: 2px solid #000000;
+    border-radius: 6px;
+    border: 2px solid #0B090A;
     background: #FFFFFF;
-    color: #000000;
-    box-shadow: 2px 2px 0px #000000;
+    color: #0B090A;
+    box-shadow: 2px 2px 0px #0B090A;
     font-weight: 900;
     font-size: 16px;
     cursor: pointer;
@@ -922,7 +945,7 @@
 
   .modal-foot {
     padding: 14px 18px;
-    border-top: 2px solid #000000;
+    border-top: 2px solid #0B090A;
     background: var(--bw-soft);
     display: flex;
     align-items: center;
@@ -940,7 +963,7 @@
 
   .compare-card {
     padding: 14px;
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     box-shadow: var(--sh-sm);
     background: var(--bw-soft);
@@ -975,7 +998,7 @@
     gap: 8px;
     padding: 6px 6px 6px 12px;
     background: var(--sky-soft);
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     box-shadow: var(--sh-sm);
   }
@@ -997,7 +1020,7 @@
 
   .info-note {
     padding: 12px 14px;
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     background: var(--yellow-soft);
     font-size: 12.5px;
@@ -1020,7 +1043,7 @@
 
   .toast {
     padding: 12px 15px;
-    border: 2px solid #000000;
+    border: 2px solid #0B090A;
     border-radius: var(--radius);
     box-shadow: var(--sh);
     font-weight: 700;
@@ -1030,9 +1053,9 @@
     animation: toastIn 0.14s ease;
   }
 
-  .toast.ok { background: var(--mint); color: #000000; }
-  .toast.err { background: var(--main); color: #000000; }
-  .toast.info { background: var(--yellow); color: #000000; }
+  .toast.ok { background: var(--mint); color: #0B090A; }
+  .toast.err { background: var(--main); color: #0B090A; }
+  .toast.info { background: var(--yellow); color: #0B090A; }
 
   @keyframes toastIn {
     from { transform: translateY(8px); opacity: 0; }
@@ -1060,10 +1083,10 @@
 
   /* Mobile */
   @media (max-width: 640px) {
-    .navbar-inner { flex-direction: column; align-items: stretch; padding: 12px 14px; gap: 11px; }
+    .wrap { padding: 12px 12px 34px; }
+    .hero-header { flex-direction: column; align-items: stretch; padding: 14px; gap: 12px; margin-bottom: 14px; }
     .nav-icons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; }
-    .nav-icons .nb-btn.icon-sq { width: 100%; height: 38px; }
-    .wrap { padding: 14px 12px 34px; }
+    .nav-icons .nb-btn.icon-sq { width: 100%; height: 40px; }
     .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat-card { padding: 12px; gap: 9px; }
     .stat-top { gap: 4px; }
@@ -1095,9 +1118,9 @@
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<header class="navbar">
-  <div class="navbar-inner">
+  <header class="hero-header">
     <div class="brand">
       <div class="brand-mark">P</div>
       <div style="min-width:0;">
@@ -1110,30 +1133,28 @@
     </div>
 
     <div class="nav-icons">
-      <a class="nb-btn icon-sq" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener" title="GitHub Repository" aria-label="GitHub Repository">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+      <a class="nb-btn icon-sq ic-light" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener" title="GitHub Repository" aria-label="GitHub Repository">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
       </a>
       <a class="nb-btn icon-sq sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener" title="Telegram Channel" aria-label="Telegram Channel">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
       </a>
       <button id="btnUpdate" class="nb-btn icon-sq yellow" onclick="confirmUpdate()" title="Update PsiRoute" aria-label="Update PsiRoute">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       </button>
-      <button class="nb-btn icon-sq" onclick="openWebSettings()" title="Private Panel Link &amp; Port" aria-label="Panel Link">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <button class="nb-btn icon-sq ic-light" onclick="openWebSettings()" title="Private Panel Link &amp; Port" aria-label="Panel Link">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
       </button>
-      <button id="btnTheme" class="nb-btn icon-sq" onclick="toggleTheme()" title="Toggle Dark / Light Mode" aria-label="Toggle Theme"></button>
+      <button id="btnTheme" class="nb-btn icon-sq ic-light" onclick="toggleTheme()" title="Toggle Dark / Light Mode" aria-label="Toggle Theme"></button>
     </div>
-  </div>
-</header>
+  </header>
 
-<div class="wrap">
   <section class="stats-grid">
     <div class="nb-card stat-card">
       <div class="stat-top">
         <div class="stat-label-group">
           <span class="stat-icon mint">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           </span>
           <span class="stat-label">Active Nodes</span>
         </div>
@@ -1149,7 +1170,7 @@
       <div class="stat-top">
         <div class="stat-label-group">
           <span class="stat-icon sky">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
           </span>
           <span class="stat-label">CPU &amp; RAM</span>
         </div>
@@ -1164,7 +1185,7 @@
       <div class="stat-top">
         <div class="stat-label-group">
           <span class="stat-icon yellow">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
           </span>
           <span class="stat-label">Watchdog</span>
         </div>
@@ -1180,7 +1201,7 @@
       <div class="stat-top">
         <div class="stat-label-group">
           <span class="stat-icon main">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
           </span>
           <span class="stat-label">Panel Sync</span>
         </div>
@@ -1198,7 +1219,7 @@
         <button type="button" id="ddTrigger" class="nb-dd-trigger" onclick="toggleAutoBestDD(event)" aria-haspopup="listbox" aria-expanded="false">
           <span id="ddLabel">2 Nodes</span>
           <span class="nb-dd-chev">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </span>
         </button>
         <div id="ddMenu" class="nb-dd-menu" role="listbox">
@@ -1208,13 +1229,13 @@
           <button type="button" class="nb-dd-item" data-val="4" onclick="selectAutoBest(4)"><span>4 Top Nodes</span><span class="dd-chk"></span></button>
           <button type="button" class="nb-dd-item" data-val="5" onclick="selectAutoBest(5)"><span>5 Top Nodes</span><span class="dd-chk"></span></button>
         </div>
-        <button id="btnAutoBest" class="nb-btn main nb-dd-connect" onclick="runAutoBest()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <button id="btnAutoBest" class="nb-btn crimson nb-dd-connect" onclick="runAutoBest()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
           Auto-Best Connect
         </button>
       </div>
       <button id="btnStopAll" class="nb-btn soft" onclick="stopAllNodes()">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
         Stop All
       </button>
     </div>
@@ -1227,13 +1248,13 @@
       </div>
       <div class="search-box">
         <span class="search-lead">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </span>
-        <input id="searchBox" type="text" placeholder="Search country, port or IP..." oninput="onSearchInput()" />
+        <input id="searchBox" type="text" placeholder="Search country, IP..." oninput="onSearchInput()" />
         <button id="searchClear" type="button" class="search-clear" onclick="clearSearch()" title="Clear search">&times;</button>
       </div>
       <button id="btnRefresh" class="nb-btn yellow" onclick="loadStatus(true)" title="Refresh status">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         Refresh
       </button>
     </div>
@@ -1242,11 +1263,11 @@
   <section id="speedPanel" class="nb-card speed-panel">
     <div class="speed-head">
       <div class="speed-title">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
         Speed, Ping &amp; Packet Loss
       </div>
       <button class="nb-btn sm soft" onclick="closeSpeedPanel()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         Close
       </button>
     </div>
@@ -1265,11 +1286,11 @@
     </div>
     <div class="footer-links">
       <a class="nb-btn sm soft" href="https://github.com/icubaby/PsiRoute" target="_blank" rel="noopener">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.96 10.96 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
         GitHub
       </a>
       <a class="nb-btn sm sky" href="https://t.me/xdicubaby" target="_blank" rel="noopener">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
         t.me/xdicubaby
       </a>
     </div>
@@ -1281,7 +1302,7 @@
   <div class="modal">
     <div class="modal-head">
       <div class="modal-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
         <span id="rotTitle">Change IP (Zero-Downtime)</span>
       </div>
       <button class="modal-close" onclick="cancelRotate()" aria-label="Close">&times;</button>
@@ -1296,7 +1317,7 @@
   <div class="modal" style="max-width:450px;">
     <div class="modal-head main-head">
       <div class="modal-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
         <span id="portTitle">Change Local SOCKS5 Port</span>
       </div>
       <button class="modal-close" onclick="closeModal('portModal')" aria-label="Close">&times;</button>
@@ -1313,7 +1334,7 @@
     <div class="modal-foot">
       <button class="nb-btn soft" onclick="closeModal('portModal')">Cancel</button>
       <button id="btnSavePort" class="nb-btn mint" onclick="savePort()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         Save Port
       </button>
     </div>
@@ -1325,7 +1346,7 @@
   <div class="modal" style="max-width:530px;">
     <div class="modal-head sky-head">
       <div class="modal-title">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         Private Web Panel Link
       </div>
       <button class="modal-close" onclick="closeModal('webModal')" aria-label="Close">&times;</button>
@@ -1336,7 +1357,7 @@
         <div class="secret-bar">
           <input id="webUrlInput" type="text" readonly />
           <button class="nb-btn sm sky" onclick="copyText(document.getElementById('webUrlInput').value, 'Panel URL copied!')">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
             Copy
           </button>
         </div>
@@ -1346,7 +1367,7 @@
         <div class="input-inline">
           <input id="webPortInput" class="nb-input" type="number" min="1024" max="65000" placeholder="Leave blank for random free port" />
           <button id="btnWebPort" class="nb-btn soft" onclick="updateWebSetting('port')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             Apply Port
           </button>
         </div>
@@ -1357,11 +1378,11 @@
     </div>
     <div class="modal-foot">
       <button id="btnRegenUrl" class="nb-btn yellow" onclick="updateWebSetting('regenerate')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         Regenerate Link
       </button>
       <button class="nb-btn mint" onclick="closeModal('webModal')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         Done
       </button>
     </div>
@@ -1382,14 +1403,17 @@ let EDIT_PORT_ID = null;
 let ROTATE_CTX = { id: null, seen: [], token: null, busy: false };
 
 const ICONS = {
-  play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
-  stop: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>',
-  rotate: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
-  zap: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-  sliders: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
-  copy: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-  plug: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></svg>',
-  check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+  power: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>',
+  stop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
+  rotate: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+  gauge: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+  port: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>',
+  copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  term: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>',
+  pin: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  activity: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>',
+  clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
 };
 
 const INLINE_FLAGS = {
@@ -1463,8 +1487,8 @@ function initTheme() {
 }
 
 function updateThemeButton(mode) {
-  const sunSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-  const moonSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const sunSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+  const moonSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
   const btn = document.getElementById("btnTheme");
   if (btn) btn.innerHTML = mode === "dark" ? sunSvg : moonSvg;
 }
@@ -1622,23 +1646,19 @@ function renderCards() {
     const safeLabel = esc(`${loc.name} (${loc.code})`).replace(/'/g, "&#39;");
 
     const telemetry = loc.active ? `
-      <div class="node-meta">
-        <div>
-          <div class="meta-ip-row">
-            <span class="meta-lbl">Exit IP</span>
-            <span class="meta-ip">${esc(loc.exit_ip || "connecting...")}</span>
-          </div>
-          <div class="meta-geo">${esc(loc.geo || "-")}</div>
+      <div class="bento-meta">
+        <div class="bento-tile ip-tile">
+          <div class="bento-head">${ICONS.pin} Exit IP &amp; Datacenter</div>
+          <div class="bento-val">${esc(loc.exit_ip || "connecting...")}</div>
+          <div class="bento-sub">${esc(loc.geo || "-")}</div>
         </div>
-        <div class="meta-stats">
-          <div>
-            <div class="meta-lbl">CPU / RAM</div>
-            <div class="meta-stat-val">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</div>
-          </div>
-          <div>
-            <div class="meta-lbl">Uptime</div>
-            <div class="meta-stat-val">${esc(loc.uptime)}</div>
-          </div>
+        <div class="bento-tile cpu-tile">
+          <div class="bento-head">${ICONS.activity} CPU / RAM</div>
+          <div class="bento-val">${loc.cpu.toFixed(1)}% / ${loc.ram_mb.toFixed(1)}M</div>
+        </div>
+        <div class="bento-tile up-tile">
+          <div class="bento-head">${ICONS.clock} Uptime</div>
+          <div class="bento-val">${esc(loc.uptime)}</div>
         </div>
       </div>
     ` : "";
@@ -1652,19 +1672,19 @@ function renderCards() {
           ${ICONS.rotate} Rotate IP
         </button>
         <button class="nb-btn sky" ${busy ? "disabled" : ""} onclick="runSpeedTest(${loc.id})">
-          ${ICONS.zap} Speed Test
+          ${ICONS.gauge} Speed Test
         </button>
         <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">
-          ${ICONS.sliders} Port
+          ${ICONS.port} Port
         </button>
       </div>
     ` : `
       <div class="node-actions">
         <button class="nb-btn mint" ${busy ? "disabled" : ""} onclick="toggleNode(${loc.id}, true)">
-          ${busy ? '<span class="spinner"></span>' : `${ICONS.play} Start Node`}
+          ${busy ? '<span class="spinner"></span>' : `${ICONS.power} Start Node`}
         </button>
         <button class="nb-btn soft" ${busy ? "disabled" : ""} onclick="openPortModal(${loc.id}, ${loc.port}, '${safeLabel}')">
-          ${ICONS.sliders} Change Port
+          ${ICONS.port} Change Port
         </button>
       </div>
     `;
@@ -1685,7 +1705,7 @@ function renderCards() {
         </div>
 
         <div class="node-endpoint" title="Click to copy SOCKS5 endpoint" onclick="copyText('${endpoint}', 'Copied ${endpoint}')">
-          <span class="ep-addr">${ICONS.plug} ${endpoint}</span>
+          <span class="ep-addr">${ICONS.term} ${endpoint}</span>
           <span class="copy-chip">${ICONS.copy} Copy</span>
         </div>
 
