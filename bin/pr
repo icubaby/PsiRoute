@@ -20,6 +20,13 @@ source "${PSIROUTE_DIR}/modules/watchdog.sh"
 source "${PSIROUTE_DIR}/modules/tools.sh"
 source "${PSIROUTE_DIR}/modules/uninstall.sh"
 
+case "${1:-}" in
+    --version|-v)
+        echo "PsiRoute v${PSIROUTE_VERSION}"
+        exit 0
+        ;;
+esac
+
 require_root
 init_dirs
 init_locations_db
@@ -29,14 +36,13 @@ case "${1:-}" in
         run_watchdog_check
         exit 0
         ;;
-    --version|-v)
-        echo "PsiRoute v${PSIROUTE_VERSION}"
-        exit 0
-        ;;
 esac
+
+trap 'exit 0' HUP INT TERM
 
 main_menu() {
     while true; do
+        [[ -t 0 ]] || exit 0
         print_banner
 
         local total_countries active_nodes total_usage wd_state wd_color
@@ -69,7 +75,7 @@ main_menu() {
         printf "  ${C4}│${NC}   ${GRAY}%-4s %-61s${NC} ${C4}│${NC}\n" "[0]" "Exit"
         echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
         echo ""
-        read -rp "$(echo -e "  ${C4}╭─[${C6}PsiRoute${C4}]─[${C1}Select 0-10${C4}]${NC}\n  ${C4}╰─>${NC} ")" choice
+        read -rp "$(echo -e "  ${C4}╭─[${C6}PsiRoute${C4}]─[${C1}Select 0-10${C4}]${NC}\n  ${C4}╰─>${NC} ")" choice || exit 0
 
         case "${choice}" in
             1) show_dashboard; pause_prompt ;;

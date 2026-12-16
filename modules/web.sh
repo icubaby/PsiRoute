@@ -164,6 +164,7 @@ validate_web_port() {
 
 web_panel_menu() {
     while true; do
+        [[ -t 0 ]] || exit 0
         print_banner
         print_section_header "Web Panel Management"
         init_web_config
@@ -189,7 +190,7 @@ web_panel_menu() {
         printf "  ${C4}│${NC}   ${GRAY}[0]  %-61s${NC} ${C4}│${NC}\n" "Back to Main Menu"
         echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
         echo ""
-        read -rp "$(echo -e "  ${C1}>${NC} ${C6}Select [0-4]:${NC} ")" w_choice
+        read -rp "$(echo -e "  ${C1}>${NC} ${C6}Select [0-4]:${NC} ")" w_choice || exit 0
 
         case "${w_choice}" in
             1)
@@ -220,7 +221,7 @@ web_panel_menu() {
                 ;;
             4)
                 echo ""
-                read -rp "$(echo -e "  ${C1}>${NC} ${C6}New Port (leave blank for random):${NC} ")" new_wp
+                read -rp "$(echo -e "  ${C1}>${NC} ${C6}New Port (leave blank for random):${NC} ")" new_wp || exit 0
                 if [[ -z "${new_wp}" ]]; then
                     new_wp=$(generate_random_web_port)
                 else

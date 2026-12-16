@@ -70,6 +70,7 @@ update_psiroute() {
     print_banner
     print_section_header "Update PsiRoute"
 
+    log_info "Current version: PsiRoute v${PSIROUTE_VERSION}"
     log_info "Downloading latest version from GitHub (icubaby/PsiRoute)..."
     local tmp_dir
     tmp_dir=$(mktemp -d)
@@ -146,8 +147,9 @@ update_psiroute() {
 
     echo ""
     echo -e "  ${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-    echo -e "  ${C4}│${NC}  ${BGREEN}[OK]${NC} ${C6}PsiRoute updated successfully! Ports & active nodes kept.${NC}      ${C4}│${NC}"
+    printf "  ${C4}│${NC}  ${BGREEN}[OK]${NC} ${C6}%-60s${NC}  ${C4}│${NC}\n" "PsiRoute v${PSIROUTE_VERSION} updated! Ports & active nodes kept."
     echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
     sleep 1
-    exec /usr/local/bin/pr
+    [[ -t 0 ]] && exec /usr/local/bin/pr
+    exit 0
 }

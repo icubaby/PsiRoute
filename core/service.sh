@@ -216,7 +216,7 @@ auto_best_connect() {
     echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
     echo ""
 
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}How many locations do you want to start? (1-5, default: 2):${NC} ")" count
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}How many locations do you want to start? (1-5, default: 2):${NC} ")" count || exit 0
     count="${count:-2}"
     if ! [[ "${count}" =~ ^[0-9]+$ ]] || (( count < 1 || count > 5 )); then
         log_err "Please enter a number between 1 and 5."
@@ -346,7 +346,7 @@ start_locations_prompt() {
     print_section_header "Start Location(s)"
     list_locations_compact
     echo ""
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s)${NC} ${GRAY}(e.g. 1 or 1,2,5 or 1-3)${NC}: ")" input
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s)${NC} ${GRAY}(e.g. 1 or 1,2,5 or 1-3)${NC}: ")" input || exit 0
     [[ -z "${input}" ]] && return 0
     echo ""
     local ids
@@ -395,7 +395,7 @@ stop_locations_prompt() {
     echo -e "  ${C4}╰─────┴───────┴─────────────────────┴───────────────────┴──────────────╯${NC}"
 
     echo ""
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s) or type ${C1}all${NC} ${C6}to stop all${NC}: ")" input
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID(s) or type ${C1}all${NC} ${C6}to stop all${NC}: ")" input || exit 0
     [[ -z "${input}" ]] && return 0
     echo ""
     if [[ "${input,,}" == "all" ]]; then
@@ -425,13 +425,13 @@ change_port_prompt() {
     print_section_header "Change Location SOCKS5 Port"
     list_locations_compact
     echo ""
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Location ID:${NC} ")" id
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Location ID:${NC} ")" id || exit 0
     local loc_line
     loc_line=$(get_location_by_id "${id}")
     [[ -z "${loc_line}" ]] && { log_err "Invalid ID."; return 1; }
     IFS='|' read -r _ code name old_port <<< "${loc_line}"
 
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}New Port [${PORT_MIN}-${PORT_MAX}]:${NC} ")" new_port
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}New Port [${PORT_MIN}-${PORT_MAX}]:${NC} ")" new_port || exit 0
     validate_port "${new_port}" || return 1
 
     update_location_field "${id}" 4 "${new_port}"
@@ -520,7 +520,8 @@ rotate_location_ip() {
         probe_pid=""
         rm -rf "${probe_dir}"
     }
-    trap 'cleanup_probe; trap - INT TERM; return 130' INT TERM
+    trap 'cleanup_probe; exit 0' HUP TERM
+    trap 'cleanup_probe; trap "exit 0" HUP INT TERM; return 130' INT
 
     local seen_ips=" ${cur_ip} "
     local live_data_dir="${PSIROUTE_STATE_DIR}/data_${id}"
@@ -528,6 +529,7 @@ rotate_location_ip() {
     cached_list=$(find "${live_data_dir}" -type f -name 'remote_server_list' 2>/dev/null | head -n 1 || true)
 
     while true; do
+        [[ -t 0 ]] || { cleanup_probe; exit 0; }
         local attempt=0 cand_ip="" cand_ping="-" cand_geo="-"
         local probe_socks probe_http
         probe_socks=$(find_free_probe_port)
@@ -583,13 +585,13 @@ rotate_location_ip() {
         if [[ -z "${cand_ip}" ]]; then
             log_warn "Could not reach an alternative server right now. Current IP remains active."
             echo ""
-            read -rp "$(echo -e "  ${C1}>${NC} ${C6}Try probing again? [y/N]:${NC} ")" retry_ans
+            read -rp "$(echo -e "  ${C1}>${NC} ${C6}Try probing again? [y/N]:${NC} ")" retry_ans || { cleanup_probe; exit 0; }
             if [[ "${retry_ans,,}" == "y" || "${retry_ans,,}" == "yes" ]]; then
                 echo ""
                 continue
             fi
             cleanup_probe
-            trap - INT TERM
+            trap 'exit 0' HUP INT TERM
             log_ok "Kept current IP for ${name} (${code}): ${cur_ip} (zero downtime)."
             return 0
         fi
@@ -620,7 +622,7 @@ rotate_location_ip() {
         echo -e "  ${C4}╰────────────┴──────────────────┴─────────┴────────────────────────────╯${NC}"
         echo ""
 
-        read -rp "$(echo -e "  ${C1}>${NC} ${C6}Switch to NEW IP?${NC}  ${BGREEN}[y]${NC} ${C6}Apply${NC}  ${C4}│${NC}  ${AMBER}[n]${NC} ${C6}Next IP${NC}  ${C4}│${NC}  ${GRAY}[q] Cancel:${NC} ")" ans
+        read -rp "$(echo -e "  ${C1}>${NC} ${C6}Switch to NEW IP?${NC}  ${BGREEN}[y]${NC} ${C6}Apply${NC}  ${C4}│${NC}  ${AMBER}[n]${NC} ${C6}Next IP${NC}  ${C4}│${NC}  ${GRAY}[q] Cancel:${NC} ")" ans || { cleanup_probe; exit 0; }
         case "${ans,,}" in
             y|yes)
                 echo ""
@@ -642,7 +644,7 @@ rotate_location_ip() {
                 done
 
                 cleanup_probe
-                trap - INT TERM
+                trap 'exit 0' HUP INT TERM
 
                 if [[ -n "${final_ip}" ]]; then
                     local final_ping final_geo
@@ -666,7 +668,7 @@ rotate_location_ip() {
                 ;;
             *)
                 cleanup_probe
-                trap - INT TERM
+                trap 'exit 0' HUP INT TERM
                 echo ""
                 log_ok "Kept current IP for ${name} (${code}): ${cur_ip}  |  Ping: ${cur_ping}  |  ${cur_geo}"
                 return 0
@@ -719,7 +721,7 @@ rotate_ip_prompt() {
     echo -e "  ${C4}╰─────┴───────┴──────────────────────┴─────────┴───────────────────────╯${NC}"
 
     echo ""
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID to change IP:${NC} ")" id
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Enter Location ID to change IP:${NC} ")" id || exit 0
     [[ -z "${id}" ]] && return 0
     echo ""
     rotate_location_ip "${id}"

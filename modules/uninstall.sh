@@ -12,7 +12,7 @@ uninstall_psiroute() {
     echo -e "  ${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
     echo ""
 
-    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Type ${WHITE}YES${C6} to confirm complete removal:${NC} ")" confirm
+    read -rp "$(echo -e "  ${C1}>${NC} ${C6}Type ${WHITE}YES${C6} to confirm complete removal:${NC} ")" confirm || exit 0
     if [[ "${confirm,,}" != "yes" && "${confirm,,}" != "y" ]]; then
         log_info "Uninstall cancelled."
         return 0

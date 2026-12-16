@@ -72,7 +72,8 @@ print_section_header() {
 
 pause_prompt() {
     echo ""
-    read -rp "$(echo -e "  ${GRAY}Press ${C6}[Enter]${GRAY} to return to menu...${NC}")" _
+    [[ -t 0 ]] || exit 0
+    read -rp "$(echo -e "  ${GRAY}Press ${C6}[Enter]${GRAY} to return to menu...${NC}")" _ || exit 0
 }
 
 log_info()  { echo -e "  ${C1}[INFO]${NC} ${C6}$*${NC}"; }
