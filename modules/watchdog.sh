@@ -41,9 +41,27 @@ run_watchdog_check() {
                 sleep 2
                 ip=$(fetch_exit_ip "${port}" 5 || true)
                 if [[ -z "${ip}" ]]; then
-                    echo "[$(date)] AUTO-RECONNECT: Node #${id} (${code}) on :${port} dropped. Reconnecting..." >> "${PSIROUTE_LOG_DIR}/watchdog.log"
+                    local pin_file="${PSIROUTE_STATE_DIR}/pin_${id}.entry"
+                    local fail_file="${PSIROUTE_STATE_DIR}/pin_fail_${id}"
+                    if [[ -f "${pin_file}" ]]; then
+                        local fails=0
+                        [[ -f "${fail_file}" ]] && fails=$(cat "${fail_file}" 2>/dev/null || echo 0)
+                        [[ "${fails}" =~ ^[0-9]+$ ]] || fails=0
+                        ((fails++))
+                        if (( fails >= 2 )); then
+                            rm -f "${pin_file}" "${fail_file}"
+                            echo "[$(date)] AUTO-RECONNECT: Pinned server for #${id} (${code}) unreachable. Clearing pin & reconnecting..." >> "${PSIROUTE_LOG_DIR}/watchdog.log"
+                        else
+                            echo "${fails}" > "${fail_file}"
+                            echo "[$(date)] AUTO-RECONNECT: Node #${id} (${code}) on :${port} dropped. Reconnecting pinned server..." >> "${PSIROUTE_LOG_DIR}/watchdog.log"
+                        fi
+                    else
+                        echo "[$(date)] AUTO-RECONNECT: Node #${id} (${code}) on :${port} dropped. Reconnecting..." >> "${PSIROUTE_LOG_DIR}/watchdog.log"
+                    fi
                     systemctl --no-ask-password restart "psiroute@${id}.service"
                 fi
+            else
+                rm -f "${PSIROUTE_STATE_DIR}/pin_fail_${id}"
             fi
         ) &
     done

@@ -2,11 +2,13 @@
 import hmac
 import json
 import os
+import random
 import re
 import secrets
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -63,7 +65,7 @@ def read_version():
             return m.group(1)
     except Exception:
         pass
-    return "1.1.0"
+    return "2.0.0"
 
 
 def load_web_conf():
@@ -392,6 +394,7 @@ def stop_nodes(ids=None, stop_all=False):
         for loc_id in running:
             run_cmd(["systemctl", "--no-ask-password", "stop", f"psiroute@{loc_id}.service"], timeout=10)
             run_cmd(["systemctl", "--no-ask-password", "disable", f"psiroute@{loc_id}.service"], timeout=10)
+            (STATE_DIR / f"pin_{loc_id}.entry").unlink(missing_ok=True)
             invalidate_ip_cache(loc_id)
         panel_sync_bash("remove_all")
         return {"stopped": running}
@@ -403,6 +406,7 @@ def stop_nodes(ids=None, stop_all=False):
             continue
         run_cmd(["systemctl", "--no-ask-password", "stop", f"psiroute@{loc_id}.service"], timeout=10)
         run_cmd(["systemctl", "--no-ask-password", "disable", f"psiroute@{loc_id}.service"], timeout=10)
+        (STATE_DIR / f"pin_{loc_id}.entry").unlink(missing_ok=True)
         invalidate_ip_cache(loc_id)
         panel_sync_bash("remove", loc["code"], 0, "no-reload")
         stopped.append(loc_id)
@@ -474,6 +478,116 @@ def cleanup_probe_entry(loc_id):
         shutil.rmtree(entry.get("dir", ""), ignore_errors=True)
 
 
+def load_region_server_entries(code, exclude_ips, live_data):
+    helper = PSIROUTE_DIR / "core" / "server_entries.py"
+    if not helper.is_file():
+        return []
+    rc, out, _ = run_cmd([
+        sys.executable, str(helper), "list", code,
+        ",".join(sorted(exclude_ips)), str(live_data),
+    ], timeout=18)
+    entries = []
+    if rc == 0 and out:
+        for line in out.splitlines():
+            if "|" in line:
+                ip, hex_entry = line.split("|", 1)
+                ip = ip.strip()
+                hex_entry = hex_entry.strip()
+                if ip and hex_entry:
+                    entries.append((ip, hex_entry))
+    random.shuffle(entries)
+    return entries
+
+
+def find_server_entry_for_probe(code, cand_ip, log_path, data_dir):
+    helper = PSIROUTE_DIR / "core" / "server_entries.py"
+    if not helper.is_file():
+        return ""
+    rc, out, _ = run_cmd([
+        sys.executable, str(helper), "find", code, cand_ip, str(log_path), str(data_dir),
+    ], timeout=12)
+    return out.strip() if rc == 0 and out.strip() else ""
+
+
+def run_single_probe(probe_dir, loc_code, s_port, h_port, target_entry="", cached_list=None, max_wait=16):
+    data_dir = probe_dir / "data"
+    if data_dir.exists():
+        shutil.rmtree(data_dir, ignore_errors=True)
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    cfg_file = probe_dir / "config.json"
+    if target_entry:
+        cfg_obj = {
+            "PropagationChannelId": "FFFFFFFFFFFFFFFF",
+            "SponsorId": "FFFFFFFFFFFFFFFF",
+            "TargetServerEntry": target_entry,
+            "LocalSocksProxyPort": s_port,
+            "LocalHttpProxyPort": h_port,
+            "UseIndistinguishableTLS": True,
+        }
+    else:
+        if cached_list and cached_list.is_file():
+            shutil.copy2(cached_list, data_dir / "remote_server_list")
+        cfg_obj = {
+            "PropagationChannelId": "FFFFFFFFFFFFFFFF",
+            "SponsorId": "FFFFFFFFFFFFFFFF",
+            "RemoteServerListUrl": "https://s3.amazonaws.com//psiphon/web/mjr4-p23r-puwl/server_list_compressed",
+            "RemoteServerListSignaturePublicKey": PSIPHON_PUBLIC_KEY,
+            "RemoteServerListDownloadFilename": "remote_server_list",
+            "EgressRegion": loc_code,
+            "LocalSocksProxyPort": s_port,
+            "LocalHttpProxyPort": h_port,
+            "UseIndistinguishableTLS": True,
+            "EmitDiagnosticNotices": True,
+            "ConnectionWorkerPoolSize": 4,
+            "ConnectionWorkerPoolMaxSize": 4,
+        }
+
+    cfg_file.write_text(json.dumps(cfg_obj, indent=2), encoding="utf-8")
+    log_path = probe_dir / "probe.log"
+    with log_path.open("w", encoding="utf-8") as lf:
+        proc = subprocess.Popen(
+            [str(PSIPHON_BIN), "-config", str(cfg_file), "-dataRootDirectory", str(data_dir)],
+            stdout=lf,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            env={**os.environ, "GOMAXPROCS": "1"},
+        )
+    cand_ip = ""
+    cand_ping = None
+    cand_geo = "-"
+    try:
+        waited = 0
+        while waited < max_wait:
+            time.sleep(2)
+            waited += 2
+            if proc.poll() is not None:
+                break
+            ready = False
+            try:
+                txt = log_path.read_text(encoding="utf-8", errors="ignore")
+                if '"count":1' in txt and '"noticeType":"Tunnels"' in txt:
+                    ready = True
+            except Exception:
+                pass
+            if ready or waited >= (8 if target_entry else 10):
+                cand_ip = fetch_exit_ip(s_port, timeout_s=3)
+                if cand_ip:
+                    break
+        if cand_ip:
+            cand_ping = measure_ping_ms(s_port)
+            cand_geo = fetch_geo_info(cand_ip)
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=2)
+    return cand_ip, cand_ping, cand_geo, log_path, data_dir
+
+
 def probe_rotate_ip(loc_id, seen_list):
     loc = get_location(loc_id)
     if not loc:
@@ -486,7 +600,7 @@ def probe_rotate_ip(loc_id, seen_list):
     cur_ping = measure_ping_ms(loc["port"]) if cur_ip else None
     cur_geo = fetch_geo_info(cur_ip) if cur_ip else "-"
 
-    seen = set(str(x) for x in (seen_list or []))
+    seen = set(str(x) for x in (seen_list or []) if x)
     if cur_ip:
         seen.add(cur_ip)
 
@@ -503,75 +617,31 @@ def probe_rotate_ip(loc_id, seen_list):
     cand_ip = ""
     cand_ping = None
     cand_geo = "-"
+    cand_entry = ""
 
     try:
-        for _ in range(3):
+        pool = load_region_server_entries(loc["code"], seen, live_data)
+        for item_ip, item_hex in pool[:5]:
             s_port = find_free_probe_port()
             h_port = s_port + 200
-            data_dir = probe_dir / "data"
-            if data_dir.exists():
-                shutil.rmtree(data_dir, ignore_errors=True)
-            data_dir.mkdir(parents=True, exist_ok=True)
-            if cached_list and cached_list.is_file():
-                shutil.copy2(cached_list, data_dir / "remote_server_list")
-
-            cfg_file = probe_dir / "config.json"
-            cfg_obj = {
-                "PropagationChannelId": "FFFFFFFFFFFFFFFF",
-                "SponsorId": "FFFFFFFFFFFFFFFF",
-                "RemoteServerListUrl": "https://s3.amazonaws.com//psiphon/web/mjr4-p23r-puwl/server_list_compressed",
-                "RemoteServerListSignaturePublicKey": PSIPHON_PUBLIC_KEY,
-                "RemoteServerListDownloadFilename": "remote_server_list",
-                "EgressRegion": loc["code"],
-                "LocalSocksProxyPort": s_port,
-                "LocalHttpProxyPort": h_port,
-                "UseIndistinguishableTLS": True,
-                "ConnectionWorkerPoolSize": 4,
-                "ConnectionWorkerPoolMaxSize": 4,
-            }
-            cfg_file.write_text(json.dumps(cfg_obj, indent=2), encoding="utf-8")
-            log_path = probe_dir / "probe.log"
-            with log_path.open("w", encoding="utf-8") as lf:
-                proc = subprocess.Popen(
-                    [str(PSIPHON_BIN), "-config", str(cfg_file), "-dataRootDirectory", str(data_dir)],
-                    stdout=lf,
-                    stderr=subprocess.STDOUT,
-                    stdin=subprocess.DEVNULL,
-                    env={**os.environ, "GOMAXPROCS": "1"},
-                )
-            try:
-                waited = 0
-                cand_ip = ""
-                while waited < 22:
-                    time.sleep(2)
-                    waited += 2
-                    if proc.poll() is not None:
-                        break
-                    ready = False
-                    try:
-                        txt = log_path.read_text(encoding="utf-8", errors="ignore")
-                        if '"count":1' in txt and '"noticeType":"Tunnels"' in txt:
-                            ready = True
-                    except Exception:
-                        pass
-                    if ready or waited >= 10:
-                        cand_ip = fetch_exit_ip(s_port, timeout_s=3)
-                        if cand_ip:
-                            break
-                if cand_ip:
-                    cand_ping = measure_ping_ms(s_port)
-                    cand_geo = fetch_geo_info(cand_ip)
-            finally:
-                if proc.poll() is None:
-                    proc.terminate()
-                    try:
-                        proc.wait(timeout=2)
-                    except subprocess.TimeoutExpired:
-                        proc.kill()
-                        proc.wait(timeout=2)
-
-            if cand_ip and cand_ip not in seen:
+            ip, ping, geo, _, _ = run_single_probe(
+                probe_dir, loc["code"], s_port, h_port, target_entry=item_hex, max_wait=16,
+            )
+            if ip and ip not in seen:
+                cand_ip, cand_ping, cand_geo, cand_entry = ip, ping, geo, item_hex
                 break
+
+        if not cand_ip:
+            for _ in range(3):
+                s_port = find_free_probe_port()
+                h_port = s_port + 200
+                ip, ping, geo, log_path, data_dir = run_single_probe(
+                    probe_dir, loc["code"], s_port, h_port, target_entry="", cached_list=cached_list, max_wait=20,
+                )
+                if ip and ip not in seen:
+                    cand_ip, cand_ping, cand_geo = ip, ping, geo
+                    cand_entry = find_server_entry_for_probe(loc["code"], ip, log_path, data_dir)
+                    break
     except Exception as exc:
         shutil.rmtree(probe_dir, ignore_errors=True)
         return None, str(exc)
@@ -581,7 +651,13 @@ def probe_rotate_ip(loc_id, seen_list):
         return None, "Could not reach an alternative server right now."
 
     token = secrets.token_hex(12)
-    PROBE_STORE[loc_id] = {"dir": str(probe_dir), "token": token, "ts": time.time()}
+    PROBE_STORE[loc_id] = {
+        "dir": str(probe_dir),
+        "token": token,
+        "entry": cand_entry,
+        "expected_ip": cand_ip,
+        "ts": time.time(),
+    }
     return {
         "id": loc_id,
         "code": loc["code"],
@@ -601,11 +677,18 @@ def apply_rotate_ip(loc_id, token):
     probe_dir = Path(entry["dir"])
     probe_data = probe_dir / "data"
     live_data = STATE_DIR / f"data_{loc_id}"
+    pin_file = STATE_DIR / f"pin_{loc_id}.entry"
+    cand_entry = str(entry.get("entry") or "").strip()
+
     if not probe_data.is_dir():
         cleanup_probe_entry(loc_id)
         return None, "Probe data expired. Probe again."
 
     run_cmd(["systemctl", "--no-ask-password", "stop", f"psiroute@{loc_id}.service"], timeout=10)
+    if cand_entry:
+        pin_file.write_text(cand_entry + "\n", encoding="utf-8")
+    else:
+        pin_file.unlink(missing_ok=True)
     shutil.rmtree(live_data, ignore_errors=True)
     shutil.move(str(probe_data), str(live_data))
     cleanup_probe_entry(loc_id)
@@ -721,10 +804,11 @@ def perform_self_update():
         shutil.copy2(src_dir / "bin" / "pr", PSIROUTE_DIR / "bin" / "pr")
         os.chmod(PSIROUTE_DIR / "bin" / "pr", 0o755)
         for sub in ("core", "modules"):
-            for f in (src_dir / sub).glob("*.sh"):
-                dst = PSIROUTE_DIR / sub / f.name
-                shutil.copy2(f, dst)
-                os.chmod(dst, 0o755)
+            for f in (src_dir / sub).iterdir():
+                if f.is_file() and f.suffix in (".sh", ".py"):
+                    dst = PSIROUTE_DIR / sub / f.name
+                    shutil.copy2(f, dst)
+                    os.chmod(dst, 0o755)
         if (src_dir / "web").is_dir():
             for f in (src_dir / "web").iterdir():
                 if f.is_file():

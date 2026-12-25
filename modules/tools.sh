@@ -97,12 +97,14 @@ update_psiroute() {
     mkdir -p "${PSIROUTE_DIR}/bin" "${PSIROUTE_DIR}/core" "${PSIROUTE_DIR}/modules" "${PSIROUTE_DIR}/web"
     cp -f "${src_dir}/bin/pr" "${PSIROUTE_DIR}/bin/pr"
     cp -f "${src_dir}/core/"*.sh "${PSIROUTE_DIR}/core/"
+    [[ -f "${src_dir}/core/server_entries.py" ]] && cp -f "${src_dir}/core/server_entries.py" "${PSIROUTE_DIR}/core/server_entries.py"
     cp -f "${src_dir}/modules/"*.sh "${PSIROUTE_DIR}/modules/"
     if [[ -d "${src_dir}/web" ]]; then
         cp -f "${src_dir}/web/"* "${PSIROUTE_DIR}/web/"
         [[ -f "${PSIROUTE_DIR}/web/server.py" ]] && chmod +x "${PSIROUTE_DIR}/web/server.py"
     fi
     chmod +x "${PSIROUTE_DIR}/bin/pr" "${PSIROUTE_DIR}/core/"*.sh "${PSIROUTE_DIR}/modules/"*.sh
+    [[ -f "${PSIROUTE_DIR}/core/server_entries.py" ]] && chmod +x "${PSIROUTE_DIR}/core/server_entries.py"
     ln -sf "${PSIROUTE_DIR}/bin/pr" /usr/local/bin/pr
     rm -rf "${tmp_dir}"
 

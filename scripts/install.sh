@@ -19,7 +19,7 @@ if [[ "${EUID}" -ne 0 ]]; then
 fi
 
 echo -e "${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-echo -e "${C4}│${NC}              ${WHITE}Installing PsiRoute (pr) v1.1.0${NC}                         ${C4}│${NC}"
+echo -e "${C4}│${NC}              ${WHITE}Installing PsiRoute (pr) v2.0.0${NC}                         ${C4}│${NC}"
 echo -e "${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
 
 echo -e "${C1}[1/4]${NC} Checking minimal dependencies..."
@@ -63,9 +63,11 @@ fi
 echo -e "${C1}[3/4]${NC} Deploying PsiRoute modules & Web Panel to ${INSTALL_DIR}..."
 cp -f "${PROJECT_ROOT}/bin/pr" "${INSTALL_DIR}/bin/pr"
 cp -f "${PROJECT_ROOT}/core/"*.sh "${INSTALL_DIR}/core/"
+[[ -f "${PROJECT_ROOT}/core/server_entries.py" ]] && cp -f "${PROJECT_ROOT}/core/server_entries.py" "${INSTALL_DIR}/core/server_entries.py"
 cp -f "${PROJECT_ROOT}/modules/"*.sh "${INSTALL_DIR}/modules/"
 cp -f "${PROJECT_ROOT}/web/"* "${INSTALL_DIR}/web/"
 chmod +x "${INSTALL_DIR}/bin/pr" "${INSTALL_DIR}/core/"*.sh "${INSTALL_DIR}/modules/"*.sh "${INSTALL_DIR}/web/server.py"
+[[ -f "${INSTALL_DIR}/core/server_entries.py" ]] && chmod +x "${INSTALL_DIR}/core/server_entries.py"
 
 echo -e "${C1}[4/4]${NC} Registering 'pr', auto-reconnect & unique Web Panel..."
 ln -sf "${INSTALL_DIR}/bin/pr" /usr/local/bin/pr
@@ -86,7 +88,7 @@ WEB_URL="$(get_web_panel_url)"
 
 echo ""
 echo -e "${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-printf "${C4}│${NC}  ${WHITE}%-66s${NC}  ${C4}│${NC}\n" "PsiRoute v1.1.0 installed successfully!"
+printf "${C4}│${NC}  ${WHITE}%-66s${NC}  ${C4}│${NC}\n" "PsiRoute v2.0.0 installed successfully!"
 printf "${C4}│${NC}  ${C1}CLI Panel :${NC}  ${WHITE}%-54s${NC} ${C4}│${NC}\n" "Run 'pr' anytime to open the terminal panel"
 printf "${C4}│${NC}  ${C1}Web Panel :${NC}  ${TEAL}%-54s${NC} ${C4}│${NC}\n" "${WEB_URL:0:54}"
 echo -e "${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"

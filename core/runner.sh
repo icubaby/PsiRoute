@@ -19,13 +19,35 @@ fi
 PID_FILE="${PSIROUTE_STATE_DIR}/pid_${LOC_ID}.pid"
 DATA_DIR="${PSIROUTE_STATE_DIR}/data_${LOC_ID}"
 CFG_FILE="${PSIROUTE_STATE_DIR}/config_${LOC_ID}.json"
+PIN_FILE="${PSIROUTE_STATE_DIR}/pin_${LOC_ID}.entry"
 LOG_FILE="${PSIROUTE_LOG_DIR}/loc_${LOC_ID}.log"
 
 write_psiphon_config() {
     local code="$1"
     local port="$2"
     local http_port=$((port + HTTP_PORT_OFFSET))
-    cat > "${CFG_FILE}" <<EOF
+    local pinned_entry=""
+    if [[ -s "${PIN_FILE}" ]]; then
+        pinned_entry=$(tr -d '[:space:]' < "${PIN_FILE}" 2>/dev/null || true)
+        if ! [[ "${pinned_entry}" =~ ^[0-9a-fA-F]{64,}$ ]]; then
+            pinned_entry=""
+            rm -f "${PIN_FILE}"
+        fi
+    fi
+
+    if [[ -n "${pinned_entry}" ]]; then
+        cat > "${CFG_FILE}" <<EOF
+{
+  "PropagationChannelId": "FFFFFFFFFFFFFFFF",
+  "SponsorId": "FFFFFFFFFFFFFFFF",
+  "TargetServerEntry": "${pinned_entry}",
+  "LocalSocksProxyPort": ${port},
+  "LocalHttpProxyPort": ${http_port},
+  "UseIndistinguishableTLS": true
+}
+EOF
+    else
+        cat > "${CFG_FILE}" <<EOF
 {
   "PropagationChannelId": "FFFFFFFFFFFFFFFF",
   "SponsorId": "FFFFFFFFFFFFFFFF",
@@ -40,6 +62,7 @@ write_psiphon_config() {
   "ConnectionWorkerPoolMaxSize": 4
 }
 EOF
+    fi
 }
 
 seed_cached_server_list() {
@@ -71,7 +94,9 @@ start_node() {
     seed_cached_server_list
     write_psiphon_config "${code}" "${port}"
 
-    echo "[$(date)] Starting PsiRoute #${LOC_ID} (${code} - ${name}) on 127.0.0.1:${port}" > "${LOG_FILE}"
+    local mode_tag=""
+    [[ -s "${PIN_FILE}" ]] && mode_tag=" [pinned]"
+    echo "[$(date)] Starting PsiRoute #${LOC_ID} (${code} - ${name})${mode_tag} on 127.0.0.1:${port}" > "${LOG_FILE}"
     echo "$$" > "${PID_FILE}"
 
     exec env GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1

@@ -169,6 +169,7 @@ stop_location() {
 
     systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
     systemctl --no-ask-password disable "psiroute@${id}.service" >/dev/null 2>&1 || true
+    rm -f "${PSIROUTE_STATE_DIR}/pin_${id}.entry"
     panel_sync_remove "${code}" "${reload_flag}" "quiet"
     local sync_cell="${LAST_PANEL_SYNC_LABEL}"
     [[ "${sync_cell}" != "Standalone" ]] && sync_cell="${sync_cell} (Del)"
@@ -189,6 +190,7 @@ stop_all_locations() {
         loc_line=$(get_location_by_id "${id}")
         systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
         systemctl --no-ask-password disable "psiroute@${id}.service" >/dev/null 2>&1 || true
+        rm -f "${PSIROUTE_STATE_DIR}/pin_${id}.entry"
         if [[ -n "${loc_line}" ]]; then
             IFS='|' read -r _ code name port <<< "${loc_line}"
             stop_rows+=("${id}|${code}|${name}|${port}|STOPPED|")
@@ -464,7 +466,20 @@ write_probe_config() {
     local code="$2"
     local s_port="$3"
     local h_port="$4"
-    cat > "${cfg_path}" <<EOF
+    local target_entry="${5:-}"
+    if [[ -n "${target_entry}" ]]; then
+        cat > "${cfg_path}" <<EOF
+{
+  "PropagationChannelId": "FFFFFFFFFFFFFFFF",
+  "SponsorId": "FFFFFFFFFFFFFFFF",
+  "TargetServerEntry": "${target_entry}",
+  "LocalSocksProxyPort": ${s_port},
+  "LocalHttpProxyPort": ${h_port},
+  "UseIndistinguishableTLS": true
+}
+EOF
+    else
+        cat > "${cfg_path}" <<EOF
 {
   "PropagationChannelId": "FFFFFFFFFFFFFFFF",
   "SponsorId": "FFFFFFFFFFFFFFFF",
@@ -475,10 +490,12 @@ write_probe_config() {
   "LocalSocksProxyPort": ${s_port},
   "LocalHttpProxyPort": ${h_port},
   "UseIndistinguishableTLS": true,
+  "EmitDiagnosticNotices": true,
   "ConnectionWorkerPoolSize": 4,
   "ConnectionWorkerPoolMaxSize": 4
 }
 EOF
+    fi
 }
 
 rotate_location_ip() {
@@ -524,63 +541,132 @@ rotate_location_ip() {
     trap 'cleanup_probe; trap "exit 0" HUP INT TERM; return 130' INT
 
     local seen_ips=" ${cur_ip} "
+    local tried_entry_ips=" ${cur_ip} "
     local live_data_dir="${PSIROUTE_STATE_DIR}/data_${id}"
+    local pin_file="${PSIROUTE_STATE_DIR}/pin_${id}.entry"
     local cached_list=""
     cached_list=$(find "${live_data_dir}" -type f -name 'remote_server_list' 2>/dev/null | head -n 1 || true)
 
+    local pool_entries=()
+    local pe
+    while IFS= read -r pe; do
+        [[ -n "${pe}" ]] && pool_entries+=("${pe}")
+    done < <(python3 "${PSIROUTE_DIR}/core/server_entries.py" list "${code}" "${cur_ip}" "${live_data_dir}" 2>/dev/null | shuf 2>/dev/null || true)
+
+    local pool_cursor=0
+
     while true; do
         [[ -t 0 ]] || { cleanup_probe; exit 0; }
-        local attempt=0 cand_ip="" cand_ping="-" cand_geo="-"
+        local cand_ip="" cand_ping="-" cand_geo="-" cand_entry=""
         local probe_socks probe_http
         probe_socks=$(find_free_probe_port)
         probe_http=$((probe_socks + 200))
 
-        while (( attempt < 3 )); do
-            ((attempt++))
-            if (( attempt == 1 )); then
-                log_info "Probing alternative server for ${name} (${code}) without disconnecting live node..."
-            else
-                log_info "Duplicate IP hit, probing another server (${attempt}/3)..."
-            fi
+        local attempt=0
+        local max_pool_tries=5
+        if (( ${#pool_entries[@]} > 0 && pool_cursor < ${#pool_entries[@]} )); then
+            while (( attempt < max_pool_tries && pool_cursor < ${#pool_entries[@]} )); do
+                local item="${pool_entries[$pool_cursor]}"
+                ((pool_cursor++))
+                local item_ip="${item%%|*}"
+                local item_hex="${item#*|}"
+                [[ "${tried_entry_ips}" == *" ${item_ip} "* ]] && continue
+                tried_entry_ips+="${item_ip} "
+                ((attempt++))
 
-            rm -rf "${probe_dir}/data" "${probe_dir}/probe.log" "${probe_dir}/config.json"
-            mkdir -p "${probe_dir}/data"
-            [[ -n "${cached_list}" && -f "${cached_list}" ]] && cp -f "${cached_list}" "${probe_dir}/data/remote_server_list" 2>/dev/null || true
-            write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}"
-
-            GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
-            probe_pid=$!
-
-            local waited=0
-            cand_ip=""
-            while (( waited < 22 )); do
-                sleep 2
-                waited=$((waited + 2))
-                kill -0 "${probe_pid}" 2>/dev/null || break
-                if grep -q '"count":1.*"noticeType":"Tunnels"' "${probe_dir}/probe.log" 2>/dev/null || (( waited >= 10 )); then
-                    cand_ip=$(fetch_exit_ip "${probe_socks}" 3 || true)
-                    [[ -n "${cand_ip}" ]] && break
+                if (( attempt == 1 )); then
+                    log_info "Probing alternative ${code} server (${attempt}/${max_pool_tries}) without disconnecting live node..."
+                else
+                    log_info "Server unreachable or duplicate, probing next ${code} server (${attempt}/${max_pool_tries})..."
                 fi
+
+                rm -rf "${probe_dir}/data" "${probe_dir}/probe.log" "${probe_dir}/config.json"
+                mkdir -p "${probe_dir}/data"
+                write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}" "${item_hex}"
+
+                GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
+                probe_pid=$!
+
+                local waited=0
+                cand_ip=""
+                while (( waited < 16 )); do
+                    sleep 2
+                    waited=$((waited + 2))
+                    kill -0 "${probe_pid}" 2>/dev/null || break
+                    if grep -q '"count":1.*"noticeType":"Tunnels"' "${probe_dir}/probe.log" 2>/dev/null || (( waited >= 8 )); then
+                        cand_ip=$(fetch_exit_ip "${probe_socks}" 3 || true)
+                        [[ -n "${cand_ip}" ]] && break
+                    fi
+                done
+
+                if [[ -n "${cand_ip}" ]]; then
+                    cand_ping=$(measure_ping_ms "${probe_socks}")
+                    cand_geo=$(fetch_geo_info "${cand_ip}" 25)
+                fi
+
+                if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
+                    kill "${probe_pid}" 2>/dev/null || true
+                    sleep 0.3
+                    kill -9 "${probe_pid}" 2>/dev/null || true
+                    wait "${probe_pid}" 2>/dev/null || true
+                fi
+                probe_pid=""
+
+                if [[ -n "${cand_ip}" && "${seen_ips}" != *" ${cand_ip} "* ]]; then
+                    seen_ips+="${cand_ip} "
+                    cand_entry="${item_hex}"
+                    break
+                fi
+                cand_ip=""
             done
+        fi
 
-            if [[ -n "${cand_ip}" ]]; then
-                cand_ping=$(measure_ping_ms "${probe_socks}")
-                cand_geo=$(fetch_geo_info "${cand_ip}" 25)
-            fi
+        if [[ -z "${cand_ip}" ]]; then
+            local fb_try=0
+            while (( fb_try < 3 )); do
+                ((fb_try++))
+                log_info "Probing dynamic ${code} server (${fb_try}/3)..."
+                rm -rf "${probe_dir}/data" "${probe_dir}/probe.log" "${probe_dir}/config.json"
+                mkdir -p "${probe_dir}/data"
+                [[ -n "${cached_list}" && -f "${cached_list}" ]] && cp -f "${cached_list}" "${probe_dir}/data/remote_server_list" 2>/dev/null || true
+                write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}" ""
 
-            if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
-                kill "${probe_pid}" 2>/dev/null || true
-                sleep 0.4
-                kill -9 "${probe_pid}" 2>/dev/null || true
-                wait "${probe_pid}" 2>/dev/null || true
-            fi
-            probe_pid=""
+                GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
+                probe_pid=$!
 
-            if [[ -n "${cand_ip}" && "${seen_ips}" != *" ${cand_ip} "* ]]; then
-                seen_ips+="${cand_ip} "
-                break
-            fi
-        done
+                local waited=0
+                cand_ip=""
+                while (( waited < 20 )); do
+                    sleep 2
+                    waited=$((waited + 2))
+                    kill -0 "${probe_pid}" 2>/dev/null || break
+                    if grep -q '"count":1.*"noticeType":"Tunnels"' "${probe_dir}/probe.log" 2>/dev/null || (( waited >= 10 )); then
+                        cand_ip=$(fetch_exit_ip "${probe_socks}" 3 || true)
+                        [[ -n "${cand_ip}" ]] && break
+                    fi
+                done
+
+                if [[ -n "${cand_ip}" ]]; then
+                    cand_ping=$(measure_ping_ms "${probe_socks}")
+                    cand_geo=$(fetch_geo_info "${cand_ip}" 25)
+                fi
+
+                if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
+                    kill "${probe_pid}" 2>/dev/null || true
+                    sleep 0.3
+                    kill -9 "${probe_pid}" 2>/dev/null || true
+                    wait "${probe_pid}" 2>/dev/null || true
+                fi
+                probe_pid=""
+
+                if [[ -n "${cand_ip}" && "${seen_ips}" != *" ${cand_ip} "* ]]; then
+                    seen_ips+="${cand_ip} "
+                    cand_entry=$(python3 "${PSIROUTE_DIR}/core/server_entries.py" find "${code}" "${cand_ip}" "${probe_dir}/probe.log" "${probe_dir}/data" 2>/dev/null || true)
+                    break
+                fi
+                cand_ip=""
+            done
+        fi
 
         if [[ -z "${cand_ip}" ]]; then
             log_warn "Could not reach an alternative server right now. Current IP remains active."
@@ -626,8 +712,13 @@ rotate_location_ip() {
         case "${ans,,}" in
             y|yes)
                 echo ""
-                log_info "Applying ${cand_ip} (${cand_geo}) to #${id} (${name})..."
+                log_info "Pinning & applying ${cand_ip} (${cand_geo}) to #${id} (${name})..."
                 systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
+                if [[ -n "${cand_entry}" ]]; then
+                    printf '%s\n' "${cand_entry}" > "${pin_file}"
+                else
+                    rm -f "${pin_file}"
+                fi
                 rm -rf "${live_data_dir}"
                 mv -f "${probe_dir}/data" "${live_data_dir}"
                 systemctl --no-ask-password start "psiroute@${id}.service"
@@ -658,7 +749,7 @@ rotate_location_ip() {
                         "ACTIVE" "${final_ip:0:15}" "${final_ping:0:6}" "${final_geo:0:25}"
                     echo -e "  ${C4}╰────────────┴──────────────────┴─────────┴────────────────────────────╯${NC}"
                 else
-                    log_ok "Switched ${name} (${code}) to new server profile (bootstrapping...)."
+                    log_ok "Switched ${name} (${code}) to pinned server profile (bootstrapping...)."
                 fi
                 return 0
                 ;;
