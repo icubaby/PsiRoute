@@ -295,8 +295,7 @@ show_dashboard() {
             local pid
             pid=$(get_node_pid "${id}" 2>/dev/null || true)
             if [[ -n "${pid}" ]]; then
-                cpu_ram=$(ps -p "${pid}" -o %cpu=,rss= 2>/dev/null | \
-                    awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%% / %.1fM", c, r/1024; else print "0.0% / 0.0M"}')
+                cpu_ram=$(get_node_cpu_ram "${pid}")
             fi
 
             local active_ts
@@ -587,7 +586,7 @@ rotate_location_ip() {
                 mkdir -p "${probe_dir}/data"
                 write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}" "${item_hex}"
 
-                GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
+                GOMAXPROCS=1 GOGC=20 GOMEMLIMIT=10MiB "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
                 probe_pid=$!
 
                 local waited=0
@@ -608,8 +607,12 @@ rotate_location_ip() {
                 fi
 
                 if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
-                    kill "${probe_pid}" 2>/dev/null || true
-                    sleep 0.3
+                    kill -TERM "${probe_pid}" 2>/dev/null || true
+                    local kw=0
+                    while (( kw < 15 )) && kill -0 "${probe_pid}" 2>/dev/null; do
+                        sleep 0.2
+                        ((kw++))
+                    done
                     kill -9 "${probe_pid}" 2>/dev/null || true
                     wait "${probe_pid}" 2>/dev/null || true
                 fi
@@ -679,6 +682,9 @@ rotate_location_ip() {
             y|yes)
                 echo ""
                 log_info "Pinning & applying ${cand_ip} (${cand_geo}) to #${id} (${name})..."
+                local prev_pin=""
+                [[ -s "${pin_file}" ]] && prev_pin=$(cat "${pin_file}" 2>/dev/null || true)
+
                 systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
                 if [[ -n "${cand_entry}" ]]; then
                     printf '%s\n' "${cand_entry}" > "${pin_file}"
@@ -691,7 +697,7 @@ rotate_location_ip() {
 
                 local log_file="${PSIROUTE_LOG_DIR}/loc_${id}.log"
                 local sw_wait=0 final_ip=""
-                while (( sw_wait < 20 )); do
+                while (( sw_wait < 24 )); do
                     sleep 2
                     sw_wait=$((sw_wait + 2))
                     if grep -q '"count":1.*"noticeType":"Tunnels"' "${log_file}" 2>/dev/null || (( sw_wait >= 8 )); then
@@ -700,10 +706,9 @@ rotate_location_ip() {
                     fi
                 done
 
-                cleanup_probe
-                trap 'exit 0' HUP INT TERM
-
                 if [[ -n "${final_ip}" ]]; then
+                    cleanup_probe
+                    trap 'exit 0' HUP INT TERM
                     local final_ping final_geo
                     final_ping=$(measure_ping_ms "${port}")
                     final_geo=$(fetch_geo_info "${final_ip}" 25)
@@ -714,10 +719,20 @@ rotate_location_ip() {
                     printf "  ${C4}│${NC}  ${BGREEN}%-9s${NC} ${C4}│${NC}  ${WHITE}%-15s${NC} ${C4}│${NC}  ${TEAL}%-6s${NC} ${C4}│${NC}  ${C6}%-25s${NC} ${C4}│${NC}\n" \
                         "ACTIVE" "${final_ip:0:15}" "${final_ping:0:6}" "${final_geo:0:25}"
                     echo -e "  ${C4}╰────────────┴──────────────────┴─────────┴────────────────────────────╯${NC}"
-                else
-                    log_ok "Switched ${name} (${code}) to pinned server profile (bootstrapping...)."
+                    return 0
                 fi
-                return 0
+
+                log_warn "Pinned server ${cand_ip} did not reconnect in time. Rolling back to healthy ${code} pool..."
+                systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
+                if [[ -n "${prev_pin}" ]]; then
+                    printf '%s\n' "${prev_pin}" > "${pin_file}"
+                else
+                    rm -f "${pin_file}"
+                fi
+                rm -rf "${live_data_dir}"
+                systemctl --no-ask-password start "psiroute@${id}.service"
+                echo ""
+                continue
                 ;;
             n|no)
                 echo ""

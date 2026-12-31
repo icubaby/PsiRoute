@@ -122,22 +122,25 @@ update_psiroute() {
     local running_ids
     running_ids=$(get_running_node_ids)
 
-    if [[ "$(cat "${PSIROUTE_DIR}/bin/.core_engine" 2>/dev/null || true)" != "psiphon-tunnel-core-x86_64" ]]; then
-        log_info "Upgrading engine to official pure psiphon-tunnel-core..."
-        local tmp_bin
-        tmp_bin=$(mktemp)
-        if curl -fsSL "${PSIROUTE_BIN_URL}" -o "${tmp_bin}" 2>/dev/null; then
-            for id in ${running_ids}; do
-                systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
-            done
-            mv -f "${tmp_bin}" "${PSIROUTE_DIR}/bin/psiphon-core"
-            chmod +x "${PSIROUTE_DIR}/bin/psiphon-core"
-            echo "psiphon-tunnel-core-x86_64" > "${PSIROUTE_DIR}/bin/.core_engine"
-            rm -rf "${PSIROUTE_STATE_DIR}"/cache_*
-        else
-            rm -f "${tmp_bin}"
-            log_warn "Could not download psiphon-tunnel-core binary. Retry update later."
+    if [[ "$(cat "${PSIROUTE_DIR}/bin/.core_engine" 2>/dev/null || true)" != "psiphon-tunnel-core-x86_64-unpacked" ]] || grep -qa 'UPX!' "${PSIROUTE_DIR}/bin/psiphon-core" 2>/dev/null; then
+        log_info "Optimizing official psiphon-tunnel-core binary (low-RAM shared ELF)..."
+        for id in ${running_ids}; do
+            systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true
+        done
+        if [[ ! -x "${PSIROUTE_DIR}/bin/psiphon-core" ]]; then
+            local tmp_bin
+            tmp_bin=$(mktemp)
+            if curl -fsSL "${PSIROUTE_BIN_URL}" -o "${tmp_bin}" 2>/dev/null; then
+                mv -f "${tmp_bin}" "${PSIROUTE_DIR}/bin/psiphon-core"
+                chmod +x "${PSIROUTE_DIR}/bin/psiphon-core"
+            else
+                rm -f "${tmp_bin}"
+                log_warn "Could not download psiphon-tunnel-core binary. Retry update later."
+            fi
         fi
+        unpack_psiphon_binary "${PSIROUTE_DIR}/bin/psiphon-core"
+        echo "psiphon-tunnel-core-x86_64-unpacked" > "${PSIROUTE_DIR}/bin/.core_engine"
+        rm -rf "${PSIROUTE_STATE_DIR}"/cache_*
     fi
 
     if [[ -n "${running_ids// /}" ]]; then

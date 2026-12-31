@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export PSIROUTE_VERSION="2.1.0"
+export PSIROUTE_VERSION="2.2.0"
 export PSIROUTE_DIR="${PSIROUTE_DIR:-/opt/psiroute}"
 export PSIROUTE_CONF_DIR="/etc/psiroute"
 export PSIROUTE_STATE_DIR="/var/lib/psiroute"
@@ -105,6 +105,69 @@ get_node_pid() {
     return 1
 }
 
+get_pid_ram_kb() {
+    local pid="$1"
+    local pss=""
+    if [[ -r "/proc/${pid}/smaps_rollup" ]]; then
+        pss=$(awk '/^Pss:/{print $2; exit}' "/proc/${pid}/smaps_rollup" 2>/dev/null || true)
+    fi
+    if [[ "${pss}" =~ ^[0-9]+$ && "${pss}" -gt 0 ]]; then
+        echo "${pss}"
+        return 0
+    fi
+    ps -p "${pid}" -o rss= 2>/dev/null | awk '{print ($1+0)}'
+}
+
+get_node_cpu_ram() {
+    local pid="$1"
+    local cpu ram_kb
+    cpu=$(ps -p "${pid}" -o %cpu= 2>/dev/null | awk '{printf "%.1f", $1+0}')
+    ram_kb=$(get_pid_ram_kb "${pid}" 2>/dev/null || echo 0)
+    awk -v c="${cpu:-0}" -v r="${ram_kb:-0}" 'BEGIN {printf "%.1f%% / %.1fM", c, r/1024}'
+}
+
+unpack_psiphon_binary() {
+    local bin_path="${1:-${PSIROUTE_BIN}}"
+    [[ ! -x "${bin_path}" ]] && return 0
+    grep -qa 'UPX!' "${bin_path}" 2>/dev/null || return 0
+
+    local upx_cmd=""
+    if command -v upx >/dev/null 2>&1; then
+        upx_cmd="upx"
+    elif command -v upx-ucl >/dev/null 2>&1; then
+        upx_cmd="upx-ucl"
+    fi
+
+    local tmp_upx_dir=""
+    if [[ -z "${upx_cmd}" ]]; then
+        tmp_upx_dir=$(mktemp -d)
+        if curl -fsSL --max-time 20 "https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-amd64_linux.tar.xz" -o "${tmp_upx_dir}/upx.tar.xz" 2>/dev/null \
+           && tar -xJf "${tmp_upx_dir}/upx.tar.xz" -C "${tmp_upx_dir}" 2>/dev/null; then
+            local found_upx
+            found_upx=$(find "${tmp_upx_dir}" -type f -name 'upx' 2>/dev/null | head -n 1 || true)
+            if [[ -n "${found_upx}" && -f "${found_upx}" ]]; then
+                chmod +x "${found_upx}"
+                upx_cmd="${found_upx}"
+            fi
+        fi
+    fi
+
+    if [[ -n "${upx_cmd}" ]]; then
+        local tmp_unpacked
+        tmp_unpacked=$(mktemp)
+        cp -f "${bin_path}" "${tmp_unpacked}"
+        if "${upx_cmd}" -d "${tmp_unpacked}" >/dev/null 2>&1 \
+           && "${tmp_unpacked}" -h 2>&1 | grep -q '\-config'; then
+            chmod +x "${tmp_unpacked}"
+            mv -f "${tmp_unpacked}" "${bin_path}"
+        else
+            rm -f "${tmp_unpacked}"
+        fi
+    fi
+    [[ -n "${tmp_upx_dir}" ]] && rm -rf "${tmp_upx_dir}"
+    return 0
+}
+
 get_total_psiroute_usage() {
     local running_ids
     running_ids=$(get_running_node_ids)
@@ -112,21 +175,17 @@ get_total_psiroute_usage() {
         echo "0.0% / 0.0M"
         return 0
     fi
-    local pids=()
-    local id pid
+    local total_cpu=0 total_kb=0
+    local id pid c r
     for id in ${running_ids}; do
         pid=$(get_node_pid "${id}" 2>/dev/null || true)
-        [[ -n "${pid}" ]] && pids+=("${pid}")
+        [[ -z "${pid}" ]] && continue
+        c=$(ps -p "${pid}" -o %cpu= 2>/dev/null | awk '{print $1+0}')
+        r=$(get_pid_ram_kb "${pid}" 2>/dev/null || echo 0)
+        total_cpu=$(awk -v a="${total_cpu}" -v b="${c:-0}" 'BEGIN {printf "%.2f", a+b}')
+        total_kb=$((total_kb + ${r:-0}))
     done
-    if (( ${#pids[@]} == 0 )); then
-        echo "0.0% / 0.0M"
-        return 0
-    fi
-    local pid_csv
-    pid_csv=$(IFS=','; echo "${pids[*]}")
-    local res
-    res=$(ps -p "${pid_csv}" -o %cpu=,rss= 2>/dev/null | awk '{c+=$1; r+=$2} END {if (NR>0) printf "%.1f%% / %.1fM", c, r/1024; else print "0.0% / 0.0M"}')
-    echo "${res:-0.0% / 0.0M}"
+    awk -v c="${total_cpu}" -v r="${total_kb}" 'BEGIN {printf "%.1f%% / %.1fM", c, r/1024}'
 }
 
 fetch_exit_ip() {

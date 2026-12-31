@@ -99,7 +99,7 @@ start_node() {
     echo "[$(date)] Starting PsiRoute #${LOC_ID} (${code} - ${name})${mode_tag} on 127.0.0.1:${port}" > "${LOG_FILE}"
     echo "$$" > "${PID_FILE}"
 
-    exec env GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1
+    exec env GOMAXPROCS=1 GOGC=20 GOMEMLIMIT=10MiB "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1
 }
 
 case "${ACTION}" in

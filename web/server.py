@@ -65,7 +65,7 @@ def read_version():
             return m.group(1)
     except Exception:
         pass
-    return "2.1.0"
+    return "2.2.0"
 
 
 def load_web_conf():
@@ -208,6 +208,17 @@ def get_node_metrics(loc_id):
                     ram_mb = round(float(parts[1]) / 1024.0, 1)
                 except ValueError:
                     pass
+        smaps = Path(f"/proc/{pid}/smaps_rollup")
+        if smaps.is_file():
+            try:
+                for line in smaps.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    if line.startswith("Pss:"):
+                        kb = int(line.split()[1])
+                        if kb > 0:
+                            ram_mb = round(kb / 1024.0, 1)
+                        break
+            except Exception:
+                pass
 
     uptime_str = "0s"
     if active_us > 0:
@@ -552,7 +563,7 @@ def run_single_probe(probe_dir, loc_code, s_port, h_port, target_entry="", cache
             stdout=lf,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
-            env={**os.environ, "GOMAXPROCS": "1"},
+            env={**os.environ, "GOMAXPROCS": "1", "GOGC": "20", "GOMEMLIMIT": "10MiB"},
         )
     cand_ip = ""
     cand_ping = None
@@ -582,7 +593,7 @@ def run_single_probe(probe_dir, loc_code, s_port, h_port, target_entry="", cache
         if proc.poll() is None:
             proc.terminate()
             try:
-                proc.wait(timeout=2)
+                proc.wait(timeout=4)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=2)
@@ -673,6 +684,7 @@ def apply_rotate_ip(loc_id, token):
         cleanup_probe_entry(loc_id)
         return None, "Probe data expired. Probe again."
 
+    prev_pin = pin_file.read_text(encoding="utf-8", errors="ignore").strip() if pin_file.is_file() else ""
     run_cmd(["systemctl", "--no-ask-password", "stop", f"psiroute@{loc_id}.service"], timeout=10)
     if cand_entry:
         pin_file.write_text(cand_entry + "\n", encoding="utf-8")
@@ -683,16 +695,27 @@ def apply_rotate_ip(loc_id, token):
     cleanup_probe_entry(loc_id)
     run_cmd(["systemctl", "--no-ask-password", "start", f"psiroute@{loc_id}.service"], timeout=10)
 
-    _, final_ip = wait_for_node_ip(loc_id, loc["port"], max_wait=20)
-    final_ping = measure_ping_ms(loc["port"]) if final_ip else None
-    final_geo = fetch_geo_info(final_ip) if final_ip else "-"
+    _, final_ip = wait_for_node_ip(loc_id, loc["port"], max_wait=24)
+    if not final_ip:
+        run_cmd(["systemctl", "--no-ask-password", "stop", f"psiroute@{loc_id}.service"], timeout=10)
+        if prev_pin:
+            pin_file.write_text(prev_pin + "\n", encoding="utf-8")
+        else:
+            pin_file.unlink(missing_ok=True)
+        shutil.rmtree(live_data, ignore_errors=True)
+        run_cmd(["systemctl", "--no-ask-password", "start", f"psiroute@{loc_id}.service"], timeout=10)
+        invalidate_ip_cache(loc_id)
+        return None, "Selected server did not reconnect after switch. Rolled back — click Next IP to pick another."
+
+    final_ping = measure_ping_ms(loc["port"])
+    final_geo = fetch_geo_info(final_ip)
     invalidate_ip_cache(loc_id)
     with IP_CACHE_LOCK:
         IP_CACHE[loc_id] = {"ip": final_ip, "geo": final_geo, "ts": time.time()}
     return {
         "id": loc_id,
         "code": loc["code"],
-        "ip": final_ip or "connecting...",
+        "ip": final_ip,
         "ping_ms": final_ping,
         "geo": final_geo,
     }, None
@@ -813,8 +836,15 @@ def perform_self_update():
             f'source "{PSIROUTE_DIR}/core/service.sh"; '
             f'source "{PSIROUTE_DIR}/modules/watchdog.sh"; '
             f'source "{PSIROUTE_DIR}/modules/web.sh"; '
-            'sync_locations_db; install_systemd_template; ensure_watchdog_running; install_web_systemd_service'
-        )], timeout=25)
+            'sync_locations_db; install_systemd_template; ensure_watchdog_running; install_web_systemd_service; '
+            'if grep -qa "UPX!" "${PSIROUTE_BIN}" 2>/dev/null; then '
+            'rids=$(get_running_node_ids); '
+            'for id in $rids; do systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true; done; '
+            'unpack_psiphon_binary "${PSIROUTE_BIN}"; '
+            'echo "psiphon-tunnel-core-x86_64-unpacked" > "${PSIROUTE_DIR}/bin/.core_engine"; '
+            'for id in $rids; do systemctl --no-ask-password start "psiroute@${id}.service" 2>/dev/null || true; done; '
+            'fi'
+        )], timeout=45)
 
         def delayed_restart():
             time.sleep(1.5)
