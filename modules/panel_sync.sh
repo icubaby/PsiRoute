@@ -33,6 +33,8 @@ reload_panel_service() {
         3x-ui)
             if systemctl is-active --quiet x-ui 2>/dev/null; then
                 timeout 15 systemctl --no-ask-password restart x-ui </dev/null >/dev/null 2>&1 || true
+            elif systemctl is-active --quiet 3x-ui 2>/dev/null; then
+                timeout 15 systemctl --no-ask-password restart 3x-ui </dev/null >/dev/null 2>&1 || true
             fi
             ;;
         Marzban)
@@ -105,31 +107,29 @@ json_file_upsert_outbound() {
     local quiet_flag="${6:-verbose}"
 
     [[ ! -f "${cfg_file}" ]] && return 0
-    if ! command -v jq >/dev/null 2>&1; then
-        [[ "${quiet_flag}" != "quiet" ]] && log_warn "Detected ${panel_name} but 'jq' is not installed; skipping auto-sync."
-        return 0
-    fi
 
     backup_panel_file "${cfg_file}"
-    local tmp_json
-    tmp_json=$(mktemp)
+    if python3 - "${cfg_file}" "${tag}" "${port}" <<'PY' >/dev/null 2>&1
+import json, sys, tempfile
+from pathlib import Path
 
-    if jq --arg tag "${tag}" --argjson port "${port}" '
-        .outbounds = (
-            ((.outbounds // []) | map(select(.tag != $tag))) +
-            [{
-                "tag": $tag,
-                "protocol": "socks",
-                "settings": {
-                    "servers": [{
-                        "address": "127.0.0.1",
-                        "port": $port
-                    }]
-                }
-            }]
-        )
-    ' "${cfg_file}" > "${tmp_json}" 2>/dev/null && jq empty "${tmp_json}" 2>/dev/null; then
-        mv -f "${tmp_json}" "${cfg_file}"
+cfg_path = Path(sys.argv[1])
+tag = sys.argv[2]
+port = int(sys.argv[3])
+data = json.loads(cfg_path.read_text(encoding="utf-8"))
+outbounds = [o for o in (data.get("outbounds") or []) if not (isinstance(o, dict) and o.get("tag") == tag)]
+outbounds.append({
+    "tag": tag,
+    "protocol": "socks",
+    "settings": {"servers": [{"address": "127.0.0.1", "port": port, "users": []}]},
+})
+data["outbounds"] = outbounds
+rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+tmp = Path(tempfile.mktemp(dir=str(cfg_path.parent)))
+tmp.write_text(rendered, encoding="utf-8")
+tmp.replace(cfg_path)
+PY
+    then
         if [[ "${reload_flag}" == "no-reload" ]]; then
             mark_panel_dirty "${panel_name}"
         else
@@ -138,8 +138,7 @@ json_file_upsert_outbound() {
         append_sync_label "${panel_name}"
         [[ "${quiet_flag}" != "quiet" ]] && log_ok "Synced outbound '${tag}' (127.0.0.1:${port}) -> ${panel_name}"
     else
-        rm -f "${tmp_json}"
-        [[ "${quiet_flag}" != "quiet" ]] && log_warn "Skipped ${panel_name} sync (invalid JSON structure)."
+        [[ "${quiet_flag}" != "quiet" ]] && log_warn "Skipped ${panel_name} sync (could not update JSON)."
     fi
 }
 
@@ -151,20 +150,26 @@ json_file_remove_outbound() {
     local quiet_flag="${5:-verbose}"
 
     [[ ! -f "${cfg_file}" ]] && return 0
-    command -v jq >/dev/null 2>&1 || return 0
 
-    if ! jq -e --arg tag "${tag}" '(.outbounds // []) | any(.tag == $tag)' "${cfg_file}" >/dev/null 2>&1; then
-        return 0
-    fi
+    local rc=0
+    python3 - "${cfg_file}" "${tag}" <<'PY' >/dev/null 2>&1 || rc=$?
+import json, sys, tempfile
+from pathlib import Path
 
-    backup_panel_file "${cfg_file}"
-    local tmp_json
-    tmp_json=$(mktemp)
-
-    if jq --arg tag "${tag}" '
-        .outbounds = ((.outbounds // []) | map(select(.tag != $tag)))
-    ' "${cfg_file}" > "${tmp_json}" 2>/dev/null && jq empty "${tmp_json}" 2>/dev/null; then
-        mv -f "${tmp_json}" "${cfg_file}"
+cfg_path = Path(sys.argv[1])
+tag = sys.argv[2]
+data = json.loads(cfg_path.read_text(encoding="utf-8"))
+orig = data.get("outbounds") or []
+filtered = [o for o in orig if not (isinstance(o, dict) and o.get("tag") == tag)]
+if len(filtered) == len(orig):
+    sys.exit(2)
+data["outbounds"] = filtered
+rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+tmp = Path(tempfile.mktemp(dir=str(cfg_path.parent)))
+tmp.write_text(rendered, encoding="utf-8")
+tmp.replace(cfg_path)
+PY
+    if (( rc == 0 )); then
         if [[ "${reload_flag}" == "no-reload" ]]; then
             mark_panel_dirty "${panel_name}"
         else
@@ -172,8 +177,6 @@ json_file_remove_outbound() {
         fi
         append_sync_label "${panel_name}"
         [[ "${quiet_flag}" != "quiet" ]] && log_ok "Removed outbound '${tag}' from ${panel_name}"
-    else
-        rm -f "${tmp_json}"
     fi
 }
 
@@ -183,25 +186,28 @@ json_file_remove_all_psiroute() {
     local quiet_flag="${3:-verbose}"
 
     [[ ! -f "${cfg_file}" ]] && return 0
-    command -v jq >/dev/null 2>&1 || return 0
 
-    if ! jq -e '(.outbounds // []) | any((.tag // "") | startswith("PsiRoute-"))' "${cfg_file}" >/dev/null 2>&1; then
-        return 0
-    fi
+    local rc=0
+    python3 - "${cfg_file}" <<'PY' >/dev/null 2>&1 || rc=$?
+import json, sys, tempfile
+from pathlib import Path
 
-    backup_panel_file "${cfg_file}"
-    local tmp_json
-    tmp_json=$(mktemp)
-
-    if jq '
-        .outbounds = ((.outbounds // []) | map(select(((.tag // "") | startswith("PsiRoute-")) | not)))
-    ' "${cfg_file}" > "${tmp_json}" 2>/dev/null && jq empty "${tmp_json}" 2>/dev/null; then
-        mv -f "${tmp_json}" "${cfg_file}"
+cfg_path = Path(sys.argv[1])
+data = json.loads(cfg_path.read_text(encoding="utf-8"))
+orig = data.get("outbounds") or []
+filtered = [o for o in orig if not (isinstance(o, dict) and str(o.get("tag", "")).startswith("PsiRoute-"))]
+if len(filtered) == len(orig):
+    sys.exit(2)
+data["outbounds"] = filtered
+rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+tmp = Path(tempfile.mktemp(dir=str(cfg_path.parent)))
+tmp.write_text(rendered, encoding="utf-8")
+tmp.replace(cfg_path)
+PY
+    if (( rc == 0 )); then
         reload_panel_service "${panel_name}"
         append_sync_label "${panel_name}"
         [[ "${quiet_flag}" != "quiet" ]] && log_ok "Removed all PsiRoute outbounds from ${panel_name}"
-    else
-        rm -f "${tmp_json}"
     fi
 }
 
@@ -212,45 +218,37 @@ xui_upsert_outbound() {
     local quiet_flag="${4:-verbose}"
 
     [[ ! -f "${XUI_DB}" ]] && return 0
-    if ! command -v sqlite3 >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
-        [[ "${quiet_flag}" != "quiet" ]] && log_warn "Detected 3x-ui but 'sqlite3'/'jq' not installed; skipping auto-sync."
-        return 0
-    fi
-
-    local current_tpl
-    current_tpl=$(sqlite3 -cmd ".timeout 5000" "${XUI_DB}" "SELECT value FROM settings WHERE key='xrayTemplateConfig' LIMIT 1;" 2>/dev/null || true)
-    [[ -z "${current_tpl}" ]] && return 0
-
-    local updated_tpl
-    updated_tpl=$(printf '%s' "${current_tpl}" | jq --arg tag "${tag}" --argjson port "${port}" '
-        .outbounds = (
-            ((.outbounds // []) | map(select(.tag != $tag))) +
-            [{
-                "tag": $tag,
-                "protocol": "socks",
-                "settings": {
-                    "servers": [{
-                        "address": "127.0.0.1",
-                        "port": $port
-                    }]
-                }
-            }]
-        )
-    ' 2>/dev/null || true)
-
-    if [[ -z "${updated_tpl}" ]] || ! printf '%s' "${updated_tpl}" | jq empty 2>/dev/null; then
-        [[ "${quiet_flag}" != "quiet" ]] && log_warn "Skipped 3x-ui sync (could not parse xrayTemplateConfig)."
-        return 0
-    fi
 
     backup_panel_file "${XUI_DB}"
-    local sql_file
-    sql_file=$(mktemp)
-    local escaped_tpl="${updated_tpl//\'/\'\'}"
-    printf "PRAGMA busy_timeout=5000;\nUPDATE settings SET value='%s' WHERE key='xrayTemplateConfig';\n" "${escaped_tpl}" > "${sql_file}"
+    if python3 - "${XUI_DB}" "${tag}" "${port}" <<'PY' >/dev/null 2>&1
+import json, sqlite3, sys
 
-    if sqlite3 "${XUI_DB}" < "${sql_file}" >/dev/null 2>&1; then
-        rm -f "${sql_file}"
+db_path, tag, port = sys.argv[1], sys.argv[2], int(sys.argv[3])
+conn = sqlite3.connect(db_path, timeout=15.0)
+try:
+    conn.execute("PRAGMA busy_timeout=15000")
+    row = conn.execute("SELECT value FROM settings WHERE key='xrayTemplateConfig' LIMIT 1").fetchone()
+    if not row or not row[0]:
+        sys.exit(1)
+    data = json.loads(row[0])
+    outbounds = [o for o in (data.get("outbounds") or []) if not (isinstance(o, dict) and o.get("tag") == tag)]
+    outbounds.append({
+        "tag": tag,
+        "protocol": "socks",
+        "settings": {"servers": [{"address": "127.0.0.1", "port": port, "users": []}]},
+    })
+    data["outbounds"] = outbounds
+    updated = json.dumps(data, indent=2, ensure_ascii=False)
+    conn.execute("UPDATE settings SET value=? WHERE key='xrayTemplateConfig'", (updated,))
+    conn.commit()
+    try:
+        conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+    except Exception:
+        pass
+finally:
+    conn.close()
+PY
+    then
         if [[ "${reload_flag}" == "no-reload" ]]; then
             mark_panel_dirty "3x-ui"
         else
@@ -259,7 +257,6 @@ xui_upsert_outbound() {
         append_sync_label "3x-ui"
         [[ "${quiet_flag}" != "quiet" ]] && log_ok "Synced outbound '${tag}' (127.0.0.1:${port}) -> 3x-ui"
     else
-        rm -f "${sql_file}"
         [[ "${quiet_flag}" != "quiet" ]] && log_warn "Failed to write outbound to 3x-ui database."
     fi
 }
@@ -270,34 +267,35 @@ xui_remove_outbound() {
     local quiet_flag="${3:-verbose}"
 
     [[ ! -f "${XUI_DB}" ]] && return 0
-    command -v sqlite3 >/dev/null 2>&1 || return 0
-    command -v jq >/dev/null 2>&1 || return 0
 
-    local current_tpl
-    current_tpl=$(sqlite3 -cmd ".timeout 5000" "${XUI_DB}" "SELECT value FROM settings WHERE key='xrayTemplateConfig' LIMIT 1;" 2>/dev/null || true)
-    [[ -z "${current_tpl}" ]] && return 0
+    local rc=0
+    python3 - "${XUI_DB}" "${tag}" <<'PY' >/dev/null 2>&1 || rc=$?
+import json, sqlite3, sys
 
-    if ! printf '%s' "${current_tpl}" | jq -e --arg tag "${tag}" '(.outbounds // []) | any(.tag == $tag)' >/dev/null 2>&1; then
-        return 0
-    fi
-
-    local updated_tpl
-    updated_tpl=$(printf '%s' "${current_tpl}" | jq --arg tag "${tag}" '
-        .outbounds = ((.outbounds // []) | map(select(.tag != $tag)))
-    ' 2>/dev/null || true)
-
-    if [[ -z "${updated_tpl}" ]] || ! printf '%s' "${updated_tpl}" | jq empty 2>/dev/null; then
-        return 0
-    fi
-
-    backup_panel_file "${XUI_DB}"
-    local sql_file
-    sql_file=$(mktemp)
-    local escaped_tpl="${updated_tpl//\'/\'\'}"
-    printf "PRAGMA busy_timeout=5000;\nUPDATE settings SET value='%s' WHERE key='xrayTemplateConfig';\n" "${escaped_tpl}" > "${sql_file}"
-
-    if sqlite3 "${XUI_DB}" < "${sql_file}" >/dev/null 2>&1; then
-        rm -f "${sql_file}"
+db_path, tag = sys.argv[1], sys.argv[2]
+conn = sqlite3.connect(db_path, timeout=15.0)
+try:
+    conn.execute("PRAGMA busy_timeout=15000")
+    row = conn.execute("SELECT value FROM settings WHERE key='xrayTemplateConfig' LIMIT 1").fetchone()
+    if not row or not row[0]:
+        sys.exit(2)
+    data = json.loads(row[0])
+    orig = data.get("outbounds") or []
+    filtered = [o for o in orig if not (isinstance(o, dict) and o.get("tag") == tag)]
+    if len(filtered) == len(orig):
+        sys.exit(2)
+    data["outbounds"] = filtered
+    updated = json.dumps(data, indent=2, ensure_ascii=False)
+    conn.execute("UPDATE settings SET value=? WHERE key='xrayTemplateConfig'", (updated,))
+    conn.commit()
+    try:
+        conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+    except Exception:
+        pass
+finally:
+    conn.close()
+PY
+    if (( rc == 0 )); then
         if [[ "${reload_flag}" == "no-reload" ]]; then
             mark_panel_dirty "3x-ui"
         else
@@ -305,8 +303,6 @@ xui_remove_outbound() {
         fi
         append_sync_label "3x-ui"
         [[ "${quiet_flag}" != "quiet" ]] && log_ok "Removed outbound '${tag}' from 3x-ui"
-    else
-        rm -f "${sql_file}"
     fi
 }
 
@@ -314,39 +310,38 @@ xui_remove_all_psiroute() {
     local quiet_flag="${1:-verbose}"
 
     [[ ! -f "${XUI_DB}" ]] && return 0
-    command -v sqlite3 >/dev/null 2>&1 || return 0
-    command -v jq >/dev/null 2>&1 || return 0
 
-    local current_tpl
-    current_tpl=$(sqlite3 -cmd ".timeout 5000" "${XUI_DB}" "SELECT value FROM settings WHERE key='xrayTemplateConfig' LIMIT 1;" 2>/dev/null || true)
-    [[ -z "${current_tpl}" ]] && return 0
+    local rc=0
+    python3 - "${XUI_DB}" <<'PY' >/dev/null 2>&1 || rc=$?
+import json, sqlite3, sys
 
-    if ! printf '%s' "${current_tpl}" | jq -e '(.outbounds // []) | any((.tag // "") | startswith("PsiRoute-"))' >/dev/null 2>&1; then
-        return 0
-    fi
-
-    local updated_tpl
-    updated_tpl=$(printf '%s' "${current_tpl}" | jq '
-        .outbounds = ((.outbounds // []) | map(select(((.tag // "") | startswith("PsiRoute-")) | not)))
-    ' 2>/dev/null || true)
-
-    if [[ -z "${updated_tpl}" ]] || ! printf '%s' "${updated_tpl}" | jq empty 2>/dev/null; then
-        return 0
-    fi
-
-    backup_panel_file "${XUI_DB}"
-    local sql_file
-    sql_file=$(mktemp)
-    local escaped_tpl="${updated_tpl//\'/\'\'}"
-    printf "PRAGMA busy_timeout=5000;\nUPDATE settings SET value='%s' WHERE key='xrayTemplateConfig';\n" "${escaped_tpl}" > "${sql_file}"
-
-    if sqlite3 "${XUI_DB}" < "${sql_file}" >/dev/null 2>&1; then
-        rm -f "${sql_file}"
+db_path = sys.argv[1]
+conn = sqlite3.connect(db_path, timeout=15.0)
+try:
+    conn.execute("PRAGMA busy_timeout=15000")
+    row = conn.execute("SELECT value FROM settings WHERE key='xrayTemplateConfig' LIMIT 1").fetchone()
+    if not row or not row[0]:
+        sys.exit(2)
+    data = json.loads(row[0])
+    orig = data.get("outbounds") or []
+    filtered = [o for o in orig if not (isinstance(o, dict) and str(o.get("tag", "")).startswith("PsiRoute-"))]
+    if len(filtered) == len(orig):
+        sys.exit(2)
+    data["outbounds"] = filtered
+    updated = json.dumps(data, indent=2, ensure_ascii=False)
+    conn.execute("UPDATE settings SET value=? WHERE key='xrayTemplateConfig'", (updated,))
+    conn.commit()
+    try:
+        conn.execute("PRAGMA wal_checkpoint(PASSIVE)")
+    except Exception:
+        pass
+finally:
+    conn.close()
+PY
+    if (( rc == 0 )); then
         reload_panel_service "3x-ui"
         append_sync_label "3x-ui"
         [[ "${quiet_flag}" != "quiet" ]] && log_ok "Removed all PsiRoute outbounds from 3x-ui"
-    else
-        rm -f "${sql_file}"
     fi
 }
 

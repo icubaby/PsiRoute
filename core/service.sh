@@ -105,7 +105,10 @@ start_location() {
     IFS='|' read -r _ code name port <<< "${loc_line}"
 
     if systemctl is-active --quiet "psiroute@${id}.service" 2>/dev/null; then
-        LAST_START_ROW="${id}|${code}|${name}|${port}|ALREADY ON|-|already"
+        panel_sync_upsert "${code}" "${port}" "${reload_flag}" "quiet"
+        local sync_cell="${LAST_PANEL_SYNC_LABEL}"
+        [[ "${sync_cell}" != "Standalone" ]] && sync_cell="${sync_cell} (OK)"
+        LAST_START_ROW="${id}|${code}|${name}|${port}|ALREADY ON|${sync_cell}|already"
         [[ "${quiet_ui}" != "quiet" ]] && log_warn "Location #${id} (${code}) is already running on 127.0.0.1:${port}."
         return 0
     fi
@@ -367,7 +370,7 @@ start_locations_prompt() {
             start_rows+=("${LAST_START_ROW}")
         fi
     done
-    (( started > 0 )) && panel_sync_reload_all
+    panel_sync_reload_all
     (( ${#start_rows[@]} > 0 )) && print_start_results_table start_rows "${started}"
 }
 
@@ -551,7 +554,7 @@ rotate_location_ip() {
     local pe
     while IFS= read -r pe; do
         [[ -n "${pe}" ]] && pool_entries+=("${pe}")
-    done < <(python3 "${PSIROUTE_DIR}/core/server_entries.py" list "${code}" "${cur_ip}" "${live_data_dir}" 2>/dev/null | shuf 2>/dev/null || true)
+    done < <(python3 "${PSIROUTE_DIR}/core/server_entries.py" list "${code}" "${cur_ip}" "${live_data_dir}" 2>/dev/null || true)
 
     local pool_cursor=0
 
@@ -563,7 +566,7 @@ rotate_location_ip() {
         probe_http=$((probe_socks + 200))
 
         local attempt=0
-        local max_pool_tries=5
+        local max_pool_tries=8
         if (( ${#pool_entries[@]} > 0 && pool_cursor < ${#pool_entries[@]} )); then
             while (( attempt < max_pool_tries && pool_cursor < ${#pool_entries[@]} )); do
                 local item="${pool_entries[$pool_cursor]}"
@@ -575,9 +578,9 @@ rotate_location_ip() {
                 ((attempt++))
 
                 if (( attempt == 1 )); then
-                    log_info "Probing alternative ${code} server (${attempt}/${max_pool_tries}) without disconnecting live node..."
+                    log_info "Probing pinned ${code} server ${item_ip} (${attempt}/${max_pool_tries}) without disconnecting live node..."
                 else
-                    log_info "Server unreachable or duplicate, probing next ${code} server (${attempt}/${max_pool_tries})..."
+                    log_info "Trying next pinned ${code} server ${item_ip} (${attempt}/${max_pool_tries})..."
                 fi
 
                 rm -rf "${probe_dir}/data" "${probe_dir}/probe.log" "${probe_dir}/config.json"
@@ -589,7 +592,7 @@ rotate_location_ip() {
 
                 local waited=0
                 cand_ip=""
-                while (( waited < 16 )); do
+                while (( waited < 14 )); do
                     sleep 2
                     waited=$((waited + 2))
                     kill -0 "${probe_pid}" 2>/dev/null || break
@@ -622,59 +625,22 @@ rotate_location_ip() {
         fi
 
         if [[ -z "${cand_ip}" ]]; then
-            local fb_try=0
-            while (( fb_try < 3 )); do
-                ((fb_try++))
-                log_info "Probing dynamic ${code} server (${fb_try}/3)..."
-                rm -rf "${probe_dir}/data" "${probe_dir}/probe.log" "${probe_dir}/config.json"
-                mkdir -p "${probe_dir}/data"
-                [[ -n "${cached_list}" && -f "${cached_list}" ]] && cp -f "${cached_list}" "${probe_dir}/data/remote_server_list" 2>/dev/null || true
-                write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}" ""
-
-                GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
-                probe_pid=$!
-
-                local waited=0
-                cand_ip=""
-                while (( waited < 20 )); do
-                    sleep 2
-                    waited=$((waited + 2))
-                    kill -0 "${probe_pid}" 2>/dev/null || break
-                    if grep -q '"count":1.*"noticeType":"Tunnels"' "${probe_dir}/probe.log" 2>/dev/null || (( waited >= 10 )); then
-                        cand_ip=$(fetch_exit_ip "${probe_socks}" 3 || true)
-                        [[ -n "${cand_ip}" ]] && break
-                    fi
-                done
-
-                if [[ -n "${cand_ip}" ]]; then
-                    cand_ping=$(measure_ping_ms "${probe_socks}")
-                    cand_geo=$(fetch_geo_info "${cand_ip}" 25)
-                fi
-
-                if [[ -n "${probe_pid}" ]] && kill -0 "${probe_pid}" 2>/dev/null; then
-                    kill "${probe_pid}" 2>/dev/null || true
-                    sleep 0.3
-                    kill -9 "${probe_pid}" 2>/dev/null || true
-                    wait "${probe_pid}" 2>/dev/null || true
-                fi
-                probe_pid=""
-
-                if [[ -n "${cand_ip}" && "${seen_ips}" != *" ${cand_ip} "* ]]; then
-                    seen_ips+="${cand_ip} "
-                    cand_entry=$(python3 "${PSIROUTE_DIR}/core/server_entries.py" find "${code}" "${cand_ip}" "${probe_dir}/probe.log" "${probe_dir}/data" 2>/dev/null || true)
-                    break
-                fi
-                cand_ip=""
-            done
-        fi
-
-        if [[ -z "${cand_ip}" ]]; then
-            log_warn "Could not reach an alternative server right now. Current IP remains active."
+            log_warn "Could not reach a verified pinnable ${code} server in this batch."
             echo ""
-            read -rp "$(echo -e "  ${C1}>${NC} ${C6}Try probing again? [y/N]:${NC} ")" retry_ans || { cleanup_probe; exit 0; }
-            if [[ "${retry_ans,,}" == "y" || "${retry_ans,,}" == "yes" ]]; then
-                echo ""
-                continue
+            if (( pool_cursor < ${#pool_entries[@]} )); then
+                read -rp "$(echo -e "  ${C1}>${NC} ${C6}Probe more ${code} servers from pool? [Y/n]:${NC} ")" retry_ans || { cleanup_probe; exit 0; }
+                if [[ "${retry_ans,,}" != "n" && "${retry_ans,,}" != "no" ]]; then
+                    echo ""
+                    continue
+                fi
+            else
+                read -rp "$(echo -e "  ${C1}>${NC} ${C6}Try probing again? [y/N]:${NC} ")" retry_ans || { cleanup_probe; exit 0; }
+                if [[ "${retry_ans,,}" == "y" || "${retry_ans,,}" == "yes" ]]; then
+                    pool_cursor=0
+                    tried_entry_ips=" ${cur_ip} "
+                    echo ""
+                    continue
+                fi
             fi
             cleanup_probe
             trap 'exit 0' HUP INT TERM

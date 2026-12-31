@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export PSIROUTE_VERSION="2.0.0"
+export PSIROUTE_VERSION="2.1.0"
 export PSIROUTE_DIR="${PSIROUTE_DIR:-/opt/psiroute}"
 export PSIROUTE_CONF_DIR="/etc/psiroute"
 export PSIROUTE_STATE_DIR="/var/lib/psiroute"

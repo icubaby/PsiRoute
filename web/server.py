@@ -65,7 +65,7 @@ def read_version():
             return m.group(1)
     except Exception:
         pass
-    return "2.0.0"
+    return "2.1.0"
 
 
 def load_web_conf():
@@ -368,6 +368,8 @@ def start_nodes(ids):
         rc_act, _, _ = run_cmd(["systemctl", "is-active", "--quiet", f"psiroute@{loc_id}.service"], timeout=4)
         if rc_act == 0:
             ip, geo = get_cached_ip_and_geo(loc_id, loc["port"], force_refresh=True)
+            panel_sync_bash("upsert", loc["code"], loc["port"], "no-reload")
+            started_any = True
             results.append({"id": loc_id, "code": loc["code"], "ok": True, "already": True, "ip": ip, "geo": geo})
             continue
         run_cmd(["systemctl", "--no-ask-password", "enable", f"psiroute@{loc_id}.service"], timeout=10)
@@ -495,7 +497,6 @@ def load_region_server_entries(code, exclude_ips, live_data):
                 hex_entry = hex_entry.strip()
                 if ip and hex_entry:
                     entries.append((ip, hex_entry))
-    random.shuffle(entries)
     return entries
 
 
@@ -621,34 +622,22 @@ def probe_rotate_ip(loc_id, seen_list):
 
     try:
         pool = load_region_server_entries(loc["code"], seen, live_data)
-        for item_ip, item_hex in pool[:5]:
+        for item_ip, item_hex in pool[:8]:
             s_port = find_free_probe_port()
             h_port = s_port + 200
             ip, ping, geo, _, _ = run_single_probe(
-                probe_dir, loc["code"], s_port, h_port, target_entry=item_hex, max_wait=16,
+                probe_dir, loc["code"], s_port, h_port, target_entry=item_hex, max_wait=14,
             )
             if ip and ip not in seen:
                 cand_ip, cand_ping, cand_geo, cand_entry = ip, ping, geo, item_hex
                 break
-
-        if not cand_ip:
-            for _ in range(3):
-                s_port = find_free_probe_port()
-                h_port = s_port + 200
-                ip, ping, geo, log_path, data_dir = run_single_probe(
-                    probe_dir, loc["code"], s_port, h_port, target_entry="", cached_list=cached_list, max_wait=20,
-                )
-                if ip and ip not in seen:
-                    cand_ip, cand_ping, cand_geo = ip, ping, geo
-                    cand_entry = find_server_entry_for_probe(loc["code"], ip, log_path, data_dir)
-                    break
     except Exception as exc:
         shutil.rmtree(probe_dir, ignore_errors=True)
         return None, str(exc)
 
-    if not cand_ip:
+    if not cand_ip or not cand_entry:
         shutil.rmtree(probe_dir, ignore_errors=True)
-        return None, "Could not reach an alternative server right now."
+        return None, "No reachable pinnable server found in this batch. Click Next IP to try more servers."
 
     token = secrets.token_hex(12)
     PROBE_STORE[loc_id] = {
