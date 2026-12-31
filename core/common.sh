@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export PSIROUTE_VERSION="2.2.0"
+export PSIROUTE_VERSION="2.2.1"
 export PSIROUTE_DIR="${PSIROUTE_DIR:-/opt/psiroute}"
 export PSIROUTE_CONF_DIR="/etc/psiroute"
 export PSIROUTE_STATE_DIR="/var/lib/psiroute"
@@ -141,24 +141,31 @@ unpack_psiphon_binary() {
     local tmp_upx_dir=""
     if [[ -z "${upx_cmd}" ]]; then
         tmp_upx_dir=$(mktemp -d)
-        if curl -fsSL --max-time 20 "https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-amd64_linux.tar.xz" -o "${tmp_upx_dir}/upx.tar.xz" 2>/dev/null \
-           && tar -xJf "${tmp_upx_dir}/upx.tar.xz" -C "${tmp_upx_dir}" 2>/dev/null; then
-            local found_upx
-            found_upx=$(find "${tmp_upx_dir}" -type f -name 'upx' 2>/dev/null | head -n 1 || true)
-            if [[ -n "${found_upx}" && -f "${found_upx}" ]]; then
-                chmod +x "${found_upx}"
-                upx_cmd="${found_upx}"
+        if curl -fsSL --max-time 25 "https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-amd64_linux.tar.xz" -o "${tmp_upx_dir}/upx.tar.xz" 2>/dev/null; then
+            python3 - "${tmp_upx_dir}/upx.tar.xz" "${tmp_upx_dir}/upx" <<'PY' >/dev/null 2>&1 || true
+import os, sys, tarfile
+with tarfile.open(sys.argv[1], "r:xz") as tf:
+    for m in tf.getmembers():
+        if m.isfile() and os.path.basename(m.name) == "upx":
+            with open(sys.argv[2], "wb") as out:
+                out.write(tf.extractfile(m).read())
+            os.chmod(sys.argv[2], 0o755)
+            break
+PY
+            if [[ -x "${tmp_upx_dir}/upx" ]]; then
+                upx_cmd="${tmp_upx_dir}/upx"
             fi
         fi
     fi
 
     if [[ -n "${upx_cmd}" ]]; then
         local tmp_unpacked
-        tmp_unpacked=$(mktemp)
+        tmp_unpacked=$(mktemp "$(dirname "${bin_path}")/.psiphon-core.XXXXXX" 2>/dev/null || mktemp)
         cp -f "${bin_path}" "${tmp_unpacked}"
         if "${upx_cmd}" -d "${tmp_unpacked}" >/dev/null 2>&1 \
+           && ! grep -qa 'UPX!' "${tmp_unpacked}" 2>/dev/null \
            && "${tmp_unpacked}" -h 2>&1 | grep -q '\-config'; then
-            chmod +x "${tmp_unpacked}"
+            chmod 755 "${tmp_unpacked}"
             mv -f "${tmp_unpacked}" "${bin_path}"
         else
             rm -f "${tmp_unpacked}"

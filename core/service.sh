@@ -586,7 +586,7 @@ rotate_location_ip() {
                 mkdir -p "${probe_dir}/data"
                 write_probe_config "${probe_dir}/config.json" "${code}" "${probe_socks}" "${probe_http}" "${item_hex}"
 
-                GOMAXPROCS=1 GOGC=20 GOMEMLIMIT=10MiB "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
+                GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${probe_dir}/config.json" -dataRootDirectory "${probe_dir}/data" > "${probe_dir}/probe.log" 2>&1 &
                 probe_pid=$!
 
                 local waited=0

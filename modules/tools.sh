@@ -139,7 +139,9 @@ update_psiroute() {
             fi
         fi
         unpack_psiphon_binary "${PSIROUTE_DIR}/bin/psiphon-core"
-        echo "psiphon-tunnel-core-x86_64-unpacked" > "${PSIROUTE_DIR}/bin/.core_engine"
+        if ! grep -qa 'UPX!' "${PSIROUTE_DIR}/bin/psiphon-core" 2>/dev/null; then
+            echo "psiphon-tunnel-core-x86_64-unpacked" > "${PSIROUTE_DIR}/bin/.core_engine"
+        fi
         rm -rf "${PSIROUTE_STATE_DIR}"/cache_*
     fi
 

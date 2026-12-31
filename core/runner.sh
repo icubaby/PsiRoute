@@ -90,6 +90,16 @@ start_node() {
         exit 1
     fi
 
+    if grep -qa 'UPX!' "${PSIROUTE_BIN}" 2>/dev/null; then
+        (
+            flock -w 30 9 2>/dev/null || true
+            unpack_psiphon_binary "${PSIROUTE_BIN}"
+            if ! grep -qa 'UPX!' "${PSIROUTE_BIN}" 2>/dev/null; then
+                echo "psiphon-tunnel-core-x86_64-unpacked" > "${PSIROUTE_DIR}/bin/.core_engine" 2>/dev/null || true
+            fi
+        ) 9>/run/psiroute_unpack.lock 2>/dev/null || true
+    fi
+
     mkdir -p "${DATA_DIR}"
     seed_cached_server_list
     write_psiphon_config "${code}" "${port}"
@@ -99,7 +109,7 @@ start_node() {
     echo "[$(date)] Starting PsiRoute #${LOC_ID} (${code} - ${name})${mode_tag} on 127.0.0.1:${port}" > "${LOG_FILE}"
     echo "$$" > "${PID_FILE}"
 
-    exec env GOMAXPROCS=1 GOGC=20 GOMEMLIMIT=10MiB "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1
+    exec env GOMAXPROCS=1 "${PSIROUTE_BIN}" -config "${CFG_FILE}" -dataRootDirectory "${DATA_DIR}" >> "${LOG_FILE}" 2>&1
 }
 
 case "${ACTION}" in

@@ -19,7 +19,7 @@ if [[ "${EUID}" -ne 0 ]]; then
 fi
 
 echo -e "${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-echo -e "${C4}│${NC}              ${WHITE}Installing PsiRoute (pr) v2.2.0${NC}                         ${C4}│${NC}"
+echo -e "${C4}│${NC}              ${WHITE}Installing PsiRoute (pr) v2.2.1${NC}                         ${C4}│${NC}"
 echo -e "${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
 
 echo -e "${C1}[1/4]${NC} Checking minimal dependencies..."
@@ -90,7 +90,7 @@ WEB_URL="$(get_web_panel_url)"
 
 echo ""
 echo -e "${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-printf "${C4}│${NC}  ${WHITE}%-66s${NC}  ${C4}│${NC}\n" "PsiRoute v2.2.0 installed successfully!"
+printf "${C4}│${NC}  ${WHITE}%-66s${NC}  ${C4}│${NC}\n" "PsiRoute v2.2.1 installed successfully!"
 printf "${C4}│${NC}  ${C1}CLI Panel :${NC}  ${WHITE}%-54s${NC} ${C4}│${NC}\n" "Run 'pr' anytime to open the terminal panel"
 printf "${C4}│${NC}  ${C1}Web Panel :${NC}  ${TEAL}%-54s${NC} ${C4}│${NC}\n" "${WEB_URL:0:54}"
 echo -e "${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"

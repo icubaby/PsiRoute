@@ -65,7 +65,7 @@ def read_version():
             return m.group(1)
     except Exception:
         pass
-    return "2.2.0"
+    return "2.2.1"
 
 
 def load_web_conf():
@@ -563,7 +563,7 @@ def run_single_probe(probe_dir, loc_code, s_port, h_port, target_entry="", cache
             stdout=lf,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
-            env={**os.environ, "GOMAXPROCS": "1", "GOGC": "20", "GOMEMLIMIT": "10MiB"},
+            env={**os.environ, "GOMAXPROCS": "1"},
         )
     cand_ip = ""
     cand_ping = None
