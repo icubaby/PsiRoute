@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export PSIROUTE_VERSION="2.2.1"
+export PSIROUTE_VERSION="2.2.2"
 export PSIROUTE_DIR="${PSIROUTE_DIR:-/opt/psiroute}"
 export PSIROUTE_CONF_DIR="/etc/psiroute"
 export PSIROUTE_STATE_DIR="/var/lib/psiroute"
@@ -131,18 +131,30 @@ unpack_psiphon_binary() {
     [[ ! -x "${bin_path}" ]] && return 0
     grep -qa 'UPX!' "${bin_path}" 2>/dev/null || return 0
 
-    local upx_cmd=""
-    if command -v upx >/dev/null 2>&1; then
-        upx_cmd="upx"
-    elif command -v upx-ucl >/dev/null 2>&1; then
-        upx_cmd="upx-ucl"
-    fi
+    local try_unpack_with=""
+    local bin_dir
+    bin_dir="$(dirname "${bin_path}")"
 
-    local tmp_upx_dir=""
-    if [[ -z "${upx_cmd}" ]]; then
-        tmp_upx_dir=$(mktemp -d)
-        if curl -fsSL --max-time 25 "https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-amd64_linux.tar.xz" -o "${tmp_upx_dir}/upx.tar.xz" 2>/dev/null; then
-            python3 - "${tmp_upx_dir}/upx.tar.xz" "${tmp_upx_dir}/upx" <<'PY' >/dev/null 2>&1 || true
+    for try_unpack_with in upx upx-ucl; do
+        if command -v "${try_unpack_with}" >/dev/null 2>&1; then
+            local tmp_sys
+            tmp_sys=$(mktemp "${bin_dir}/.psiphon-core.XXXXXX" 2>/dev/null || mktemp)
+            cp -f "${bin_path}" "${tmp_sys}"
+            "${try_unpack_with}" -d "${tmp_sys}" >/dev/null 2>&1 || true
+            chmod 755 "${tmp_sys}"
+            if ! grep -qa 'UPX!' "${tmp_sys}" 2>/dev/null \
+               && "${tmp_sys}" -h 2>&1 | grep -q '\-config'; then
+                mv -f "${tmp_sys}" "${bin_path}"
+                return 0
+            fi
+            rm -f "${tmp_sys}"
+        fi
+    done
+
+    local tmp_upx_dir
+    tmp_upx_dir=$(mktemp -d)
+    if curl -fsSL --max-time 25 "https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-amd64_linux.tar.xz" -o "${tmp_upx_dir}/upx.tar.xz" 2>/dev/null; then
+        python3 - "${tmp_upx_dir}/upx.tar.xz" "${tmp_upx_dir}/upx" <<'PY' >/dev/null 2>&1 || true
 import os, sys, tarfile
 with tarfile.open(sys.argv[1], "r:xz") as tf:
     for m in tf.getmembers():
@@ -152,26 +164,21 @@ with tarfile.open(sys.argv[1], "r:xz") as tf:
             os.chmod(sys.argv[2], 0o755)
             break
 PY
-            if [[ -x "${tmp_upx_dir}/upx" ]]; then
-                upx_cmd="${tmp_upx_dir}/upx"
+        if [[ -x "${tmp_upx_dir}/upx" ]]; then
+            local tmp_unpacked
+            tmp_unpacked=$(mktemp "${bin_dir}/.psiphon-core.XXXXXX" 2>/dev/null || mktemp)
+            cp -f "${bin_path}" "${tmp_unpacked}"
+            "${tmp_upx_dir}/upx" -d "${tmp_unpacked}" >/dev/null 2>&1 || true
+            chmod 755 "${tmp_unpacked}"
+            if ! grep -qa 'UPX!' "${tmp_unpacked}" 2>/dev/null \
+               && "${tmp_unpacked}" -h 2>&1 | grep -q '\-config'; then
+                mv -f "${tmp_unpacked}" "${bin_path}"
+            else
+                rm -f "${tmp_unpacked}"
             fi
         fi
     fi
-
-    if [[ -n "${upx_cmd}" ]]; then
-        local tmp_unpacked
-        tmp_unpacked=$(mktemp "$(dirname "${bin_path}")/.psiphon-core.XXXXXX" 2>/dev/null || mktemp)
-        cp -f "${bin_path}" "${tmp_unpacked}"
-        if "${upx_cmd}" -d "${tmp_unpacked}" >/dev/null 2>&1 \
-           && ! grep -qa 'UPX!' "${tmp_unpacked}" 2>/dev/null \
-           && "${tmp_unpacked}" -h 2>&1 | grep -q '\-config'; then
-            chmod 755 "${tmp_unpacked}"
-            mv -f "${tmp_unpacked}" "${bin_path}"
-        else
-            rm -f "${tmp_unpacked}"
-        fi
-    fi
-    [[ -n "${tmp_upx_dir}" ]] && rm -rf "${tmp_upx_dir}"
+    rm -rf "${tmp_upx_dir}"
     return 0
 }
 

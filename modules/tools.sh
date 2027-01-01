@@ -141,6 +141,9 @@ update_psiroute() {
         unpack_psiphon_binary "${PSIROUTE_DIR}/bin/psiphon-core"
         if ! grep -qa 'UPX!' "${PSIROUTE_DIR}/bin/psiphon-core" 2>/dev/null; then
             echo "psiphon-tunnel-core-x86_64-unpacked" > "${PSIROUTE_DIR}/bin/.core_engine"
+            log_ok "Core binary unpacked for low-RAM shared memory."
+        else
+            log_warn "Binary unpack skipped (will retry automatically on node start)."
         fi
         rm -rf "${PSIROUTE_STATE_DIR}"/cache_*
     fi

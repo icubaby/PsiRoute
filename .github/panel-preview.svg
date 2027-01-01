@@ -34,7 +34,7 @@
       <text x="36" y="88" font-family="'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="900" fill="#FAF2F4" letter-spacing="1.2">MULTI-LOCATION PSIPHON SOCKS5 GATEWAY</text>
 
       <rect x="756" y="20" width="180" height="28" rx="7" fill="#FAF2F4" stroke="#120C0E" stroke-width="2.5"/>
-      <text x="846" y="39" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="900" fill="#120C0E">V2.2.1  •  LINUX</text>
+      <text x="846" y="39" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12.5" font-weight="900" fill="#120C0E">V2.2.2  •  LINUX</text>
 
       <rect x="756" y="56" width="180" height="28" rx="7" fill="#120C0E"/>
       <text x="846" y="75" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" font-weight="900" fill="#FAF2F4">NO LOGIN REQUIRED</text>

@@ -19,7 +19,7 @@ if [[ "${EUID}" -ne 0 ]]; then
 fi
 
 echo -e "${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-echo -e "${C4}│${NC}              ${WHITE}Installing PsiRoute (pr) v2.2.1${NC}                         ${C4}│${NC}"
+echo -e "${C4}│${NC}              ${WHITE}Installing PsiRoute (pr) v2.2.2${NC}                         ${C4}│${NC}"
 echo -e "${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"
 
 echo -e "${C1}[1/4]${NC} Checking minimal dependencies..."
@@ -52,7 +52,8 @@ fi
 mkdir -p "${INSTALL_DIR}/bin" "${INSTALL_DIR}/core" "${INSTALL_DIR}/modules" "${INSTALL_DIR}/web"
 
 PSIPHON_BIN_URL="https://raw.githubusercontent.com/Psiphon-Labs/psiphon-tunnel-core-binaries/master/linux/psiphon-tunnel-core-x86_64"
-if [[ ! -x "${INSTALL_DIR}/bin/psiphon-core" || "$(cat "${INSTALL_DIR}/bin/.core_engine" 2>/dev/null || true)" != "psiphon-tunnel-core-x86_64" ]]; then
+CORE_ENGINE="$(cat "${INSTALL_DIR}/bin/.core_engine" 2>/dev/null || true)"
+if [[ ! -x "${INSTALL_DIR}/bin/psiphon-core" ]] || [[ "${CORE_ENGINE}" != "psiphon-tunnel-core-x86_64" && "${CORE_ENGINE}" != "psiphon-tunnel-core-x86_64-unpacked" ]]; then
     tmp_bin=$(mktemp)
     curl -fsSL "${PSIPHON_BIN_URL}" -o "${tmp_bin}"
     mv -f "${tmp_bin}" "${INSTALL_DIR}/bin/psiphon-core"
@@ -80,7 +81,9 @@ source "${INSTALL_DIR}/modules/web.sh"
 source "${INSTALL_DIR}/core/service.sh"
 init_dirs
 unpack_psiphon_binary "${INSTALL_DIR}/bin/psiphon-core"
-echo "psiphon-tunnel-core-x86_64-unpacked" > "${INSTALL_DIR}/bin/.core_engine"
+if ! grep -qa 'UPX!' "${INSTALL_DIR}/bin/psiphon-core" 2>/dev/null; then
+    echo "psiphon-tunnel-core-x86_64-unpacked" > "${INSTALL_DIR}/bin/.core_engine"
+fi
 sync_locations_db
 install_systemd_template
 ensure_watchdog_running
@@ -90,7 +93,7 @@ WEB_URL="$(get_web_panel_url)"
 
 echo ""
 echo -e "${C4}╭──────────────────────────────────────────────────────────────────────╮${NC}"
-printf "${C4}│${NC}  ${WHITE}%-66s${NC}  ${C4}│${NC}\n" "PsiRoute v2.2.1 installed successfully!"
+printf "${C4}│${NC}  ${WHITE}%-66s${NC}  ${C4}│${NC}\n" "PsiRoute v2.2.2 installed successfully!"
 printf "${C4}│${NC}  ${C1}CLI Panel :${NC}  ${WHITE}%-54s${NC} ${C4}│${NC}\n" "Run 'pr' anytime to open the terminal panel"
 printf "${C4}│${NC}  ${C1}Web Panel :${NC}  ${TEAL}%-54s${NC} ${C4}│${NC}\n" "${WEB_URL:0:54}"
 echo -e "${C4}╰──────────────────────────────────────────────────────────────────────╯${NC}"

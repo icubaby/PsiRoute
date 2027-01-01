@@ -65,7 +65,7 @@ def read_version():
             return m.group(1)
     except Exception:
         pass
-    return "2.2.1"
+    return "2.2.2"
 
 
 def load_web_conf():
@@ -841,7 +841,9 @@ def perform_self_update():
             'rids=$(get_running_node_ids); '
             'for id in $rids; do systemctl --no-ask-password stop "psiroute@${id}.service" 2>/dev/null || true; done; '
             'unpack_psiphon_binary "${PSIROUTE_BIN}"; '
+            'if ! grep -qa "UPX!" "${PSIROUTE_BIN}" 2>/dev/null; then '
             'echo "psiphon-tunnel-core-x86_64-unpacked" > "${PSIROUTE_DIR}/bin/.core_engine"; '
+            'fi; '
             'for id in $rids; do systemctl --no-ask-password start "psiroute@${id}.service" 2>/dev/null || true; done; '
             'fi'
         )], timeout=45)
