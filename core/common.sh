@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export PSIROUTE_VERSION="2.2.2"
+export PSIROUTE_VERSION="2.2.3"
 export PSIROUTE_DIR="${PSIROUTE_DIR:-/opt/psiroute}"
 export PSIROUTE_CONF_DIR="/etc/psiroute"
 export PSIROUTE_STATE_DIR="/var/lib/psiroute"
@@ -107,12 +107,21 @@ get_node_pid() {
 
 get_pid_ram_kb() {
     local pid="$1"
-    local pss=""
+    local kb=""
     if [[ -r "/proc/${pid}/smaps_rollup" ]]; then
-        pss=$(awk '/^Pss:/{print $2; exit}' "/proc/${pid}/smaps_rollup" 2>/dev/null || true)
+        kb=$(awk '
+            /^Pss_Anon:/      { anon=$2 }
+            /^Private_Dirty:/ { dirty=$2 }
+            /^Pss:/           { pss=$2 }
+            END {
+                if (anon+0 > 0) print anon+0
+                else if (dirty+0 > 0) print dirty+0
+                else if (pss+0 > 0) print pss+0
+            }
+        ' "/proc/${pid}/smaps_rollup" 2>/dev/null || true)
     fi
-    if [[ "${pss}" =~ ^[0-9]+$ && "${pss}" -gt 0 ]]; then
-        echo "${pss}"
+    if [[ "${kb}" =~ ^[0-9]+$ && "${kb}" -gt 0 ]]; then
+        echo "${kb}"
         return 0
     fi
     ps -p "${pid}" -o rss= 2>/dev/null | awk '{print ($1+0)}'

@@ -65,7 +65,7 @@ def read_version():
             return m.group(1)
     except Exception:
         pass
-    return "2.2.2"
+    return "2.2.3"
 
 
 def load_web_conf():
@@ -211,12 +211,14 @@ def get_node_metrics(loc_id):
         smaps = Path(f"/proc/{pid}/smaps_rollup")
         if smaps.is_file():
             try:
+                vals = {}
                 for line in smaps.read_text(encoding="utf-8", errors="ignore").splitlines():
-                    if line.startswith("Pss:"):
-                        kb = int(line.split()[1])
-                        if kb > 0:
-                            ram_mb = round(kb / 1024.0, 1)
-                        break
+                    for key in ("Pss_Anon:", "Private_Dirty:", "Pss:"):
+                        if line.startswith(key):
+                            vals[key] = int(line.split()[1])
+                kb = vals.get("Pss_Anon:") or vals.get("Private_Dirty:") or vals.get("Pss:") or 0
+                if kb > 0:
+                    ram_mb = round(kb / 1024.0, 1)
             except Exception:
                 pass
 
